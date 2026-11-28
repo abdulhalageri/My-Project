@@ -58,7 +58,7 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <label class="relative group cursor-pointer block">
-                        <input type="radio" name="question_{{ q.id }}" value="A" class="peer hidden" required>
+                        <input type="radio" name="question_{{ q.id }}" value="A" class="peer hidden">
                         <div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-zinc-400 transition-all peer-checked:bg-[#ef233c] peer-checked:border-[#ef233c] peer-checked:text-white hover:border-white/20">
                             <div class="flex items-center gap-4">
                                 <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs uppercase group-hover:bg-white/20 transition-colors">A</span>
@@ -67,7 +67,7 @@
                         </div>
                     </label>
                     <label class="relative group cursor-pointer block">
-                        <input type="radio" name="question_{{ q.id }}" value="B" class="peer hidden" required>
+                        <input type="radio" name="question_{{ q.id }}" value="B" class="peer hidden">
                         <div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-zinc-400 transition-all peer-checked:bg-[#ef233c] peer-checked:border-[#ef233c] peer-checked:text-white hover:border-white/20">
                             <div class="flex items-center gap-4">
                                 <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs uppercase group-hover:bg-white/20 transition-colors">B</span>
@@ -76,7 +76,7 @@
                         </div>
                     </label>
                     <label class="relative group cursor-pointer block">
-                        <input type="radio" name="question_{{ q.id }}" value="C" class="peer hidden" required>
+                        <input type="radio" name="question_{{ q.id }}" value="C" class="peer hidden">
                         <div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-zinc-400 transition-all peer-checked:bg-[#ef233c] peer-checked:border-[#ef233c] peer-checked:text-white hover:border-white/20">
                             <div class="flex items-center gap-4">
                                 <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs uppercase group-hover:bg-white/20 transition-colors">C</span>
@@ -85,7 +85,7 @@
                         </div>
                     </label>
                     <label class="relative group cursor-pointer block">
-                        <input type="radio" name="question_{{ q.id }}" value="D" class="peer hidden" required>
+                        <input type="radio" name="question_{{ q.id }}" value="D" class="peer hidden">
                         <div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-zinc-400 transition-all peer-checked:bg-[#ef233c] peer-checked:border-[#ef233c] peer-checked:text-white hover:border-white/20">
                             <div class="flex items-center gap-4">
                                 <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs uppercase group-hover:bg-white/20 transition-colors">D</span>
@@ -105,7 +105,7 @@
                 <iconify-icon icon="lucide:info" class="text-xl"></iconify-icon>
                 <p class="text-sm font-medium">Auto-submits when timer reaches zero.</p>
             </div>
-            <button type="submit" class="shiny-cta px-12 py-4 group">
+            <button id="finishModuleButton" type="submit" class="shiny-cta px-12 py-4 group">
                 <span class="relative z-10 flex items-center gap-2 text-white font-bold text-sm tracking-widest uppercase">
                     Finish Module <iconify-icon icon="lucide:check-circle" class="text-lg"></iconify-icon>
                 </span>
@@ -117,6 +117,30 @@
 <!-- Time Warning Overlay -->
 <div id="timeWarning" class="fixed inset-0 z-[5000] pointer-events-none flex items-center justify-center opacity-0 transition-opacity duration-500">
     <div class="text-6xl font-bold font-manrope text-[#ef233c] animate-pulse">⏰ Time is running out!</div>
+</div>
+
+<!-- Submission Loading Overlay -->
+<style>
+    #assessmentLoading[hidden] { display: none !important; }
+    #assessmentLoading { position: fixed; inset: 0; z-index: 10000; display: flex;
+        align-items: center; justify-content: center; padding: 24px;
+        background: rgba(10, 5, 8, .88); backdrop-filter: blur(6px); }
+    .assessment-loading-panel { width: 100%; max-width: 440px; padding: 32px;
+        border: 1px solid rgba(239,35,60,.35); border-radius: 24px;
+        background: #180e12; color: white; text-align: center; }
+    .assessment-spinner { width: 54px; height: 54px; margin: 0 auto 24px;
+        border: 4px solid #45232d; border-top-color: #ef233c;
+        border-radius: 50%; animation: assessment-spin .8s linear infinite; }
+    @keyframes assessment-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .assessment-spinner { animation: none; } }
+</style>
+<div id="assessmentLoading" hidden role="status" aria-live="polite">
+    <div class="assessment-loading-panel">
+        <div class="assessment-spinner" aria-hidden="true"></div>
+        <h2 class="text-2xl font-bold mb-3">Analyzing Your Performance</h2>
+        <p class="text-zinc-300 mb-4">Preparing your assessment report and personalized feedback...</p>
+        <p class="text-sm text-zinc-400">Please wait. Do not refresh or close this page.</p>
+    </div>
 </div>
 
 <script>
@@ -131,6 +155,28 @@
     const timeTakenInput = document.getElementById('timeTaken');
     const warningOverlay = document.getElementById('timeWarning');
     let warned5 = false, warned1 = false;
+    let submitting = false;
+    const loadingOverlay = document.getElementById('assessmentLoading');
+    const finishButton = document.getElementById('finishModuleButton');
+
+    form.addEventListener('submit', (event) => {
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+        submitting = true;
+        clearInterval(interval);
+        warningOverlay.style.opacity = '0';
+        finishButton.disabled = true;
+        form.setAttribute('aria-busy', 'true');
+        loadingOverlay.hidden = false;
+        document.body.style.overflow = 'hidden';
+    });
+
+    // A restored assessment may have stale question IDs; request a fresh set.
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted && submitting) window.location.reload();
+    });
 
     function formatTime(secs) {
         const m = String(Math.floor(secs / 60)).padStart(2, '0');
@@ -171,7 +217,7 @@
         if (remaining <= 0) {
             clearInterval(interval);
             timerEl.textContent = "00:00";
-            form.submit();
+            form.requestSubmit();
         }
     }, 1000);
 </script>

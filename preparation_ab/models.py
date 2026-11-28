@@ -58,6 +58,7 @@ class Question(models.Model):
     option_c = models.CharField(max_length=255)
     option_d = models.CharField(max_length=255)
     correct_answer = models.CharField(max_length=1, choices=[('A', 'A'), ('B', 'B'), ('C', 'C'), ('D', 'D')])
+    explanation = models.TextField(blank=True, default='')
     is_ai_generated = models.BooleanField(default=False)
     generated_for_user = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name='generated_questions')
 
@@ -72,6 +73,10 @@ class AssessmentAttempt(models.Model):
     score = models.IntegerField()
     total_questions = models.IntegerField()
     time_taken_seconds = models.IntegerField(default=0)
+    answer_details = models.JSONField(default=list, blank=True)
+    ai_feedback = models.TextField(blank=True, default='')
+    feedback_source = models.CharField(max_length=20, default='rule_based')
+    attempted_questions = models.IntegerField(null=True, blank=True)
     completed_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -219,3 +224,24 @@ class CodingSubmission(models.Model):
 
     class Meta:
         ordering = ['-submitted_at']
+
+
+class AssessmentQuestionHistory(models.Model):
+    user = models.ForeignKey(
+        CustomUser,
+        on_delete=models.CASCADE
+    )
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.CASCADE
+    )
+    question_ids = models.JSONField(default=list, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'category'],
+                name='unique_assessment_question_history'
+            )
+        ]
