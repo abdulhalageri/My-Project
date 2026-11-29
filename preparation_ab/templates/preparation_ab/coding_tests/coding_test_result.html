@@ -55,16 +55,7 @@
                 <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
                     <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mb-2">Time Taken</span>
                     <span class="text-2xl font-bold text-white" id="timeTaken" data-seconds="{{ submission.time_taken_seconds|floatformat:0 }}">--</span>
-                    <script>
-                        const timeElement = document.getElementById("timeTaken");
-                        const totalSeconds = Math.max(0, Number(timeElement.dataset.seconds) || 0);
-                        const minutes = Math.floor(totalSeconds / 60);
-                        const seconds = totalSeconds % 60;
-
-                            timeElement.textContent = minutes > 0
-                            ? `${minutes}m ${seconds}s`
-                            : `${seconds}s`;
-                    </script>
+                    <script src="{% static 'js/coding_test_result-1.js' %}"></script>
                 </div>
                 <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
                     <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mb-2">Language</span>

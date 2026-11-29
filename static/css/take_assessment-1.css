@@ -1,0 +1,13 @@
+
+    #assessmentLoading[hidden] { display: none !important; }
+    #assessmentLoading { position: fixed; inset: 0; z-index: 10000; display: flex;
+        align-items: center; justify-content: center; padding: 24px;
+        background: rgba(10, 5, 8, .88); backdrop-filter: blur(6px); }
+    .assessment-loading-panel { width: 100%; max-width: 440px; padding: 32px;
+        border: 1px solid rgba(239,35,60,.35); border-radius: 24px;
+        background: #180e12; color: white; text-align: center; }
+    .assessment-spinner { width: 54px; height: 54px; margin: 0 auto 24px;
+        border: 4px solid #45232d; border-top-color: #ef233c;
+        border-radius: 50%; animation: assessment-spin .8s linear infinite; }
+    @keyframes assessment-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .assessment-spinner { animation: none; } }
