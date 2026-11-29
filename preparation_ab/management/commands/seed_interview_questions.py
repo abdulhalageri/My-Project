@@ -1,11 +1,9 @@
-import os
-import django
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'portal_ui.settings')
-django.setup()
-
+from django.core.management.base import BaseCommand
 from preparation_ab.models import InterviewQuestion
 
+
+# HR Interview Questions
 hr_questions = [
     "Tell me about yourself.",
     "What are your greatest strengths?",
@@ -29,6 +27,8 @@ hr_questions = [
     "What is your dream job?"
 ]
 
+
+# Technical Interview Questions
 tech_questions = [
     "Explain the concept of Object-Oriented Programming (OOP) and its pillars.",
     "What is the difference between a list and a tuple in Python?",
@@ -52,16 +52,30 @@ tech_questions = [
     "What is the difference between primary key, unique key and foreign key?"
 ]
 
-def seed():
-    # HR Questions
-    for q_text in hr_questions:
-        InterviewQuestion.objects.get_or_create(round_type='HR', text=q_text)
-    
-    # Technical Questions
-    for q_text in tech_questions:
-        InterviewQuestion.objects.get_or_create(round_type='Technical', text=q_text)
-    
-    print(f"Successfully seeded {len(hr_questions)} HR and {len(tech_questions)} Technical questions.")
 
-if __name__ == "__main__":
-    seed()
+def seed():
+    # Seed HR Questions
+    for q_text in hr_questions:
+        InterviewQuestion.objects.get_or_create(
+            round_type="HR",
+            text=q_text
+        )
+
+    # Seed Technical Questions
+    for q_text in tech_questions:
+        InterviewQuestion.objects.get_or_create(
+            round_type="Technical",
+            text=q_text
+        )
+
+    print(
+        f"Successfully seeded {len(hr_questions)} HR "
+        f"and {len(tech_questions)} Technical questions."
+    )
+
+
+class Command(BaseCommand):
+    help = "Seed HR and Technical interview questions into the database"
+
+    def handle(self, *args, **options):
+        seed()

@@ -132,19 +132,7 @@
                     </div>
                 </div>
 
-                <script>
-                    function togglePassword(inputId, button) {
-                        const input = document.getElementById(inputId);
-                        const icon = button.querySelector('iconify-icon');
-                        if (input.type === 'password') {
-                            input.type = 'text';
-                            icon.setAttribute('icon', 'lucide:eye-off');
-                        } else {
-                            input.type = 'password';
-                            icon.setAttribute('icon', 'lucide:eye');
-                        }
-                    }
-                </script>
+                <script src="{% static 'js/register-1.js' %}"></script>
                 
                 <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-xs text-zinc-400 flex items-start gap-3">
                     <iconify-icon icon="lucide:info" class="text-blue-400 text-lg"></iconify-icon>
@@ -236,29 +224,5 @@
     </div>
 </div>
 
-<style>
-    /* Styling for Django auto-generated inputs */
-    .form-input {
-        width: 100%;
-        background-color: rgba(255, 255, 255, 0.05) !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        border-radius: 0.75rem !important;
-        padding: 0.75rem 1rem !important;
-        color: white !important;
-        transition: all 0.2s ease;
-    }
-    input[type="password"] {
-        padding-right: 3rem;
-    }
-    .form-input:focus {
-        outline: none !important;
-        border-color: #ef233c !important;
-        background-color: rgba(255, 255, 255, 0.08) !important;
-        box-shadow: 0 0 0 2px rgba(239, 35, 60, 0.2) !important;
-    }
-    select option {
-        background: #09090b;
-        color: rgb(255, 255, 255);
-    }
-</style>
+<link rel="stylesheet" href="{% static 'css/register-1.css' %}">
 {% endblock %}

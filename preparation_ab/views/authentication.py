@@ -1,0 +1,78 @@
+"""Authentication views."""
+from ._shared import (
+    CustomUser,
+    LoginForm,
+    RegisterForm,
+    authenticate,
+    login,
+    logout,
+    messages,
+    redirect,
+    render,
+)
+
+
+def home(request):
+    return render(request, 'preparation_ab/authentication/home.html')
+
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        form = LoginForm(request, data=request.POST)
+        if form.is_valid():
+            username = form.cleaned_data.get('username')
+            password = form.cleaned_data.get('password')
+            user = authenticate(request, username=username, password=password)
+            if user is not None:
+                login(request, user)
+                messages.success(request, f'Welcome back, {user.first_name or user.username}!')
+                return redirect('dashboard')
+            else:
+                # Check if user exists to provide specific feedback
+                if not CustomUser.objects.filter(username=username).exists():
+                    messages.error(request, 'User ID does not exist. Please create a new account.')
+                else:
+                    messages.error(request, 'Invalid password. Please try again.')
+        else:
+            # If form errors exist (like recaptcha)
+            for field in form:
+                for error in field.errors:
+                    messages.error(request, error)
+            for error in form.non_field_errors():
+                messages.error(request, error)
+    else:
+        form = LoginForm()
+
+    return render(request, 'preparation_ab/authentication/login.html', {'form': form})
+
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, 'Account created successfully! Welcome aboard.')
+            return redirect('dashboard')
+        else:
+            messages.error(request, 'Please correct the errors below.')
+    else:
+        form = RegisterForm()
+
+    return render(request, 'preparation_ab/authentication/register.html', {'form': form})
+
+
+
+def logout_view(request):
+    logout(request)
+    messages.info(request, 'You have been logged out.')
+    return redirect('login')
+
