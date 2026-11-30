@@ -16,6 +16,11 @@
     
     <link rel="stylesheet" href="{% static 'css/base-1.css' %}">
     {% block extra_head %}{% endblock %}
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body, .font-inter, .font-manrope { font-family: 'DM Sans', sans-serif !important; }
+        button, input, select, textarea { font-family: 'DM Sans', sans-serif; }
+    </style>
 </head>
 <body class="selection-red bg-black text-white font-inter">
     
@@ -125,14 +130,24 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-black border-t border-zinc-900 pt-20 pb-10 relative overflow-hidden z-10">
-        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-24 relative z-10">
-            <div class="md:col-span-2">
+    <footer class="bg-black border-t border-zinc-900 pt-10 pb-6 relative overflow-hidden z-10">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-8 relative z-10">
+            <div class="col-span-2">
                 <div class="flex items-center gap-2 mb-6">
                     <div class="w-5 h-5 bg-[#ef233c] rounded-sm rotate-45"></div>
                     <span class="text-2xl font-bold font-manrope tracking-tight">PlacementHub</span>
                 </div>
-                <p class="text-zinc-500 max-w-xs leading-relaxed">Pioneering the future of career preparation with artificial intelligence and human-centered design principles.</p>
+                <p class="text-zinc-400 max-w-xs leading-relaxed">Empowering students and aspiring professionals with AI-driven tools for smarter career preparation and placement success.</p>
+                <!-- Developer Profile -->
+                <div class="flex items-center gap-4 mt-6">
+                    <div class="w-14 h-14 shrink-0 rounded-full bg-zinc-900 border border-red-500/40 flex items-center justify-center">
+                        <iconify-icon icon="lucide:user-round" class="text-2xl text-white" aria-hidden="true"></iconify-icon>
+                    </div>
+                    <div>
+                        <p class="text-lg font-semibold font-manrope text-white">Abdul H</p>
+                        <p class="text-sm text-zinc-400 mt-1">Software Engineer</p>
+                    </div>
+                </div>
             </div>
             
             <div>
@@ -156,12 +171,12 @@
         </div>
 
         <!-- Huge Footer Text -->
-        <div class="flex justify-center items-center py-10 opacity-20 pointer-events-none">
-            <h1 class="text-[15vw] leading-none font-bold font-manrope tracking-tighter text-stroke select-none">PLACEMENTHUB</h1>
+        <div class="flex justify-center items-center py-3 opacity-40 pointer-events-none">
+            <h1 class="text-[7vw] leading-none font-bold font-manrope tracking-tighter text-stroke select-none">PLACEMENTHUB</h1>
         </div>
 
-        <div class="max-w-7xl mx-auto px-6 border-t border-zinc-900 pt-8 flex flex-col md:flex-row items-center justify-between text-zinc-600 text-[10px] uppercase tracking-widest">
-            <p>&copy; 2026 PlacementHub AI Inc. All rights reserved.</p>
+        <div class="max-w-7xl mx-auto px-6 border-t border-zinc-900 pt-5 flex flex-col md:flex-row items-center justify-between text-zinc-400 text-[10px] uppercase tracking-widest">
+            <p>&copy; 2026 PlacementHub All rights reserved.</p>
             <div class="flex gap-6 mt-4 md:mt-0">
                 <a href="#" class="hover:text-zinc-400">Twitter</a>
                 <a href="#" class="hover:text-zinc-400">LinkedIn</a>
