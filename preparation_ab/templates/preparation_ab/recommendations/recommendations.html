@@ -1,73 +1,550 @@
+
 {% extends "layout/base.html" %}
 {% load static %}
 
 {% block title %}Personal AI Roadmap | PlacementHub AI{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-6 py-12">
-    <!-- Header -->
-    <div class="block lg:flex items-center justify-between gap-12 mb-16 animate-fade-up">
-        <div class="max-w-3xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-bold uppercase tracking-wider mb-6">
-                AI Roadmap
-            </div>
-            <h1 class="text-4xl md:text-6xl font-bold font-manrope tracking-tight mb-6">Personal Career Intelligence</h1>
-            <p class="text-zinc-500 text-lg leading-relaxed">Unlock specialized career paths and skill modules curated by our AI, tailored specifically to your resume analysis, declared skills, and test scores.</p>
+
+<style>
+    /* Locked Roadmap Layout */
+    .roadmap-locked-page {
+        width: 100%;
+        box-sizing: border-box;
+        padding-top: 48px;
+        padding-bottom: 48px;
+    }
+
+    /* Heading */
+    .roadmap-locked-header {
+        width: 100%;
+        text-align: left;
+        margin-bottom: 28px;
+    }
+
+    .roadmap-locked-header h1 {
+        margin-bottom: 16px;
+    }
+
+    .roadmap-locked-header p {
+        max-width: 750px;
+        margin: 0;
+    }
+
+    /* Popup Position */
+    .roadmap-popup-wrapper {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    /* Compact Popup */
+    .roadmap-popup {
+        width: 100%;
+        max-width: 420px;
+        background: #181012;
+        border: 1px solid rgba(239, 35, 60, 0.35);
+        border-radius: 22px;
+        padding: 22px;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+
+    .roadmap-popup-header {
+        text-align: center;
+        margin-bottom: 18px;
+    }
+
+    .roadmap-lock-icon {
+        font-size: 30px;
+        color: #ef233c;
+    }
+
+    .roadmap-popup-title {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.4;
+        margin: 12px 0 8px;
+        color: white;
+    }
+
+    .roadmap-popup-description {
+        color: #a1a1aa;
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Progress */
+    .roadmap-progress-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+    .roadmap-progress-track {
+        height: 5px;
+        background: #27272a;
+        border-radius: 20px;
+        margin-bottom: 14px;
+        overflow: hidden;
+    }
+
+    .roadmap-progress-fill {
+        height: 100%;
+        background: #ef233c;
+        border-radius: 20px;
+        transition: width 0.3s ease;
+    }
+
+    /* Preparation Stages */
+    .roadmap-stage {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        margin-bottom: 6px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    .roadmap-stage-status {
+        font-size: 11px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .roadmap-completed {
+        color: #22c55e;
+    }
+
+    .roadmap-pending {
+        color: #fbbf24;
+    }
+
+    /* Continue Button */
+    .roadmap-continue {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 14px;
+        margin-top: 14px;
+        background: #ef233c;
+        color: white;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+        box-sizing: border-box;
+        transition: background 0.2s ease;
+    }
+
+    .roadmap-continue:hover {
+        background: #d91c34;
+        color: white;
+    }
+
+    /* Dashboard Link */
+    .roadmap-back {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        margin-top: 6px;
+        color: #a1a1aa;
+        font-size: 12px;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .roadmap-back:hover {
+        color: white;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 767px) {
+
+        .roadmap-locked-page {
+            padding-top: 32px;
+            padding-bottom: 32px;
+        }
+
+        .roadmap-locked-header {
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .roadmap-locked-header h1 {
+            font-size: 32px;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .roadmap-locked-header p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .roadmap-popup {
+            max-width: 420px;
+            padding: 18px;
+            border-radius: 18px;
+        }
+
+        .roadmap-popup-title {
+            font-size: 18px;
+        }
+
+        .roadmap-stage {
+            font-size: 12px;
+            padding: 10px;
+        }
+
+        .roadmap-stage-status {
+            font-size: 10px;
+        }
+    }
+
+    @media (max-width: 380px) {
+
+        .roadmap-popup {
+            padding: 14px;
+        }
+
+        .roadmap-popup-title {
+            font-size: 17px;
+        }
+
+        .roadmap-stage {
+            gap: 6px;
+            padding: 9px;
+        }
+    }
+</style>
+
+
+{% if roadmap_locked %}
+
+<div class="max-w-7xl mx-auto px-6 roadmap-locked-page">
+
+    <!-- Original Heading -->
+    <div class="roadmap-locked-header animate-fade-up">
+
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-bold uppercase tracking-wider mb-6">
+            AI Roadmap
         </div>
-        <div class="hidden lg:block shrink-0 relative">
-            <div class="w-48 h-48 rounded-full bg-gradient-to-br from-[#ef233c] to-blue-600 blur-[80px] opacity-20 animate-pulse"></div>
-            <iconify-icon icon="lucide:sparkles" class="text-6xl text-[#ef233c] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></iconify-icon>
-        </div>
+
+        <h1 class="text-4xl md:text-5xl font-bold font-manrope tracking-tight text-white">
+            Personal Career Intelligence
+        </h1>
+
+        <p class="text-zinc-500 text-lg leading-relaxed">
+            Unlock specialized career paths and skill modules
+            curated by our AI, tailored specifically to your
+            resume analysis, declared skills, and test scores.
+        </p>
+
     </div>
 
-    <!-- Recommendations Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 animate-fade-up" style="animation-delay: 0.1s;">
-        {% for recom in recoms %}
-        <div class="glass-card p-10 flex flex-col group relative overflow-hidden">
-            <div class="flex items-center justify-between mb-8">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-[#ef233c]">Specialization</span>
-                <div class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-[#ef233c] transition-all">
-                    <iconify-icon icon="lucide:compass"></iconify-icon>
-                </div>
-            </div>
-            
-            <h3 class="text-3xl font-bold font-manrope mb-6 text-white">{{ recom.title }}</h3>
-            
-            <div class="p-6 rounded-2xl bg-white/5 border border-white/10 mb-10 flex-1">
-                <div class="flex items-center gap-3 mb-4">
-                    <iconify-icon icon="lucide:message-square" class="text-[#ef233c]"></iconify-icon>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">AI Reasoning</span>
-                </div>
-                <p class="text-zinc-400 text-sm leading-relaxed italic">
-                    "{{ recom.reason }}"
+
+    <!-- Centered Roadmap Popup -->
+    <div class="roadmap-popup-wrapper">
+
+        <section class="roadmap-popup"
+                 aria-labelledby="roadmap-title">
+
+            <!-- Popup Header -->
+            <div class="roadmap-popup-header">
+
+                <iconify-icon
+                    icon="lucide:lock-keyhole"
+                    class="roadmap-lock-icon">
+                </iconify-icon>
+
+                <h2 id="roadmap-title"
+                    class="roadmap-popup-title font-manrope">
+                    Complete Your Placement Journey
+                </h2>
+
+                <p class="roadmap-popup-description">
+                    Complete all required preparation rounds
+                    to unlock your personalized AI career
+                    recommendations.
                 </p>
+
             </div>
 
-            <a href="#" class="shiny-cta py-4 group no-underline text-center">
-                <span class="relative z-10 flex items-center justify-center gap-2 text-white font-bold text-xs tracking-widest uppercase">
-                    Launch Module <iconify-icon icon="lucide:rocket" class="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"></iconify-icon>
+
+            <!-- Progress Label -->
+            <div class="roadmap-progress-label">
+
+                <span>Your Progress</span>
+
+                <span style="color:#ef233c;">
+                    {{ completed_count }} / 5 Completed
                 </span>
+
+            </div>
+
+
+            <!-- Progress Bar -->
+            <div class="roadmap-progress-track"
+                 role="progressbar"
+                 aria-label="Placement preparation progress"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="{{ progress_percent }}">
+
+                <div class="roadmap-progress-fill"
+                     style="width:{{ progress_percent }}%;">
+                </div>
+
+            </div>
+
+
+            <!-- Preparation Rounds -->
+            {% for stage in stages %}
+
+            <div class="roadmap-stage">
+
+                <span>{{ stage.title }}</span>
+
+                {% if stage.completed %}
+
+                    <span class="roadmap-stage-status roadmap-completed">
+                        ✓ Completed
+                    </span>
+
+                {% else %}
+
+                    <span class="roadmap-stage-status roadmap-pending">
+                        Pending
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+
+            <!-- Continue Preparation -->
+            <a href="{{ next_stage.url }}"
+               class="roadmap-continue">
+
+                Continue Preparation →
+
             </a>
 
-            <!-- Decorative Glow -->
-            <div class="absolute bottom-[-20%] left-[-20%] w-48 h-48 bg-purple-600/5 rounded-full blur-[80px] pointer-events-none group-hover:bg-purple-600/10 transition-all"></div>
-        </div>
-        {% empty %}
-        <div class="col-span-full py-32 flex flex-col items-center justify-center border-2 border-dashed border-white/5 rounded-[3rem] bg-white/[0.01]">
-            <div class="w-20 h-20 rounded-full bg-zinc-900 flex items-center justify-center text-4xl mb-8 grayscale opacity-50">📂</div>
-            <h3 class="text-2xl font-bold font-manrope mb-4 text-white">Roadmap Initializing...</h3>
-            <p class="text-zinc-500 max-w-sm text-center mb-10">Our AI needs a bit more data to build your custom career roadmap. Try completing more assessments or updating your profile.</p>
-            
-            <div class="flex flex-wrap gap-4 justify-center">
-                <a href="{% url 'profile_edit' %}" class="px-8 py-3 rounded-full bg-white/5 border border-white/10 text-white font-bold hover:bg-white/10 transition-all no-underline">
-                    Update Skills
-                </a>
-                <a href="{% url 'assessment_list' %}" class="px-8 py-3 rounded-full bg-[#ef233c] text-white font-bold hover:bg-red-700 transition-all no-underline shadow-lg shadow-red-600/20">
-                    Attend Tests
-                </a>
-            </div>
-        </div>
-        {% endfor %}
+
+            <!-- Back to Dashboard -->
+            <a href="{% url 'dashboard' %}"
+               class="roadmap-back">
+
+                Back to Dashboard
+
+            </a>
+
+        </section>
+
     </div>
+
 </div>
+
+
+{% else %}
+
+
+<!-- Unlocked Recommendations Page -->
+<div class="max-w-7xl mx-auto px-6 py-12">
+
+    <!-- Header -->
+    <div class="block lg:flex items-center justify-between gap-12 mb-16 animate-fade-up">
+
+        <div class="max-w-3xl">
+
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-bold uppercase tracking-wider mb-6">
+
+                AI Roadmap
+
+            </div>
+
+            <h1 class="text-4xl md:text-6xl font-bold font-manrope tracking-tight mb-6">
+
+                Personal Career Intelligence
+
+            </h1>
+
+            <p class="text-zinc-500 text-lg leading-relaxed">
+
+                Unlock specialized career paths and skill modules
+                curated by our AI, tailored specifically to your
+                resume analysis, declared skills, and test scores.
+
+            </p>
+
+        </div>
+
+        <div class="hidden lg:block shrink-0 relative">
+
+            <div class="w-48 h-48 rounded-full bg-gradient-to-br from-[#ef233c] to-blue-600 blur-[80px] opacity-20 animate-pulse">
+            </div>
+
+            <iconify-icon
+                icon="lucide:sparkles"
+                class="text-6xl text-[#ef233c] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+            </iconify-icon>
+
+        </div>
+
+    </div>
+
+
+    <!-- Recommendations Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 animate-fade-up"
+         style="animation-delay: 0.1s;">
+
+        {% for recom in recoms %}
+
+        <div class="glass-card p-10 flex flex-col group relative overflow-hidden">
+
+            <div class="flex items-center justify-between mb-8">
+
+                <span class="text-[10px] font-bold uppercase tracking-widest text-[#ef233c]">
+
+                    Specialization
+
+                </span>
+
+                <div class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-[#ef233c] transition-all">
+
+                    <iconify-icon icon="lucide:compass">
+                    </iconify-icon>
+
+                </div>
+
+            </div>
+
+
+            <h3 class="text-3xl font-bold font-manrope mb-6 text-white">
+
+                {{ recom.title }}
+
+            </h3>
+
+
+            <div class="p-6 rounded-2xl bg-white/5 border border-white/10 mb-10 flex-1">
+
+                <div class="flex items-center gap-3 mb-4">
+
+                    <iconify-icon
+                        icon="lucide:message-square"
+                        class="text-[#ef233c]">
+                    </iconify-icon>
+
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+
+                        AI Reasoning
+
+                    </span>
+
+                </div>
+
+                <p class="text-zinc-400 text-sm leading-relaxed italic">
+
+                    "{{ recom.reason }}"
+
+                </p>
+
+            </div>
+
+
+            <a href="{{ recom.url|default:'#' }}"
+               class="shiny-cta py-4 group no-underline text-center">
+
+                <span class="relative z-10 flex items-center justify-center gap-2 text-white font-bold text-xs tracking-widest uppercase">
+
+                    Launch Module
+
+                    <iconify-icon
+                        icon="lucide:rocket"
+                        class="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1">
+                    </iconify-icon>
+
+                </span>
+
+            </a>
+
+
+            <!-- Decorative Glow -->
+            <div class="absolute bottom-[-20%] left-[-20%] w-48 h-48 bg-purple-600/5 rounded-full blur-[80px] pointer-events-none group-hover:bg-purple-600/10 transition-all">
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-span-full py-32 flex flex-col items-center justify-center border-2 border-dashed border-white/5 rounded-[3rem] bg-white/[0.01]">
+
+            <div class="w-20 h-20 rounded-full bg-zinc-900 flex items-center justify-center text-4xl mb-8 grayscale opacity-50">
+
+                📂
+
+            </div>
+
+            <h3 class="text-2xl font-bold font-manrope mb-4 text-white">
+
+                Roadmap Initializing...
+
+            </h3>
+
+            <p class="text-zinc-500 max-w-sm text-center mb-10">
+
+                Our AI needs a bit more data to build your custom
+                career roadmap. Try completing more assessments
+                or updating your profile.
+
+            </p>
+
+
+            <div class="flex flex-wrap gap-4 justify-center">
+
+                <a href="{% url 'profile_edit' %}"
+                   class="px-8 py-3 rounded-full bg-white/5 border border-white/10 text-white font-bold hover:bg-white/10 transition-all no-underline">
+
+                    Update Skills
+
+                </a>
+
+                <a href="{% url 'assessment_list' %}"
+                   class="px-8 py-3 rounded-full bg-[#ef233c] text-white font-bold hover:bg-red-700 transition-all no-underline shadow-lg shadow-red-600/20">
+
+                    Attend Tests
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endif %}
+
 {% endblock %}

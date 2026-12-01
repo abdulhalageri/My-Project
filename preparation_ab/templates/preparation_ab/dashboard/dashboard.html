@@ -48,34 +48,19 @@
         </div>
     </div>
 
-    <!-- Modules Grid -->
     <div class="mb-12">
         <div class="flex items-center justify-between mb-8">
-            <h2 class="text-2xl font-bold font-manrope">Preparation Modules</h2>
+            <h2 class="text-2xl font-bold font-manrope">Placement Preparation Modules</h2>
             <div class="h-px flex-1 bg-zinc-800 ml-8"></div>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Assessments -->
-            <a href="{% url 'assessment_list' %}" class="group glass-card p-8 flex flex-col items-start gap-6 no-underline">
-                <div class="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center text-[#ef233c] group-hover:bg-[#ef233c] group-hover:text-white transition-all">
-                    <iconify-icon icon="lucide:layout-list" class="text-2xl"></iconify-icon>
-                </div>
-                <div>
-                    <h3 class="text-xl font-bold font-manrope mb-2">Aptitude Assessments</h3>
-                    <p class="text-zinc-400 text-sm leading-relaxed">Master Logical, Verbal, and Quantitative reasoning with timed tests.</p>
-                </div>
-                <div class="mt-auto flex items-center gap-2 text-xs font-bold text-[#ef233c] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
-                    Explore Tests <iconify-icon icon="lucide:arrow-right"></iconify-icon>
-                </div>
-            </a>
-
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Resume AI -->
             <a href="{% url 'resume_upload' %}" class="group glass-card p-8 flex flex-col items-start gap-6 no-underline">
                 <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 group-hover:bg-blue-500 group-hover:text-white transition-all">
                     <iconify-icon icon="lucide:file-search" class="text-2xl"></iconify-icon>
                 </div>
                 <div>
+                    <span class="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">Step 01 · Resume Screening</span>
                     <h3 class="text-xl font-bold font-manrope mb-2">AI Resume Analyzer</h3>
                     <p class="text-zinc-400 text-sm leading-relaxed">Bypass ATS filters with deep keyword analysis and scoring.</p>
                 </div>
@@ -84,17 +69,33 @@
                 </div>
             </a>
 
-            <!-- Career AI -->
-            <a href="{% url 'recommendations' %}" class="group glass-card p-8 flex flex-col items-start gap-6 no-underline">
-                <div class="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all">
-                    <iconify-icon icon="lucide:sparkles" class="text-2xl"></iconify-icon>
+            <!-- Assessments -->
+            <a href="{% url 'assessment_list' %}" class="group glass-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div class="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center text-[#ef233c] group-hover:bg-[#ef233c] group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:layout-list" class="text-2xl"></iconify-icon>
                 </div>
                 <div>
-                    <h3 class="text-xl font-bold font-manrope mb-2">AI Career Recommendations</h3>
-                    <p class="text-zinc-400 text-sm leading-relaxed">Get personalized role suggestions based on your skill DNA.</p>
+                    <span class="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">Step 02 · Aptitude Round</span>
+                    <h3 class="text-xl font-bold font-manrope mb-2">Aptitude Assessments</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Master Logical, Verbal, and Quantitative reasoning with timed tests.</p>
                 </div>
-                <div class="mt-auto flex items-center gap-2 text-xs font-bold text-purple-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
-                    View Maps <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                <div class="mt-auto flex items-center gap-2 text-xs font-bold text-[#ef233c] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    Explore Tests <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </div>
+            </a>
+
+            <!-- Coding Arena -->
+            <a href="{% url 'coding_test_list' %}" class="group glass-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div class="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-400 group-hover:bg-orange-500 group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:code-2" class="text-2xl"></iconify-icon>
+                </div>
+                <div>
+                    <span class="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">Step 03 · Coding Round</span>
+                    <h3 class="text-xl font-bold font-manrope mb-2">Coding Arena</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Solve company-style coding challenges in 8+ languages.</p>
+                </div>
+                <div class="mt-auto flex items-center gap-2 text-xs font-bold text-orange-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    Start Coding <iconify-icon icon="lucide:arrow-right"></iconify-icon>
                 </div>
             </a>
 
@@ -104,11 +105,34 @@
                     <iconify-icon icon="lucide:video" class="text-2xl"></iconify-icon>
                 </div>
                 <div>
+                    <span class="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">Step 04 · Technical &amp; HR Rounds</span>
                     <h3 class="text-xl font-bold font-manrope mb-2">Mock Interviews</h3>
                     <p class="text-zinc-400 text-sm leading-relaxed">Practice technical and behavioral rounds with AI interviewers.</p>
                 </div>
                 <div class="mt-auto flex items-center gap-2 text-xs font-bold text-yellow-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
                     Start Session <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </div>
+            </a>
+
+        </div>
+    </div>
+    <div class="mb-12">
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-bold font-manrope">Performance & Career Management</h2>
+            <div class="h-px flex-1 bg-zinc-800 ml-8"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Coding History -->
+            <a href="{% url 'coding_test_history' %}" class="group glass-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 group-hover:bg-cyan-500 group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:terminal" class="text-2xl"></iconify-icon>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold font-manrope mb-2">Coding History</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Review your past coding solutions and AI performance insights.</p>
+                </div>
+                <div class="mt-auto flex items-center gap-2 text-xs font-bold text-cyan-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    View Archive <iconify-icon icon="lucide:arrow-right"></iconify-icon>
                 </div>
             </a>
 
@@ -126,31 +150,17 @@
                 </div>
             </a>
 
-            <!-- Coding Arena -->
-            <a href="{% url 'coding_test_list' %}" class="group glass-card p-8 flex flex-col items-start gap-6 no-underline">
-                <div class="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-400 group-hover:bg-orange-500 group-hover:text-white transition-all">
-                    <iconify-icon icon="lucide:code-2" class="text-2xl"></iconify-icon>
+            <!-- Career AI -->
+            <a href="{% url 'recommendations' %}" class="group glass-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div class="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:sparkles" class="text-2xl"></iconify-icon>
                 </div>
                 <div>
-                    <h3 class="text-xl font-bold font-manrope mb-2">Coding Arena</h3>
-                    <p class="text-zinc-400 text-sm leading-relaxed">Solve company-style coding challenges in 8+ languages.</p>
+                    <h3 class="text-xl font-bold font-manrope mb-2">AI Career Recommendations</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Get personalized role suggestions based on your skill DNA.</p>
                 </div>
-                <div class="mt-auto flex items-center gap-2 text-xs font-bold text-orange-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
-                    Start Coding <iconify-icon icon="lucide:arrow-right"></iconify-icon>
-                </div>
-            </a>
-
-            <!-- Coding History -->
-            <a href="{% url 'coding_test_history' %}" class="group glass-card p-8 flex flex-col items-start gap-6 no-underline">
-                <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 group-hover:bg-cyan-500 group-hover:text-white transition-all">
-                    <iconify-icon icon="lucide:terminal" class="text-2xl"></iconify-icon>
-                </div>
-                <div>
-                    <h3 class="text-xl font-bold font-manrope mb-2">Coding History</h3>
-                    <p class="text-zinc-400 text-sm leading-relaxed">Review your past coding solutions and AI performance insights.</p>
-                </div>
-                <div class="mt-auto flex items-center gap-2 text-xs font-bold text-cyan-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
-                    View Archive <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                <div class="mt-auto flex items-center gap-2 text-xs font-bold text-purple-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    View Maps <iconify-icon icon="lucide:arrow-right"></iconify-icon>
                 </div>
             </a>
 
@@ -167,6 +177,7 @@
                     Update Profile <iconify-icon icon="lucide:arrow-right"></iconify-icon>
                 </div>
             </a>
+
         </div>
     </div>
 </div>

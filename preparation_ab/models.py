@@ -7,16 +7,36 @@ class CustomUser(AbstractUser):
         ('student', 'Student'),
         ('admin', 'Admin'),
     )
+
     DEPARTMENT_CHOICES = (
         ('CSE', 'Computer Science & Engineering'),
         ('IT', 'Information Technology'),
-        ('ECE', 'Electronics & Communication Engineering'),
-        ('EEE', 'Electrical & Electronics Engineering'),
-        ('ME', 'Mechanical Engineering'),
-        ('CE', 'Civil Engineering'),
+        ('ISE', 'Information Science & Engineering'),
+        ('AI', 'Artificial Intelligence'),
+        ('AI_ML', 'Artificial Intelligence & Machine Learning'),
         ('AI_DS', 'AI & Data Science'),
-        ('Other', 'Other'),
+        ('ML', 'Machine Learning'),
+        ('DS', 'Data Science'),
+        ('CS', 'Cyber Security'),
+        ('SE', 'Software Engineering'),
+        ('CLOUD', 'Cloud Computing'),
+        ('IOT', 'Internet of Things (IoT)'),
+        ('COE', 'Computer Engineering'),
+        ('CSBS', 'Computer Science & Business Systems'),
+        ('CSD', 'Computer Science & Design'),
+        ('BIG_DATA', 'Big Data Analytics'),
+        ('INFO_SEC', 'Information Security'),
+        ('NETWORKING', 'Computer Networking'),
+        ('BLOCKCHAIN', 'Blockchain Technology'),
+        ('DEVOPS', 'DevOps'),
+        ('FULL_STACK', 'Full Stack Development'),
+        ('BCA', 'Bachelor of Computer Applications (BCA)'),
+        ('MCA', 'Master of Computer Applications (MCA)'),
+        ('BSC_CS', 'Computer Science (B.Sc)'),
+        ('MSC_CS', 'Computer Science (M.Sc)'),
+        ('Other', 'Other IT Department'),
     )
+    
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')
     phone = models.CharField(max_length=15, blank=True, null=True)
     department = models.CharField(max_length=100, choices=DEPARTMENT_CHOICES, blank=True, null=True)
