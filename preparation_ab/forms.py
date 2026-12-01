@@ -44,17 +44,24 @@ class RegisterForm(UserCreationForm):
     )
     
     department = forms.ChoiceField(
-        choices=CustomUser.DEPARTMENT_CHOICES,
+        choices=[('', 'Select Department')] + list(CustomUser.DEPARTMENT_CHOICES),
         required=False,
         widget=forms.Select(attrs={
             'class': 'form-input',
         })
     )
     
-    year_of_passing = forms.IntegerField(required=False, widget=forms.NumberInput(attrs={
-        'class': 'form-input',
-        'placeholder': 'Year of Passing'
-    }))
+    year_of_passing = forms.TypedChoiceField(
+        choices=[('', 'Year of Passing')] + [
+            (year, str(year)) for year in range(2020, 2036)
+        ],
+        coerce=int,
+        empty_value=None,
+        required=False,
+        widget=forms.Select(attrs={
+            'class': 'form-input',
+        })
+    )
 
     if not settings.DEBUG:
         captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox)

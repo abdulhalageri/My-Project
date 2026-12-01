@@ -4,9 +4,9 @@
 {% block title %}Register | PlacementHub AI{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-6 py-12 flex flex-col lg:flex-row gap-12 items-start">
+<div class="max-w-7xl mx-auto px-6 py-12 gap-12 items-start" style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);" id="register-layout">
     <!-- Left: Form Panel -->
-    <div class="w-full lg:w-3/5 animate-fade-up">
+    <div class="w-full animate-fade-up">
         <div class="mb-12">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-bold uppercase tracking-wider mb-6">
                 Fresh Talent
@@ -169,7 +169,7 @@
     </div>
 
     <!-- Right: Perks Panel -->
-    <div class="w-full lg:w-2/5 sticky top-32 animate-fade-up" style="animation-delay: 0.2s;">
+    <div class="w-full sticky top-32 animate-fade-up" style="animation-delay: 0.2s;">
         <div class="glass-card p-10 overflow-hidden relative">
             <div class="relative z-10">
                 <h2 class="text-3xl font-bold font-manrope mb-8">Start Your Journey</h2>
@@ -225,4 +225,12 @@
 </div>
 
 <link rel="stylesheet" href="{% static 'css/register-1.css' %}">
+
+<style>
+    @media (max-width: 1023px) {
+        #register-layout {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+    }
+</style>
 {% endblock %}
