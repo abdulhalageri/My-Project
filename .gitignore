@@ -21,3 +21,6 @@ staticfiles/
 # Editor files
 .vscode/
 scratch/
+
+# Node.js dependencies
+node_modules/
