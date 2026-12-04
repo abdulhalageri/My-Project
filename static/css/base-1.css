@@ -198,4 +198,11 @@
                 max-width: 100%;
             }
         }
-    
+    /* Mobile rendering performance */
+    @media (max-width: 767px) {
+        .stars-1,
+        .stars-2,
+        .shiny-cta {
+            animation-play-state: paused !important;
+        }
+    }
