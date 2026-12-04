@@ -92,12 +92,13 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex items-center gap-4 shrink-0">
+        <div class="flex flex-wrap items-center gap-4 shrink-0">
             <button onclick="submitCode()" id="submitBtn" class="shiny-cta flex-1 py-4 group">
                 <span class="relative z-10 flex items-center justify-center gap-2 text-white font-bold text-sm tracking-widest uppercase">
                     <iconify-icon icon="lucide:send"></iconify-icon> Submit Solution
                 </span>
             </button>
+            <button type="button" onclick="if(confirm('End this attempt and view the suggested solution?')) submitCode(true)" id="skipBtn" class="px-6 py-4 rounded-2xl bg-white/5 border border-white/10 text-zinc-400 text-xs font-bold uppercase tracking-widest hover:text-white hover:bg-white/10 transition-all">Skip &amp; View Solution</button>
             <button onclick="if(confirm('Exit without submitting?')) window.location.href='{% url 'coding_test_list' %}'" class="px-6 py-4 rounded-2xl bg-white/5 border border-white/10 text-zinc-500 text-xs font-bold uppercase tracking-widest hover:text-white hover:bg-white/10 transition-all">
                 Exit
             </button>
@@ -227,9 +228,11 @@
     }, 1000);
 
     // Submit
-    async function submitCode() {
+    async function submitCode(skip = false) {
         const btn = document.getElementById('submitBtn');
+        if (btn.disabled) return;
         btn.disabled = true;
+        document.getElementById("skipBtn").disabled = true;
         document.getElementById('loadingOverlay').classList.replace('hidden', 'flex');
         clearInterval(tick);
 
@@ -237,6 +240,7 @@
             problem_id: {{ problem.id }},
             language: '{{ language }}',
             code: editor.getValue(),
+            skip: skip,
             time_taken_seconds: elapsed,
         };
 
@@ -252,11 +256,13 @@
             } else {
                 alert('Submission failed: ' + (data.message || 'Unknown error'));
                 btn.disabled = false;
+                document.getElementById("skipBtn").disabled = false;
                 document.getElementById('loadingOverlay').classList.replace('flex', 'hidden');
             }
         } catch (err) {
             alert('Network error. Please try again.');
             btn.disabled = false;
+                document.getElementById("skipBtn").disabled = false;
             document.getElementById('loadingOverlay').classList.replace('flex', 'hidden');
         }
     }

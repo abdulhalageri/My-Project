@@ -34,7 +34,5 @@ from .coding_tests import coding_test_result
 from .coding_tests import coding_test_history
 from .coding_tests import generate_ai_coding_problem
 from .coding_tests import delete_coding_submission
-from .coding_tests import create_coding_submission
-from .coding_tests import update_coding_submission
 from .chatbot import chatbot_api_view
 from .proctoring import proctor_frame
