@@ -36,20 +36,20 @@ class CustomUser(AbstractUser):
         ('MSC_CS', 'Computer Science (M.Sc)'),
         ('Other', 'Other IT Department'),
     )
-    
+
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')
     phone = models.CharField(max_length=15, blank=True, null=True)
     department = models.CharField(max_length=100, choices=DEPARTMENT_CHOICES, blank=True, null=True)
     year_of_passing = models.IntegerField(blank=True, null=True)
     cgpa = models.DecimalField(max_digits=4, decimal_places=2, blank=True, null=True)
     profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
-    
+
     # New Fields for Student Profile
     bio = models.TextField(blank=True, null=True)
     skills = models.TextField(blank=True, null=True, help_text="Enter skills separated by commas")
     linkedin_url = models.URLField(blank=True, null=True)
     github_url = models.URLField(blank=True, null=True)
-    
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -123,8 +123,8 @@ class Recommendation(models.Model):
 def resume_upload_path(instance, filename):
     """Store each user's resumes in their own subfolder."""
     return f'resumes/user_{instance.user.id}/{filename}'
- 
- 
+
+
 class ResumeUpload(models.Model):
     user              = models.ForeignKey(
                             CustomUser,
@@ -134,17 +134,17 @@ class ResumeUpload(models.Model):
     file              = models.FileField(upload_to=resume_upload_path)
     original_filename = models.CharField(max_length=255)
     uploaded_at       = models.DateTimeField(auto_now_add=True)
- 
+
     # Optional: store parsed analysis score for dashboard display
     overall_score     = models.IntegerField(blank=True, null=True)
     analysis_json     = models.JSONField(blank=True, null=True)
- 
+
     class Meta:
         ordering = ['-uploaded_at']
- 
+
     def __str__(self):
         return f"{self.user.username} — {self.original_filename} ({self.uploaded_at:%Y-%m-%d})"
- 
+
     @property
     def file_extension(self):
         return self.original_filename.rsplit('.', 1)[-1].lower() if '.' in self.original_filename else ''
@@ -157,11 +157,41 @@ class InterviewQuestion(models.Model):
         ('HR', 'HR Round'),
         ('Technical', 'Technical Round'),
     )
-    round_type = models.CharField(max_length=20, choices=ROUND_CHOICES)
+
+    DIFFICULTY_CHOICES = (
+        ('Basic', 'Basic'),
+        ('Intermediate', 'Intermediate'),
+        ('Advanced', 'Advanced'),
+    )
+
+    round_type = models.CharField(
+        max_length=20,
+        choices=ROUND_CHOICES
+    )
+
     text = models.TextField()
 
+    language = models.CharField(
+        max_length=50,
+        default='General',
+        db_index=True
+    )
+
+    category = models.CharField(
+        max_length=100,
+        default='General'
+    )
+
+    difficulty = models.CharField(
+        max_length=20,
+        choices=DIFFICULTY_CHOICES,
+        default='Basic'
+    )
+
+    is_active = models.BooleanField(default=True)
+
     def __str__(self):
-        return f"{self.round_type}: {self.text[:50]}..."
+        return f"{self.round_type} | {self.language} | {self.text[:50]}"
 
 
 class MockInterviewSession(models.Model):
@@ -177,8 +207,56 @@ class MockInterviewSession(models.Model):
     user_notes = models.TextField(blank=True, null=True)
     warnings = models.IntegerField(default=0)
     feedback = models.TextField(blank=True, null=True)
+
     score = models.IntegerField(default=0)
-    
+
+    interview_token = models.CharField(
+        max_length=32,
+        unique=True,
+        null=True,
+        blank=True,
+        editable=False
+    )
+
+    # Question-wise Interview Evaluation
+
+
+    EVALUATION_CHOICES = (
+        ('legacy', 'Previous Evaluation'),
+        ('pending', 'Evaluation Pending'),
+        ('completed', 'Evaluation Completed'),
+        ('unavailable', 'Evaluation Unavailable'),
+        ('terminated', 'Interview Terminated'),
+    )
+
+    language = models.CharField(
+        max_length=50,
+        default='General'
+    )
+
+    evaluation_status = models.CharField(
+        max_length=20,
+        choices=EVALUATION_CHOICES,
+        default='legacy'
+    )
+
+    total_questions = models.PositiveIntegerField(default=0)
+
+    attempted_questions = models.PositiveIntegerField(default=0)
+
+    correct_answers = models.PositiveIntegerField(default=0)
+
+    partially_correct_answers = models.PositiveIntegerField(default=0)
+
+    incorrect_answers = models.PositiveIntegerField(default=0)
+
+    unanswered_questions = models.PositiveIntegerField(default=0)
+
+    answer_details = models.JSONField(
+        default=list,
+        blank=True
+    )
+
     # Performance Metrics
     wpm = models.IntegerField(default=0)
     filler_count = models.IntegerField(default=0)
@@ -228,6 +306,7 @@ class CodingSubmission(models.Model):
     language = models.CharField(max_length=30)
     code = models.TextField()
     score = models.IntegerField(default=0)
+
     evaluation_status = models.CharField(max_length=20, default='completed')
     test_cases_passed = models.IntegerField(default=0)
     total_test_cases = models.IntegerField(default=0)
@@ -265,3 +344,34 @@ class AssessmentQuestionHistory(models.Model):
                 name='unique_assessment_question_history'
             )
         ]
+
+class InterviewQuestionHistory(models.Model):
+    user = models.ForeignKey(
+        CustomUser,
+        on_delete=models.CASCADE
+    )
+
+    round_type = models.CharField(max_length=20)
+
+    language = models.CharField(
+        max_length=50,
+        default='General'
+    )
+
+    question_ids = models.JSONField(
+        default=list,
+        blank=True
+    )
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'round_type', 'language'],
+                name='unique_interview_question_history'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.round_type} - {self.language}"

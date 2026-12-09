@@ -1,168 +1,466 @@
+
 {% extends "layout/base.html" %}
 {% load markdown_filters %}
 {% load static %}
 
-{% block title %}Coding Result | PlacementHub AI{% endblock %}
+{% block title %}Coding Result | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto px-6 py-12">
-    <!-- Header -->
-    <div class="text-center mb-16 animate-fade-up">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold uppercase tracking-wider mb-6">
-            {% if submission.evaluation_status == 'pending' %}Evaluation Pending{% else %}Code Evaluation Complete{% endif %}
+
+<div class="ph-code-result-page">
+
+    <!-- Result Header -->
+    <div class="ph-code-result-header">
+
+        <div class="ph-code-result-header-icon">
+            <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
         </div>
-        <h1 class="text-4xl md:text-5xl font-bold font-manrope tracking-tight mb-4 text-white">{{ submission.problem.title }}</h1>
-        <p class="text-zinc-500">{{ submission.problem.company_tag }} · {{ submission.language|upper }} · {{ submission.problem.difficulty }}</p>
+
+        <div class="ph-code-result-badge {% if submission.evaluation_status == 'pending' %}ph-code-result-pending{% endif %}">
+            {% if submission.evaluation_status == 'pending' %}
+                <iconify-icon icon="lucide:clock"></iconify-icon>
+                Evaluation Pending
+            {% else %}
+                <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                Code Evaluation Complete
+            {% endif %}
+        </div>
+
+        <h1>{{ submission.problem.title }}</h1>
+
+        <p>Review your coding performance and improve your problem-solving skills.</p>
+
+        <div class="ph-code-result-tags">
+
+            <span class="ph-code-result-company">
+                <iconify-icon icon="lucide:building-2"></iconify-icon>
+                {{ submission.problem.company_tag }}
+            </span>
+
+            <span class="ph-code-result-language">
+                <iconify-icon icon="lucide:code"></iconify-icon>
+                {% if submission.language == 'cpp' %}C++{% else %}{{ submission.language|upper }}{% endif %}
+            </span>
+
+            <span class="ph-code-result-difficulty">
+                {{ submission.problem.difficulty }}
+            </span>
+
+        </div>
+
     </div>
 
-    <!-- Score + Stats -->
-    <div class="glass-card p-10 md:p-16 animate-fade-up" style="animation-delay: 0.1s;">
-        <div class="flex flex-col lg:flex-row items-center gap-16">
+    <!-- Score Overview -->
+    <section class="ph-code-result-card ph-code-result-overview">
+
+        <div class="ph-code-result-section-heading">
+
+            <div class="ph-code-result-icon ph-code-result-icon-green">
+                <iconify-icon icon="lucide:chart-no-axes-column-increasing"></iconify-icon>
+            </div>
+
+            <div>
+                <h2>Performance Overview</h2>
+                <p>Your coding assessment summary</p>
+            </div>
+
+        </div>
+
+        <div class="ph-code-result-score-layout">
+
             <!-- Score Ring -->
-            <div class="relative w-56 h-56 flex items-center justify-center shrink-0">
-                <svg class="absolute inset-0 w-full h-full -rotate-90">
-                    <circle cx="112" cy="112" r="100" fill="none" stroke="currentColor" stroke-width="10" class="text-white/5"></circle>
-                    <circle cx="112" cy="112" r="100" fill="none" stroke="currentColor" stroke-width="10" id="scoreRing"
-                            class="{% if submission.evaluation_status == 'pending' %}text-yellow-500{% elif submission.score >= 70 %}text-green-500{% elif submission.score >= 40 %}text-yellow-500{% else %}text-red-500{% endif %} transition-all duration-1000"
-                            style="stroke-dasharray: 628; stroke-dashoffset: 628;"></circle>
-                </svg>
-                <div class="relative text-center">
+            <div class="ph-code-result-score-area">
+
+                <div class="ph-code-result-ring">
+
+                    <svg viewBox="0 0 224 224" aria-hidden="true">
+
+                        <circle
+                            cx="112"
+                            cy="112"
+                            r="100"
+                            fill="none"
+                            stroke="#e2e8f0"
+                            stroke-width="10">
+                        </circle>
+
+                        <circle
+                            cx="112"
+                            cy="112"
+                            r="100"
+                            fill="none"
+                            stroke-width="10"
+                            stroke-linecap="round"
+                            id="scoreRing"
+                            transform="rotate(-90 112 112)"
+                            stroke="{% if submission.evaluation_status == 'pending' %}#d97706{% elif submission.score >= 70 %}#059669{% elif submission.score >= 40 %}#d97706{% else %}#dc2626{% endif %}"
+                            style="stroke-dasharray: 628.3185; stroke-dashoffset: 628.3185;">
+                        </circle>
+
+                    </svg>
+
+                    <div class="ph-code-result-ring-content">
+
+                        {% if submission.evaluation_status == 'pending' %}
+
+                            <strong class="ph-code-result-pending-text">
+                                Evaluation Pending
+                            </strong>
+
+                            <small>AI temporarily unavailable</small>
+
+                        {% else %}
+
+                            <div class="ph-code-result-score-value">
+                                {{ submission.score }}<span>%</span>
+                            </div>
+
+                            <span class="ph-code-result-score-label">
+                                Overall Score
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Statistics -->
+            <div class="ph-code-result-stats">
+
+                <!-- AI Estimated Test Cases -->
+                <div class="ph-code-result-stat ph-code-result-stat-green">
+
+                    <div class="ph-code-result-stat-icon">
+                        <iconify-icon icon="lucide:list-checks"></iconify-icon>
+                    </div>
+
+                    <span class="ph-code-result-stat-label">
+                        AI Estimated Test Cases
+                    </span>
+
                     {% if submission.evaluation_status == 'pending' %}
-                        <span class="text-lg font-bold text-yellow-400 block">
+
+                        <strong class="ph-code-result-pending-text">
                             Evaluation Pending
-                        </span>
-                        <span class="text-xs text-zinc-400 block mt-2">
-                            AI temporarily unavailable
-                        </span>
+                        </strong>
+
                     {% else %}
-                        <span class="text-5xl font-bold text-white">{{ submission.score }}</span>
-                        <span class="text-lg text-zinc-600">%</span>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mt-1">Score</span>
+
+                        <strong>
+                            {{ submission.test_cases_passed }}/{{ submission.total_test_cases }}
+                        </strong>
+
                     {% endif %}
+
                 </div>
+
+                <!-- Time Taken -->
+                <div class="ph-code-result-stat ph-code-result-stat-blue">
+
+                    <div class="ph-code-result-stat-icon">
+                        <iconify-icon icon="lucide:clock"></iconify-icon>
+                    </div>
+
+                    <span class="ph-code-result-stat-label">
+                        Time Taken
+                    </span>
+
+                    <strong
+                        id="timeTaken"
+                        data-seconds="{{ submission.time_taken_seconds|floatformat:0 }}">
+                        --
+                    </strong>
+
+                    <script src="{% static 'js/coding-test-result.js' %}"></script>
+
+                </div>
+
+                <!-- Programming Language -->
+                <div class="ph-code-result-stat ph-code-result-stat-purple">
+
+                    <div class="ph-code-result-stat-icon">
+                        <iconify-icon icon="lucide:code"></iconify-icon>
+                    </div>
+
+                    <span class="ph-code-result-stat-label">
+                        Language
+                    </span>
+
+                    <strong>{% if submission.language == 'cpp' %}C++{% else %}{{ submission.language|upper }}{% endif %}</strong>
+
+                </div>
+
+                <!-- Difficulty -->
+                <div class="ph-code-result-stat ph-code-result-stat-orange">
+
+                    <div class="ph-code-result-stat-icon">
+                        <iconify-icon icon="lucide:layers"></iconify-icon>
+                    </div>
+
+                    <span class="ph-code-result-stat-label">
+                        Difficulty
+                    </span>
+
+                    <strong>{{ submission.problem.difficulty }}</strong>
+
+                </div>
+
             </div>
 
-            <!-- Stats Grid -->
-            <div class="flex-1 grid grid-cols-2 gap-6 w-full">
-                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mb-2">AI Estimated Test Cases</span>
-                    {% if submission.evaluation_status == 'pending' %}
-                        <span class="text-lg font-semibold text-yellow-400">Evaluation Pending</span>
-                    {% else %}
-                        <span class="text-2xl font-bold text-white">{{ submission.test_cases_passed }}/{{ submission.total_test_cases }}</span>
-                    {% endif %}
-                </div>
-                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mb-2">Time Taken</span>
-                    <span class="text-2xl font-bold text-white" id="timeTaken" data-seconds="{{ submission.time_taken_seconds|floatformat:0 }}">--</span>
-                    <script src="{% static 'js/coding_test_result-1.js' %}"></script>
-                </div>
-                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mb-2">Language</span>
-                    <span class="text-2xl font-bold text-white">{{ submission.language|upper }}</span>
-                </div>
-                <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mb-2">Difficulty</span>
-                    <span class="text-2xl font-bold text-white">{{ submission.problem.difficulty }}</span>
-                </div>
-            </div>
         </div>
 
-        <!-- Strengths & Weaknesses -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-16">
-            <div class="p-8 rounded-3xl bg-green-500/5 border border-green-500/10">
-                <div class="flex items-center gap-3 mb-6">
-                    <iconify-icon icon="lucide:thumb-up" class="text-2xl text-green-500"></iconify-icon>
-                    <h3 class="text-lg font-bold font-manrope text-white uppercase tracking-widest">Strengths</h3>
+    </section>
+
+    <!-- Strengths and Weaknesses -->
+    <div class="ph-code-result-feedback-grid">
+
+        <!-- Strengths -->
+        <section class="ph-code-result-card ph-code-result-strengths">
+
+            <div class="ph-code-result-section-heading">
+
+                <div class="ph-code-result-icon ph-code-result-icon-green">
+                    <iconify-icon icon="lucide:thumbs-up"></iconify-icon>
                 </div>
-                <ul class="space-y-3">
-                    {% for s in submission.strengths %}
-                    <li class="flex items-start gap-3 text-sm text-green-300">
-                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 mt-2 shrink-0"></span>
-                        <div class="min-w-0">{{ s|render_markdown }}</div>
-                    </li>
-                    {% empty %}
-                    <li class="text-zinc-500 text-sm">No specific strengths identified.</li>
-                    {% endfor %}
-                </ul>
+
+                <div>
+                    <h2>Strengths</h2>
+                    <p>What you did well</p>
+                </div>
+
             </div>
 
-            <div class="p-8 rounded-3xl bg-red-500/5 border border-red-500/10">
-                <div class="flex items-center gap-3 mb-6">
-                    <iconify-icon icon="lucide:alert-triangle" class="text-2xl text-[#ef233c]"></iconify-icon>
-                    <h3 class="text-lg font-bold font-manrope text-white uppercase tracking-widest">Weaknesses</h3>
-                </div>
-                <ul class="space-y-3">
-                    {% for w in submission.weaknesses %}
-                    <li class="flex items-start gap-3 text-sm text-red-300">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#ef233c] mt-2 shrink-0"></span>
-                        <div class="min-w-0">{{ w|render_markdown }}</div>
-                    </li>
-                    {% empty %}
-                    <li class="text-zinc-500 text-sm">No specific weaknesses identified.</li>
-                    {% endfor %}
-                </ul>
-            </div>
-        </div>
+            <ul class="ph-code-result-feedback-list">
 
-        <!-- Improvement Tips -->
-        <div class="mt-8 p-8 rounded-3xl bg-blue-500/5 border border-blue-500/10">
-            <div class="flex items-center gap-3 mb-6">
-                <iconify-icon icon="lucide:lightbulb" class="text-2xl text-yellow-500"></iconify-icon>
-                <h3 class="text-lg font-bold font-manrope text-white uppercase tracking-widest">Future Improvement Roadmap</h3>
-            </div>
-            <ul class="space-y-3">
-                {% for tip in submission.improvement_tips %}
-                <li class="flex items-start gap-3 text-sm text-blue-300">
-                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0"></span>
-                    <div class="min-w-0">{{ tip|render_markdown }}</div>
-                </li>
+                {% for s in submission.strengths %}
+
+                    <li>
+                        <iconify-icon icon="lucide:check-circle"></iconify-icon>
+
+                        <div class="ph-code-result-markdown">{{ s|render_markdown }}</div>
+                    </li>
+
                 {% empty %}
-                <li class="text-zinc-500 text-sm">Complete more problems to get detailed improvement suggestions.</li>
+
+                    <li class="ph-code-result-empty">
+                        No specific strengths identified.
+                    </li>
+
                 {% endfor %}
+
             </ul>
-        </div>
 
-        <!-- AI Feedback -->
-        <div class="mt-8 p-8 rounded-3xl bg-white/5 border border-white/10">
-            <div class="flex items-center gap-3 mb-6">
-                <iconify-icon icon="lucide:message-square" class="text-2xl text-[#ef233c]"></iconify-icon>
-                <h3 class="text-lg font-bold font-manrope text-white uppercase tracking-widest">AI Code Review &amp; Explanation</h3>
+        </section>
+
+        <!-- Weaknesses -->
+        <section class="ph-code-result-card ph-code-result-weaknesses">
+
+            <div class="ph-code-result-section-heading">
+
+                <div class="ph-code-result-icon ph-code-result-icon-red">
+                    <iconify-icon icon="lucide:alert-triangle"></iconify-icon>
+                </div>
+
+                <div>
+                    <h2>Weaknesses</h2>
+                    <p>Areas that need improvement</p>
+                </div>
+
             </div>
-            <div class="text-zinc-300 text-sm leading-relaxed whitespace-pre-wrap break-words bg-black/30 p-5 rounded-xl overflow-x-auto">{{ submission.ai_feedback|render_markdown }}</div>
-        </div>
 
-        <!-- Original Submitted Code -->
-        <div class="mt-8 p-6 rounded-2xl bg-white/5 border border-white/10">
-            <h3 class="text-lg font-bold text-white mb-4">
-            Your Submitted Code
-            </h3>
+            <ul class="ph-code-result-feedback-list">
 
-            <pre class="bg-black/40 p-5 rounded-xl overflow-x-auto text-sm text-zinc-300"><code>{{ submission.code }}</code></pre>
-        </div>
+                {% for w in submission.weaknesses %}
 
-        {% if submission.corrected_code %}
-        <div class="mt-8 p-6 rounded-2xl bg-white/5 border border-green-500/20">
-            <h3 class="text-lg font-bold text-green-400 mb-4">
-                Complete Solution (AI Suggested)
-            </h3>
+                    <li>
+                        <iconify-icon icon="lucide:alert-circle"></iconify-icon>
 
-            <pre class="bg-black/40 p-5 rounded-xl overflow-x-auto text-sm text-zinc-300"><code>{{ submission.corrected_code }}</code></pre>
-        </div>
-        {% endif %}
+                        <div class="ph-code-result-markdown">{{ w|render_markdown }}</div>
+                    </li>
 
-        <!-- Actions -->
-        <div class="mt-12 flex flex-col md:flex-row gap-4 justify-center items-center pt-8 border-t border-white/5">
-            <a href="{% url 'generate_coding_problem' %}?next=1&amp;lang={{ submission.language|urlencode }}" class="shiny-cta px-10 py-4 group no-underline">
-                <span class="relative z-10 flex items-center gap-2 text-white font-bold text-sm tracking-widest uppercase">
-                    Try Another Problem <iconify-icon icon="lucide:code-2"></iconify-icon>
-                </span>
-            </a>
-            <a href="{% url 'coding_test_history' %}" class="px-10 py-4 rounded-2xl bg-white/5 border border-white/10 text-zinc-500 text-sm font-bold uppercase tracking-widest hover:text-white hover:bg-white/10 transition-all no-underline">
-                View History
-            </a>
-        </div>
+                {% empty %}
+
+                    <li class="ph-code-result-empty">
+                        No specific weaknesses identified.
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+        </section>
+
     </div>
+
+    <!-- Improvement Roadmap -->
+    <section class="ph-code-result-card ph-code-result-roadmap">
+
+        <div class="ph-code-result-section-heading">
+
+            <div class="ph-code-result-icon ph-code-result-icon-blue">
+                <iconify-icon icon="lucide:lightbulb"></iconify-icon>
+            </div>
+
+            <div>
+                <h2>Future Improvement Roadmap</h2>
+                <p>Recommendations to strengthen your coding skills</p>
+            </div>
+
+        </div>
+
+        <ul class="ph-code-result-feedback-list">
+
+            {% for tip in submission.improvement_tips %}
+
+                <li>
+                    <span class="ph-code-result-step">
+                        {{ forloop.counter }}
+                    </span>
+
+                    <div class="ph-code-result-markdown">{{ tip|render_markdown }}</div>
+                </li>
+
+            {% empty %}
+
+                <li class="ph-code-result-empty">
+                    Complete more problems to get detailed improvement suggestions.
+                </li>
+
+            {% endfor %}
+
+        </ul>
+
+    </section>
+
+    <!-- AI Code Review -->
+    <section class="ph-code-result-card ph-code-result-review">
+
+        <div class="ph-code-result-section-heading">
+
+            <div class="ph-code-result-icon ph-code-result-icon-purple">
+                <iconify-icon icon="lucide:sparkles"></iconify-icon>
+            </div>
+
+            <div>
+                <h2>AI Code Review &amp; Explanation</h2>
+                <p>Detailed analysis of your submission</p>
+            </div>
+
+        </div>
+
+        <div class="ph-code-result-review-content ph-code-result-markdown">{{ submission.ai_feedback|render_markdown }}</div>
+
+    </section>
+
+    <!-- Submitted Code -->
+    <section class="ph-code-result-card ph-code-result-code-section">
+
+        <div class="ph-code-result-section-heading">
+
+            <div class="ph-code-result-icon ph-code-result-icon-blue">
+                <iconify-icon icon="lucide:terminal"></iconify-icon>
+            </div>
+
+            <div>
+                <h2>Your Submitted Code</h2>
+                <p>Original code from your attempt</p>
+            </div>
+
+        </div>
+
+        <div class="ph-code-result-code-panel">
+
+            <div class="ph-code-result-code-header">
+
+                <span>
+                    <iconify-icon icon="lucide:code"></iconify-icon>
+                    {% if submission.language == 'cpp' %}C++{% else %}{{ submission.language|upper }}{% endif %}
+                </span>
+
+                <span>Submitted Code</span>
+
+            </div>
+
+            <pre><code>{{ submission.code }}</code></pre>
+
+        </div>
+
+    </section>
+
+    <!-- AI Suggested Solution -->
+    {% if submission.corrected_code %}
+
+    <section class="ph-code-result-card ph-code-result-solution">
+
+        <div class="ph-code-result-section-heading">
+
+            <div class="ph-code-result-icon ph-code-result-icon-green">
+                <iconify-icon icon="lucide:check-circle"></iconify-icon>
+            </div>
+
+            <div>
+                <h2>Complete Solution (AI Suggested)</h2>
+                <p>Study the suggested approach and compare it with your code</p>
+            </div>
+
+        </div>
+
+        <div class="ph-code-result-code-panel">
+
+            <div class="ph-code-result-code-header">
+
+                <span>
+                    <iconify-icon icon="lucide:code"></iconify-icon>
+                    {% if submission.language == 'cpp' %}C++{% else %}{{ submission.language|upper }}{% endif %}
+                </span>
+
+                <span class="ph-code-result-solution-label">
+                    Suggested Solution
+                </span>
+
+            </div>
+
+            <pre><code>{{ submission.corrected_code }}</code></pre>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+    <!-- Navigation Actions -->
+    <div class="ph-code-result-actions">
+
+        <a href="{% url 'generate_coding_problem' %}?next=1&amp;lang={{ submission.language|urlencode }}"
+           class="ph-code-result-primary">
+
+            <iconify-icon icon="lucide:code"></iconify-icon>
+            Try Another Problem
+            <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+
+        </a>
+
+        <a href="{% url 'coding_test_history' %}"
+           class="ph-code-result-secondary">
+
+            <iconify-icon icon="lucide:history"></iconify-icon>
+            View History
+
+        </a>
+
+    </div>
+
 </div>
 
 <script>
@@ -171,9 +469,17 @@
         const ring = document.getElementById('scoreRing');
         const circumference = 2 * Math.PI * 100;
         const offset = circumference - (circumference * score) / 100;
+
         {% if submission.evaluation_status != 'pending' %}
-            setTimeout(() => { ring.style.strokeDashoffset = offset; }, 300);
+            setTimeout(() => {
+                ring.style.strokeDashoffset = offset;
+            }, 300);
         {% endif %}
     });
 </script>
+
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
 {% endblock %}

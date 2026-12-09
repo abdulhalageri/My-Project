@@ -3,7 +3,6 @@ from ._shared import (
     JsonResponse,
     base64,
     binascii,
-    csrf_exempt,
     cv2,
     json,
     logger,
@@ -13,7 +12,6 @@ from ._shared import (
 )
 
 
-@csrf_exempt
 @login_required(login_url='login')
 def proctor_frame(request):
     """Run ONNX object detection while preserving the frontend API contract."""

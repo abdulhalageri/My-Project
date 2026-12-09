@@ -1,333 +1,776 @@
+
 {% extends "layout/base.html" %}
 {% load static %}
 
-{% block title %}Resume AI | PlacementHub AI{% endblock %}
+{% block title %}Resume AI | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto px-6 py-12">
-    <!-- Header -->
-    <div class="mb-12 animate-fade-up">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider mb-6">
+
+<div class="ph-resume-page">
+
+    <!-- Page Header -->
+    <div class="ph-resume-header">
+
+        <div class="ph-resume-badge">
+            <iconify-icon icon="lucide:sparkles"></iconify-icon>
             ATS Optimization
         </div>
-        <h1 class="text-4xl md:text-5xl font-bold font-manrope tracking-tight mb-4 text-white">AI Resume Analyzer</h1>
-        <p class="text-zinc-500">Upload your latest resume to improve placement recommendations and bypass premium ATS filters.</p>
+
+        <h1>AI Resume Analyzer</h1>
+
+        <p>
+            Upload your latest resume to discover your strengths,
+            improve ATS compatibility and get personalized career recommendations.
+        </p>
+
     </div>
 
     <!-- Upload Card -->
-    <div class="glass-card p-10 animate-fade-up" style="animation-delay: 0.1s;">
-        <form method="POST" enctype="multipart/form-data" id="uploadForm" class="space-y-8">
+    <section class="ph-resume-card ph-resume-upload-card">
+
+        <div class="ph-resume-section-heading">
+
+            <div class="ph-resume-icon ph-resume-icon-green">
+                <iconify-icon icon="lucide:upload-cloud"></iconify-icon>
+            </div>
+
+            <div>
+                <h2>Upload Your Resume</h2>
+                <p>Get AI-powered insights into your resume</p>
+            </div>
+
+        </div>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              id="uploadForm"
+              class="ph-resume-form">
+
             {% csrf_token %}
-            
-            <div id="dropZone" class="relative group border-2 border-dashed border-white/10 rounded-[2rem] bg-white/[0.02] p-12 text-center transition-all hover:bg-white/[0.04] hover:border-[#ef233c]/50">
-                <input type="file" name="resume" id="resumeInput" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" required 
-                       class="absolute inset-0 opacity-0 cursor-pointer z-10">
-                
-                <div class="relative z-0">
-                    <div class="w-16 h-16 rounded-2xl bg-zinc-800 flex items-center justify-center text-3xl mx-auto mb-6 group-hover:scale-110 transition-transform">
-                        📄
+
+            <div id="dropZone" class="ph-resume-dropzone">
+
+                <input type="file"
+                       name="resume"
+                       id="resumeInput"
+                       accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                       aria-label="Upload your resume"
+                       required
+                       class="ph-resume-file-input">
+
+                <div class="ph-resume-dropzone-content">
+
+                    <div class="ph-resume-upload-icon">
+                        <iconify-icon icon="lucide:file-up"></iconify-icon>
                     </div>
-                    <h3 class="text-xl font-bold font-manrope text-white mb-2">Drag & drop your resume here</h3>
-                    <p class="text-zinc-500 text-sm mb-6">Supported: <span class="text-white">PDF, DOCX, PNG, JPG</span> (Max 5MB)</p>
-                    
-                    <div id="fileChosen" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-xs text-white">
-                        <iconify-icon icon="lucide:check-circle" class="text-green-500"></iconify-icon>
+
+                    <h3>Drag &amp; drop your resume here</h3>
+
+                    <p>or click to browse files</p>
+
+                    <span class="ph-resume-file-types">
+                        PDF, DOC, DOCX, PNG, JPG · Max 5MB
+                    </span>
+
+                    <div id="fileChosen"
+                         class="ph-resume-file-chosen hidden">
+
+                        <iconify-icon icon="lucide:check-circle"></iconify-icon>
                         <span id="fileName"></span>
+
                     </div>
+
                 </div>
+
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-                    <iconify-icon icon="lucide:file-pdf" class="text-red-500 text-xl"></iconify-icon>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">PDF Preferred</span>
+            <!-- Upload Information -->
+            <div class="ph-resume-upload-features">
+
+                <div class="ph-resume-feature">
+
+                    <div class="ph-resume-icon ph-resume-icon-red">
+                        <iconify-icon icon="lucide:file-text"></iconify-icon>
+                    </div>
+
+                    <span>PDF Preferred</span>
+
                 </div>
-                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-                    <iconify-icon icon="lucide:shield-check" class="text-green-500 text-xl"></iconify-icon>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Secure Scan</span>
+
+                <div class="ph-resume-feature">
+
+                    <div class="ph-resume-icon ph-resume-icon-green">
+                        <iconify-icon icon="lucide:shield-check"></iconify-icon>
+                    </div>
+
+                    <span>Resume Scan</span>
+
                 </div>
-                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-                    <iconify-icon icon="lucide:zap" class="text-yellow-500 text-xl"></iconify-icon>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Instant AI</span>
+
+                <div class="ph-resume-feature">
+
+                    <div class="ph-resume-icon ph-resume-icon-orange">
+                        <iconify-icon icon="lucide:zap"></iconify-icon>
+                    </div>
+
+                    <span>AI Analysis</span>
+
                 </div>
+
             </div>
 
-            <button type="submit" class="shiny-cta w-full py-4 group">
-                <span class="relative z-10 flex items-center justify-center gap-2 text-white font-bold text-sm tracking-widest uppercase">
-                    Run AI Analysis <iconify-icon icon="lucide:search" class="transition-transform group-hover:scale-110"></iconify-icon>
-                </span>
+            <button type="submit" class="ph-resume-submit">
+
+                <iconify-icon icon="lucide:sparkles"></iconify-icon>
+                Run AI Analysis
+                <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+
             </button>
+
         </form>
-    </div>
 
-    <!-- Analysis Section (Only visible if analysis data exists) -->
+    </section>
+
+    <!-- Analysis Results -->
     {% if analysis %}
-    <div class="mt-20 space-y-12 animate-fade-up">
-        <div class="flex items-center gap-4">
-            <h2 class="text-2xl font-bold font-manrope uppercase tracking-widest text-[#ef233c]">The Verdict</h2>
-            <div class="h-px flex-1 bg-zinc-800"></div>
+
+    <div class="ph-resume-analysis">
+
+        <div class="ph-resume-analysis-heading">
+
+            <div class="ph-resume-icon ph-resume-icon-green">
+                <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+            </div>
+
+            <div>
+                <h2>Resume Analysis Report</h2>
+                <p>Review your resume performance and improvement opportunities</p>
+            </div>
+
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <!-- Score Card -->
-            <div class="glass-card p-10 flex flex-col items-center justify-center text-center">
-                <div class="relative w-32 h-32 flex items-center justify-center mb-6">
-                    <svg class="absolute inset-0 w-full h-full -rotate-90">
-                        <circle cx="64" cy="64" r="60" fill="none" stroke="currentColor" stroke-width="8" class="text-white/5"></circle>
-                        <circle cx="64" cy="64" r="60" fill="none" stroke="currentColor" stroke-width="8" 
-                                class="text-[#ef233c] transition-all duration-1000" 
-                                style="stroke-dasharray: 377; stroke-dashoffset: calc(377 - (377 * {{ analysis.overall_score }}) / 100);"></circle>
+        <!-- ATS Score and Breakdown -->
+        <div class="ph-resume-overview-grid">
+
+            <section class="ph-resume-card ph-resume-score-card">
+
+                <h3>Overall ATS Score</h3>
+
+                <div class="ph-resume-score-ring">
+
+                    <svg viewBox="0 0 128 128" aria-hidden="true">
+
+                        <circle
+                            cx="64"
+                            cy="64"
+                            r="60"
+                            fill="none"
+                            stroke="#e2e8f0"
+                            stroke-width="8">
+                        </circle>
+
+                        <circle
+                            cx="64"
+                            cy="64"
+                            r="60"
+                            fill="none"
+                            stroke="{% if analysis.overall_score >= 80 %}#059669{% elif analysis.overall_score >= 60 %}#d97706{% else %}#dc2626{% endif %}"
+                            stroke-width="8"
+                            stroke-linecap="round"
+                            transform="rotate(-90 64 64)"
+                            style="stroke-dasharray: 377; stroke-dashoffset: calc(377 - (377 * {{ analysis.overall_score }}) / 100);">
+                        </circle>
+
                     </svg>
-                    <div class="relative">
-                        <span class="text-4xl font-bold text-white">{{ analysis.overall_score }}</span>
-                        <span class="text-xs text-zinc-600 block">/100</span>
-                    </div>
-                </div>
-                <h4 class="text-sm font-bold uppercase tracking-widest text-zinc-400">ATS Score</h4>
-            </div>
 
-            <!-- Breakdown Bars -->
-            <div class="md:col-span-2 glass-card p-10 space-y-6">
-                {% for item in analysis.breakdown %}
-                <div class="space-y-2">
-                    <div class="flex justify-between text-[11px] font-bold uppercase tracking-widest">
-                        <span class="text-zinc-500">{{ item.label }}</span>
-                        <span class="text-white">{{ item.score }}%</span>
-                    </div>
-                    <div class="h-2 bg-white/5 rounded-full overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-[#ef233c] to-red-900 transition-all duration-1000" style="width: {{ item.score }}%"></div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
+                    <div class="ph-resume-score-content">
 
-        <!-- Personal Info & Summary -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="glass-card p-8 space-y-6">
-                <div class="flex items-center gap-3 mb-2">
-                    <iconify-icon icon="lucide:user" class="text-blue-500"></iconify-icon>
-                    <h3 class="font-bold text-white uppercase tracking-widest text-xs">Profile</h3>
+                        <strong>{{ analysis.overall_score }}</strong>
+                        <span>/100</span>
+
+                    </div>
+
                 </div>
-                <div class="space-y-4">
+
+                <p>AI Estimated ATS Score</p>
+
+            </section>
+
+            <!-- Score Breakdown -->
+            <section class="ph-resume-card">
+
+                <div class="ph-resume-section-heading">
+
+                    <div class="ph-resume-icon ph-resume-icon-blue">
+                        <iconify-icon icon="lucide:bar-chart-3"></iconify-icon>
+                    </div>
+
                     <div>
-                        <span class="block text-[10px] text-zinc-500 uppercase font-bold mb-1">Name</span>
-                        <p class="text-sm text-white font-medium">{{ analysis.personal_info.name|default:"Not detected" }}</p>
+                        <h3>Score Breakdown</h3>
+                        <p>Detailed resume performance</p>
                     </div>
-                    <div>
-                        <span class="block text-[10px] text-zinc-500 uppercase font-bold mb-1">Email</span>
-                        <p class="text-sm text-white font-medium">{{ analysis.personal_info.email|default:"Not detected" }}</p>
-                    </div>
-                    {% if analysis.personal_info.phone %}
-                    <div>
-                        <span class="block text-[10px] text-zinc-500 uppercase font-bold mb-1">Phone</span>
-                        <p class="text-sm text-white font-medium">{{ analysis.personal_info.phone }}</p>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
 
-            <div class="md:col-span-2 glass-card p-8">
-                <div class="flex items-center gap-3 mb-4">
-                    <iconify-icon icon="lucide:file-text" class="text-purple-500"></iconify-icon>
-                    <h3 class="font-bold text-white uppercase tracking-widest text-xs">Executive Summary</h3>
                 </div>
-                <p class="text-sm text-zinc-400 leading-relaxed">
-                    {{ analysis.summary|default:"No summary detected. Consider adding a professional headline to your resume." }}
-                </p>
-            </div>
-        </div>
 
-        <!-- Experience & Qualifications -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <!-- Experience -->
-            <div class="glass-card p-8">
-                <div class="flex items-center gap-3 mb-8">
-                    <iconify-icon icon="lucide:briefcase" class="text-orange-500"></iconify-icon>
-                    <h3 class="font-bold text-white uppercase tracking-widest text-xs">Experience</h3>
-                </div>
-                <div class="space-y-8">
-                    {% for exp in analysis.experience %}
-                    <div class="relative pl-6 border-l border-white/5">
-                        <div class="absolute left-[-5px] top-1 w-2 h-2 rounded-full bg-orange-500"></div>
-                        <h4 class="text-sm font-bold text-white">{{ exp.role }}</h4>
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-xs text-zinc-500">{{ exp.company }}</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-white/5 text-zinc-400">{{ exp.duration }}</span>
+                <div class="ph-resume-breakdown">
+
+                    {% for item in analysis.breakdown %}
+
+                    <div class="ph-resume-progress-item">
+
+                        <div class="ph-resume-progress-label">
+                            <span>{{ item.label }}</span>
+                            <strong>{{ item.score }}%</strong>
                         </div>
-                        <p class="text-xs text-zinc-500 leading-relaxed">{{ exp.description }}</p>
+
+                        <div class="ph-resume-progress-track">
+
+                            <div class="ph-resume-progress-fill"
+                                 style="width: {{ item.score }}%;">
+                            </div>
+
+                        </div>
+
                     </div>
-                    {% empty %}
-                    <p class="text-xs text-zinc-600 italic">No experience entries detected.</p>
+
                     {% endfor %}
+
                 </div>
-            </div>
+
+            </section>
+
+        </div>
+
+        <!-- Profile and Summary -->
+        <div class="ph-resume-overview-grid">
+
+            <section class="ph-resume-card">
+
+                <div class="ph-resume-section-heading">
+
+                    <div class="ph-resume-icon ph-resume-icon-blue">
+                        <iconify-icon icon="lucide:user"></iconify-icon>
+                    </div>
+
+                    <div>
+                        <h3>Profile</h3>
+                        <p>Detected personal information</p>
+                    </div>
+
+                </div>
+
+                <div class="ph-resume-profile-info">
+
+                    <div class="ph-resume-profile-field">
+
+                        <span>Name</span>
+
+                        <p>{{ analysis.personal_info.name|default:"Not detected" }}</p>
+
+                    </div>
+
+                    <div class="ph-resume-profile-field">
+
+                        <span>Email</span>
+
+                        <p>{{ analysis.personal_info.email|default:"Not detected" }}</p>
+
+                    </div>
+
+                    {% if analysis.personal_info.phone %}
+
+                    <div class="ph-resume-profile-field">
+
+                        <span>Phone</span>
+
+                        <p>{{ analysis.personal_info.phone }}</p>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+            <section class="ph-resume-card">
+
+                <div class="ph-resume-section-heading">
+
+                    <div class="ph-resume-icon ph-resume-icon-purple">
+                        <iconify-icon icon="lucide:file-text"></iconify-icon>
+                    </div>
+
+                    <div>
+                        <h3>Executive Summary</h3>
+                        <p>Overview of your professional profile</p>
+                    </div>
+
+                </div>
+
+                <div class="ph-resume-summary">
+
+                    {{ analysis.summary|default:"No summary detected. Consider adding a professional headline to your resume." }}
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Experience and Qualifications -->
+        <div class="ph-resume-grid">
+
+            <!-- Experience -->
+            <section class="ph-resume-card">
+
+                <div class="ph-resume-section-heading">
+
+                    <div class="ph-resume-icon ph-resume-icon-orange">
+                        <iconify-icon icon="lucide:briefcase"></iconify-icon>
+                    </div>
+
+                    <div>
+                        <h3>Experience</h3>
+                        <p>Professional experience detected</p>
+                    </div>
+
+                </div>
+
+                <div class="ph-resume-entry-list">
+
+                    {% for exp in analysis.experience %}
+
+                    <div class="ph-resume-experience-item">
+
+                        <h4>{{ exp.role }}</h4>
+
+                        <div class="ph-resume-entry-meta">
+
+                            <span>{{ exp.company }}</span>
+
+                            <span class="ph-resume-duration">
+                                {{ exp.duration }}
+                            </span>
+
+                        </div>
+
+                        <p>{{ exp.description }}</p>
+
+                    </div>
+
+                    {% empty %}
+
+                    <p class="ph-resume-empty">
+                        No experience entries detected.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
 
             <!-- Qualifications -->
-            <div class="glass-card p-8">
-                <div class="flex items-center gap-3 mb-8">
-                    <iconify-icon icon="lucide:graduation-cap" class="text-green-500"></iconify-icon>
-                    <h3 class="font-bold text-white uppercase tracking-widest text-xs">Qualifications</h3>
+            <section class="ph-resume-card">
+
+                <div class="ph-resume-section-heading">
+
+                    <div class="ph-resume-icon ph-resume-icon-green">
+                        <iconify-icon icon="lucide:graduation-cap"></iconify-icon>
+                    </div>
+
+                    <div>
+                        <h3>Qualifications</h3>
+                        <p>Academic background</p>
+                    </div>
+
                 </div>
-                <div class="space-y-6">
+
+                <div class="ph-resume-entry-list">
+
                     {% for qual in analysis.qualifications %}
-                    <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-                        <div class="flex justify-between items-start mb-2">
-                            <h4 class="text-sm font-bold text-white">{{ qual.degree }}</h4>
-                            <span class="text-[10px] font-bold text-green-500">{{ qual.year }}</span>
+
+                    <div class="ph-resume-qualification-item">
+
+                        <div class="ph-resume-entry-meta">
+
+                            <h4>{{ qual.degree }}</h4>
+
+                            <span class="ph-resume-year">
+                                {{ qual.year }}
+                            </span>
+
                         </div>
-                        <p class="text-xs text-zinc-500 mb-1">{{ qual.institution }}</p>
+
+                        <p>{{ qual.institution }}</p>
+
                         {% if qual.score %}
-                        <span class="text-[10px] text-zinc-600 font-bold uppercase">Score: {{ qual.score }}</span>
+
+                        <span class="ph-resume-qualification-score">
+                            Score: {{ qual.score }}
+                        </span>
+
                         {% endif %}
+
                     </div>
+
                     {% empty %}
-                    <p class="text-xs text-zinc-600 italic">No qualifications detected.</p>
+
+                    <p class="ph-resume-empty">
+                        No qualifications detected.
+                    </p>
+
                     {% endfor %}
+
                 </div>
-            </div>
+
+            </section>
+
         </div>
 
-        <!-- Skills & Keywords -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div class="glass-card p-8">
-                <div class="flex items-center gap-3 mb-6">
-                    <iconify-icon icon="lucide:check-circle" class="text-green-500"></iconify-icon>
-                    <h3 class="font-bold text-white uppercase tracking-widest text-xs">Detected Skills</h3>
+        <!-- Skills and Certifications -->
+        <div class="ph-resume-grid">
+
+            <section class="ph-resume-card">
+
+                <div class="ph-resume-section-heading">
+
+                    <div class="ph-resume-icon ph-resume-icon-green">
+                        <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    </div>
+
+                    <div>
+                        <h3>Detected Skills</h3>
+                        <p>Skills identified in your resume</p>
+                    </div>
+
                 </div>
-                <div class="flex flex-wrap gap-2 mb-8">
+
+                <div class="ph-resume-skills">
+
                     {% for skill in analysis.skills %}
-                    <span class="px-3 py-1.5 rounded-lg bg-green-500/5 border border-green-500/10 text-green-500 text-xs">{{ skill }}</span>
-                    {% endfor %}
-                </div>
 
-                <div class="flex items-center gap-3 mb-4">
-                    <iconify-icon icon="lucide:trending-up" class="text-blue-400"></iconify-icon>
-                    <h3 class="font-bold text-white uppercase tracking-widest text-[10px]">Recommended to Learn</h3>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    {% for r_skill in analysis.recommended_skills %}
-                    <span class="px-3 py-1.5 rounded-lg bg-blue-500/5 border border-blue-500/10 text-blue-400 text-xs">{{ r_skill }}</span>
-                    {% endfor %}
-                </div>
-            </div>
+                    <span class="ph-resume-skill">
+                        <iconify-icon icon="lucide:check"></iconify-icon>
+                        {{ skill }}
+                    </span>
 
-            <div class="glass-card p-8">
-                <div class="flex items-center gap-3 mb-6">
-                    <iconify-icon icon="lucide:award" class="text-yellow-500"></iconify-icon>
-                    <h3 class="font-bold text-white uppercase tracking-widest text-xs">Certifications</h3>
-                </div>
-                <div class="space-y-3">
-                    {% for cert in analysis.certifications %}
-                    <div class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5">
-                        <iconify-icon icon="lucide:shield-check" class="text-yellow-500/50 text-sm"></iconify-icon>
-                        <span class="text-xs text-zinc-300">{{ cert }}</span>
-                    </div>
                     {% empty %}
-                    <p class="text-xs text-zinc-600 italic">No certifications detected.</p>
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
 
-        <!-- Recommendations -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div class="glass-card p-10">
-                <div class="flex items-center gap-3 mb-8">
-                    <iconify-icon icon="lucide:lightbulb" class="text-yellow-500 text-xl"></iconify-icon>
-                    <h3 class="font-bold text-white uppercase tracking-widest text-sm">Strategic Improvements</h3>
-                </div>
-                <ul class="space-y-4">
-                    {% for suggestion in analysis.suggestions %}
-                    <li class="flex items-start gap-4 text-zinc-400 text-sm leading-relaxed">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#ef233c] mt-2 shrink-0"></span>
-                        {{ suggestion }}
-                    </li>
-                    {% endfor %}
-                </ul>
-            </div>
+                    <p class="ph-resume-empty">
+                        No skills detected.
+                    </p>
 
-            <div class="glass-card p-10">
-                <div class="flex items-center gap-3 mb-8">
-                    <iconify-icon icon="lucide:target" class="text-[#ef233c] text-xl"></iconify-icon>
-                    <h3 class="font-bold text-white uppercase tracking-widest text-sm">Recommended Roles</h3>
+                    {% endfor %}
+
                 </div>
-                <div class="space-y-6">
-                    {% for role in analysis.recommended_roles %}
-                    <div class="space-y-2">
-                        <div class="flex justify-between items-center">
-                            <span class="text-sm font-bold text-white">{{ role.title }}</span>
-                            <span class="text-[10px] font-bold text-[#ef233c]">{{ role.match }}% Match</span>
+
+                <div class="ph-resume-recommended-skills">
+
+                    <div class="ph-resume-section-heading">
+
+                        <div class="ph-resume-icon ph-resume-icon-blue">
+                            <iconify-icon icon="lucide:trending-up"></iconify-icon>
                         </div>
-                        <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                            <div class="h-full bg-[#ef233c]" style="width: {{ role.match }}%"></div>
+
+                        <div>
+                            <h3>Recommended to Learn</h3>
+                            <p>Skills to strengthen your profile</p>
                         </div>
+
                     </div>
-                    {% endfor %}
+
+                    <div class="ph-resume-skills">
+
+                        {% for r_skill in analysis.recommended_skills %}
+
+                        <span class="ph-resume-skill-recommended">
+                            {{ r_skill }}
+                        </span>
+
+                        {% endfor %}
+
+                    </div>
+
                 </div>
-            </div>
+
+            </section>
+
+            <!-- Certifications -->
+            <section class="ph-resume-card">
+
+                <div class="ph-resume-section-heading">
+
+                    <div class="ph-resume-icon ph-resume-icon-orange">
+                        <iconify-icon icon="lucide:award"></iconify-icon>
+                    </div>
+
+                    <div>
+                        <h3>Certifications</h3>
+                        <p>Professional credentials</p>
+                    </div>
+
+                </div>
+
+                <div class="ph-resume-entry-list">
+
+                    {% for cert in analysis.certifications %}
+
+                    <div class="ph-resume-certification">
+
+                        <iconify-icon icon="lucide:award"></iconify-icon>
+                        <span>{{ cert }}</span>
+
+                    </div>
+
+                    {% empty %}
+
+                    <p class="ph-resume-empty">
+                        No certifications detected.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
         </div>
+
+        <!-- Improvements and Recommended Roles -->
+        <div class="ph-resume-grid">
+
+            <!-- Strategic Improvements -->
+            <section class="ph-resume-card ph-resume-improvements">
+
+                <div class="ph-resume-section-heading">
+
+                    <div class="ph-resume-icon ph-resume-icon-orange">
+                        <iconify-icon icon="lucide:lightbulb"></iconify-icon>
+                    </div>
+
+                    <div>
+                        <h3>Strategic Improvements</h3>
+                        <p>Actionable resume recommendations</p>
+                    </div>
+
+                </div>
+
+                <ul class="ph-resume-suggestions">
+
+                    {% for suggestion in analysis.suggestions %}
+
+                    <li>
+
+                        <span class="ph-resume-suggestion-number">
+                            {{ forloop.counter }}
+                        </span>
+
+                        <span>{{ suggestion }}</span>
+
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </section>
+
+            <!-- Recommended Roles -->
+            <section class="ph-resume-card">
+
+                <div class="ph-resume-section-heading">
+
+                    <div class="ph-resume-icon ph-resume-icon-purple">
+                        <iconify-icon icon="lucide:target"></iconify-icon>
+                    </div>
+
+                    <div>
+                        <h3>Recommended Roles</h3>
+                        <p>AI suggested career matches</p>
+                    </div>
+
+                </div>
+
+                <div class="ph-resume-roles">
+
+                    {% for role in analysis.recommended_roles %}
+
+                    <div class="ph-resume-role-item">
+
+                        <div class="ph-resume-progress-label">
+
+                            <span>{{ role.title }}</span>
+
+                            <strong>{{ role.match }}% Match</strong>
+
+                        </div>
+
+                        <div class="ph-resume-progress-track">
+
+                            <div class="ph-resume-role-fill"
+                                 style="width: {{ role.match }}%;">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </div>
+
     </div>
+
     {% endif %}
+
+    <!-- Recent Analysis History -->
+    {% if recent_uploads %}
+
+    <section class="ph-resume-history">
+
+        <div class="ph-resume-analysis-heading">
+
+            <div class="ph-resume-icon ph-resume-icon-blue">
+                <iconify-icon icon="lucide:history"></iconify-icon>
+            </div>
+
+            <div>
+                <h2>Analysis History</h2>
+                <p>Your previously uploaded resumes</p>
+            </div>
+
+        </div>
+
+        <div class="ph-resume-history-grid">
+
+            {% for upload in recent_uploads %}
+
+            <div class="ph-resume-history-card">
+
+                <div class="ph-resume-history-top">
+
+                    {% if upload.file_extension == 'pdf' %}
+
+                    <div class="ph-resume-icon ph-resume-icon-red">
+                        <iconify-icon icon="lucide:file-text"></iconify-icon>
+                    </div>
+
+                    {% else %}
+
+                    <div class="ph-resume-icon ph-resume-icon-blue">
+                        <iconify-icon icon="lucide:file"></iconify-icon>
+                    </div>
+
+                    {% endif %}
+
+                    <div class="ph-resume-history-actions">
+
+                        {% if upload.overall_score %}
+
+                        <span class="ph-resume-history-score {% if upload.overall_score > 80 %}ph-resume-score-good{% elif upload.overall_score > 60 %}ph-resume-score-average{% else %}ph-resume-score-low{% endif %}">
+
+                            {{ upload.overall_score }}%
+
+                        </span>
+
+                        {% endif %}
+
+                        <form action="{% url 'delete_resume' upload.id %}"
+                              method="POST"
+                              class="delete-resume-form">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="ph-resume-delete-btn"
+                                    title="Delete Analysis"
+                                    aria-label="Delete resume analysis">
+
+                                <iconify-icon icon="lucide:trash-2"></iconify-icon>
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <h4 title="{{ upload.original_filename }}">
+                    {{ upload.original_filename }}
+                </h4>
+
+                <p class="ph-resume-history-date">
+
+                    <iconify-icon icon="lucide:calendar"></iconify-icon>
+                    {{ upload.uploaded_at|date:"M d, H:i" }}
+
+                </p>
+
+                <div class="ph-resume-history-status">
+
+                    <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    Analysis complete
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
 </div>
 
 <!-- Loading Overlay -->
-<div id="loadingOverlay" class="fixed inset-0 z-[2000] hidden flex-col items-center justify-center bg-black/90 backdrop-blur-xl">
-    <div class="relative w-24 h-24 mb-8">
-        <div class="absolute inset-0 border-4 border-[#ef233c]/20 rounded-full"></div>
-        <div class="absolute inset-0 border-4 border-[#ef233c] border-t-transparent rounded-full animate-spin"></div>
-        <iconify-icon icon="lucide:brain" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl text-white animate-pulse"></iconify-icon>
-    </div>
-    <h3 class="text-2xl font-bold font-manrope text-white mb-2">Analyzing Resume</h3>
-    <p class="text-zinc-500">Our Gemini AI agent is running high-precision diagnostics...</p>
-</div>
+<div id="loadingOverlay"
+     class="ph-resume-loading hidden"
+     role="status"
+     aria-live="polite">
 
-    <!-- Recent Analyses History -->
-    {% if recent_uploads %}
-    <div class="mt-24 space-y-8 animate-fade-up">
-        <div class="flex items-center gap-4">
-            <h2 class="text-xl font-bold font-manrope uppercase tracking-widest text-zinc-500">History</h2>
-            <div class="h-px flex-1 bg-zinc-800/50"></div>
+    <div class="ph-resume-loading-panel">
+
+        <div class="ph-resume-spinner"></div>
+
+        <div class="ph-resume-loading-icon">
+            <iconify-icon icon="lucide:brain"></iconify-icon>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {% for upload in recent_uploads %}
-            <div class="glass-card p-6 border-white/5 hover:border-[#ef233c]/30 transition-all group">
-                <div class="flex justify-between items-start mb-4">
-                    <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-xl">
-                        {% if upload.file_extension == 'pdf' %}
-                        <iconify-icon icon="lucide:file-text" class="text-red-500"></iconify-icon>
-                        {% else %}
-                        <iconify-icon icon="lucide:file-code" class="text-blue-500"></iconify-icon>
-                        {% endif %}
-                    </div>
-                    <div class="flex items-start gap-3">
-                        <div class="text-right">
-                            <span class="text-[10px] font-bold text-zinc-600 block uppercase">{{ upload.uploaded_at|date:"M d, H:i" }}</span>
-                            {% if upload.overall_score %}
-                            <span class="text-sm font-bold {% if upload.overall_score > 80 %}text-green-500{% elif upload.overall_score > 60 %}text-yellow-500{% else %}text-red-500{% endif %}">
-                                {{ upload.overall_score }}%
-                            </span>
-                            {% endif %}
-                        </div>
-                        <form action="{% url 'delete_resume' upload.id %}" method="POST" class="delete-resume-form inline-block m-0">
-                            {% csrf_token %}
-                            <button type="submit" 
-                                    class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all cursor-pointer"
-                                    title="Delete Analysis">
-                                <iconify-icon icon="lucide:trash-2" class="text-sm pointer-events-none"></iconify-icon>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-                <h4 class="text-xs font-bold text-white truncate mb-1">{{ upload.original_filename }}</h4>
-                <p class="text-[10px] text-zinc-500 uppercase tracking-wider">Analysis complete</p>
-            </div>
-            {% endfor %}
-        </div>
+        <h3>Analyzing Resume</h3>
+
+        <p>
+            Our Gemini AI agent is reviewing your resume,
+            skills and career opportunities.
+        </p>
+
+        <span>Please wait while the analysis is completed.</span>
+
     </div>
-    {% endif %}
+
 </div>
 
-<script src="{% static 'js/resume_upload-1.js' %}"></script>
+<script src="{% static 'js/resume-upload.js' %}"></script>
+
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
 {% endblock %}

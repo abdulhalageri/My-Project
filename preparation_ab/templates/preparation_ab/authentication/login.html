@@ -1,16 +1,28 @@
 {% extends "layout/base.html" %}
 {% load static %}
 
-{% block title %}Login | PlacementHub AI{% endblock %}
+{% block title %}Login | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}
 
 {% block content %}
-<div class="min-h-[80vh] flex items-center justify-center px-6 py-12">
-    <div class="glass-card w-full max-w-md overflow-hidden animate-fade-up">
-        <div class="h-1.5 w-full bg-gradient-to-r from-red-600 via-[#ef233c] to-red-900"></div>
+<div class="ph-auth-wrapper">
+    <div class="ph-auth-card">
+        <div class="ph-auth-accent"></div>
         <div class="p-10">
             <!-- Header -->
             <div class="text-center mb-10">
-                <div class="inline-flex p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-[#ef233c] mb-4">
+                <div class="ph-auth-icon">
                     <iconify-icon icon="lucide:lock" class="text-2xl"></iconify-icon>
                 </div>
                 <h1 class="text-3xl font-bold font-manrope tracking-tight mb-2">Welcome Back</h1>
@@ -20,6 +32,7 @@
             <!-- Form -->
             <form method="POST" action="{% url 'login' %}" class="space-y-6">
                 {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
                 
                 <div class="space-y-2">
                     <label class="text-[10px] font-bold uppercase tracking-widest text-zinc-400 ml-1" for="{{ form.username.id_for_label }}">Username</label>
@@ -52,7 +65,7 @@
                     </div>
                 </div>
 
-                <script src="{% static 'js/login-1.js' %}"></script>
+                <script src="{% static 'js/login.js' %}"></script>
 
                 <!-- Captcha -->
                 {% if form.captcha %}
@@ -68,7 +81,7 @@
                 </div>
                 {% endif %}
 
-                <button type="submit" class="shiny-cta w-full py-4 group">
+                <button type="submit" class="ph-auth-submit">
                     <span class="relative z-10 flex items-center justify-center gap-2 text-white font-bold text-sm tracking-wider">
                         LOG IN <iconify-icon icon="lucide:chevron-right" class="transition-transform group-hover:translate-x-1"></iconify-icon>
                     </span>
