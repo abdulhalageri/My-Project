@@ -84,7 +84,9 @@ def recommendation_view(request):
             "completed": MockInterviewSession.objects.filter(
                 user=user,
                 round_type__iexact="Technical",
-                status="Completed"
+                status="Completed",
+                evaluation_status="completed",
+                attempted_questions__gt=0
             ).exists(),
             "url": reverse("mock_interview_list"),
         },
@@ -93,7 +95,9 @@ def recommendation_view(request):
             "completed": MockInterviewSession.objects.filter(
                 user=user,
                 round_type__iexact="HR",
-                status="Completed"
+                status="Completed",
+                evaluation_status="completed",
+                attempted_questions__gt=0
             ).exists(),
             "url": reverse("mock_interview_list"),
         },
@@ -131,7 +135,12 @@ def recommendation_view(request):
 
     interviews = list(
         MockInterviewSession.objects
-        .filter(user=request.user)
+        .filter(
+            user=request.user,
+            status="Completed",
+            evaluation_status="completed",
+            attempted_questions__gt=0
+        )
         .order_by("-pk")[:5]
     )
 
@@ -155,9 +164,9 @@ def recommendation_view(request):
 
     for interview in interviews:
         performance.append(
-            f"Interview ({interview.round_type}): "
-            f"Score {interview.score}%, "
-            f"Confidence {interview.confidence_score}%"
+            f"Interview ({interview.round_type}, {interview.language}): "
+            f"Answer-based score {interview.score}%, "
+            f"Attempted {interview.attempted_questions}/{interview.total_questions}"
         )
 
     for coding in coding_tests:
@@ -174,7 +183,7 @@ def recommendation_view(request):
         f"{skills}|{department}|{performance_summary}".encode()
     ).hexdigest()
 
-    cache_key = f"career_recoms_v2_{request.user.pk}_{fingerprint}"
+    cache_key = f"career_recoms_v3_{request.user.pk}_{fingerprint}"
 
     cached_recoms = cache.get(cache_key)
 

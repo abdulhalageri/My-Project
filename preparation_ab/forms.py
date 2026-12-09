@@ -73,6 +73,7 @@ class RegisterForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['username'].widget.attrs.pop('autofocus', None)
         self.fields['username'].widget.attrs.update({'class': 'form-input', 'placeholder': 'Username'})
         self.fields['username'].validators.append(RegexValidator(r'^[a-zA-Z0-9]+$', 'Username should be alphanumeric.'))
         self.fields['username'].validators.append(MinLengthValidator(6, 'Username must be at least 6 characters long.'))
@@ -154,20 +155,6 @@ class AssessmentForm(forms.Form):
                 choices=[('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)],
                 widget=forms.RadioSelect(attrs={'class': 'form-check-input'})
             )
-
-
-class MockInterviewUpdateForm(forms.ModelForm):
-    class Meta:
-        model = MockInterviewSession
-        fields = ['title', 'user_notes', 'round_type', 'status', 'score', 'feedback']
-        widgets = {
-            'title': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Session Title'}),
-            'user_notes': forms.Textarea(attrs={'class': 'form-input', 'placeholder': 'Personal Reflections', 'rows': 4}),
-            'round_type': forms.Select(choices=[('HR', 'HR Round'), ('Technical', 'Technical Round')], attrs={'class': 'form-input'}),
-            'status': forms.Select(choices=[('Completed', 'Completed'), ('Failed', 'Failed')], attrs={'class': 'form-input'}),
-            'score': forms.NumberInput(attrs={'class': 'form-input', 'min': 0, 'max': 100}),
-            'feedback': forms.Textarea(attrs={'class': 'form-input', 'rows': 6}),
-        }
 
 
 class CodingSubmissionUpdateForm(forms.ModelForm):

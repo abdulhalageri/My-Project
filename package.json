@@ -2,9 +2,8 @@
   "name": "placement-agent",
   "version": "1.0.0",
   "description": "Django placement preparation portal.",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build:css": "tailwindcss -i ./static/css/tailwind-input.css -o ./static/css/tailwind.min.css --minify && tailwindcss -i ./static/css/emerald-theme.css -o ./static/css/emerald-theme.min.css --minify"
   },
   "repository": {
     "type": "git",

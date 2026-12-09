@@ -13,17 +13,19 @@
     <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&family=Manrope:wght@200;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <link rel="stylesheet" href="{% static 'css/base-1.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/emerald-theme.min.css' %}">
     {% block extra_head %}{% endblock %}
     <style>
         body, .font-inter, .font-manrope { font-family: 'DM Sans', sans-serif !important; }
         button, input, select, textarea { font-family: 'DM Sans', sans-serif; }
     </style>
 </head>
-<body class="selection-red bg-black text-white font-inter">
+<body class="{% block body_class %}selection-red bg-black text-white font-inter{% endblock %}">
     
+    {% block decorative_background %}
     <!-- Global Background -->
     <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-b from-[#1a0505] to-black"></div>
@@ -36,7 +38,10 @@
     <!-- Top Blur Header -->
     <div class="gradient-blur"></div>
 
+    {% endblock %}
+
     <!-- Navbar -->
+    {% block navbar %}
     <header class="fixed top-0 left-0 w-full z-50 pt-6 px-4">
         <nav class="max-w-5xl mx-auto flex items-center justify-between bg-black/60 backdrop-blur-xl border border-white/10 rounded-full px-6 py-3 shadow-2xl">
             <div class="flex items-center gap-2">
@@ -113,23 +118,38 @@
             </div>
         </div>
     </header>
-
+    {% endblock %}
     <main class="relative z-10 pt-24 min-h-screen">
         {% if messages %}
         <div class="fixed top-24 right-6 z-[60] flex flex-col gap-3 pointer-events-none">
             {% for message in messages %}
-            <div class="animate-fade-up pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-zinc-900/80 backdrop-blur-lg border {% if message.tags == 'success' %}border-green-500/50 text-green-200{% elif message.tags == 'error' %}border-red-500/50 text-red-200{% else %}border-blue-500/50 text-blue-200{% endif %} shadow-2xl">
+            <div class="animate-fade-up pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-zinc-900/80 backdrop-blur-lg border {% if message.tags == 'success' %}border-green-500/50 text-green-200{% elif message.tags == 'error' %}border-red-500/50 text-red-200{% else %}border-blue-500/50 text-blue-200{% endif %} shadow-2xl"
+                {% if message.tags == 'success' %}data-auto-dismiss="true"{% endif %}>
+
                 <iconify-icon icon="{% if message.tags == 'success' %}lucide:check-circle{% elif message.tags == 'error' %}lucide:alert-circle{% else %}lucide:info{% endif %}" class="text-xl"></iconify-icon>
+
                 <span class="text-sm font-medium">{{ message }}</span>
+
             </div>
             {% endfor %}
         </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('[data-auto-dismiss="true"]').forEach(function (message) {
+                    setTimeout(function () {
+                        message.remove();
+                    }, 5000);
+                });
+            });
+        </script>
         {% endif %}
 
         {% block content %}{% endblock %}
     </main>
 
     <!-- Footer -->
+    {% block footer %}
     <footer class="bg-black border-t border-zinc-900 pt-10 pb-6 relative overflow-hidden z-10">
         <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-8 relative z-10">
             <div class="col-span-2">
@@ -184,106 +204,8 @@
             </div>
         </div>
     </footer>
-
-    <!-- AI Chatbot Widget -->
-  
-
-    <script>
-        const chatWindow = document.getElementById('chat-window');
-        const chatMessages = document.getElementById('chat-messages');
-        const chatInput = document.getElementById('chat-input');
-        let isChatOpen = false;
-
-        function toggleChat() {
-            isChatOpen = !isChatOpen;
-            if (isChatOpen) {
-                chatWindow.classList.remove('opacity-0', 'scale-95', 'translate-y-4');
-                chatWindow.classList.add('opacity-100', 'scale-100', 'translate-y-0');
-                chatInput.focus();
-            } else {
-                chatWindow.classList.add('opacity-0', 'scale-95', 'translate-y-4');
-                chatWindow.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
-            }
-        }
-
-        async function sendMessage() {
-            const msg = chatInput.value.trim();
-            if (!msg) return;
-
-            // Add user message
-            addMessage(msg, 'user');
-            chatInput.value = '';
-
-            // Loading indicator
-            const loadingId = addMessage('Thinking...', 'assistant', true);
-
-            try {
-                const response = await fetch('{% url "chatbot_api" %}', {
-                    method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': '{{ csrf_token }}'
-                    },
-                    body: JSON.stringify({ message: msg })
-                });
-                
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                
-                const data = await response.json();
-                
-                removeMessage(loadingId);
-                
-                if (data.status === 'success') {
-                    addMessage(data.reply, 'assistant');
-                } else {
-                    addMessage('Sorry, I encountered an issue: ' + (data.message || 'Unknown error'), 'assistant');
-                }
-            } catch (err) {
-                removeMessage(loadingId);
-                addMessage('Chatbot is currently unavailable. Please try again later.', 'assistant');
-                console.error('Chatbot error:', err);
-            }
-        }
-
-        function addMessage(text, role, isLoading = false) {
-            const id = 'msg-' + Date.now();
-            const div = document.createElement('div');
-            div.id = id;
-            div.className = `flex flex-col gap-1 max-w-[85%] ${role === 'user' ? 'ml-auto items-end' : 'items-start animate-fade-up'}`;
-            
-            div.innerHTML = `
-                <div class="p-4 rounded-2xl text-sm leading-relaxed ${
-                    role === 'user' 
-                    ? 'bg-red-600 text-white rounded-tr-sm shadow-lg shadow-red-600/10' 
-                    : 'bg-white/5 border border-white/10 text-zinc-300 rounded-tl-sm'
-                } ${isLoading ? 'animate-pulse' : ''}">
-                    ${text}
-                </div>
-                <span class="text-[9px] text-zinc-600 font-bold uppercase tracking-widest ${role === 'user' ? 'mr-2' : 'ml-2'}">
-                    ${role === 'user' ? 'You' : 'Assistant'}
-                </span>
-            `;
-            
-            chatMessages.appendChild(div);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-            return id;
-        }
-
-        function removeMessage(id) {
-            const el = document.getElementById(id);
-            if (el) el.remove();
-        }
-
-        if (chatInput) {
-            chatInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') sendMessage();
-            });
-        }
-    </script>
-
-    <script src="{% static 'js/base-4.js' %}" defer></script>
+    {% endblock %}
+    <script src="{% static 'js/navigation.js' %}" defer></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

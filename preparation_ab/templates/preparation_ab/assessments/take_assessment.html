@@ -1,133 +1,283 @@
 {% extends "layout/base.html" %}
 {% load static %}
 
-{% block title %}Assessment: {{ category.name }} | PlacementHub AI{% endblock %}
+{% block title %}Assessment: {{ category.name }} | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto px-6 py-12">
+
+<div class="ph-test-page">
+
     <!-- Assessment Header -->
-    <div class="flex flex-col md:flex-row items-center justify-between gap-6 mb-12 animate-fade-up">
-        <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-bold uppercase tracking-wider mb-4">
+    <div class="ph-test-header">
+
+        <div class="ph-test-heading">
+
+            <span class="ph-test-badge">
+                <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
                 Active Module · {{ questions|length }} Questions
-            </div>
-            <h1 class="text-4xl font-bold font-manrope tracking-tight text-white">{{ category.name }}</h1>
+            </span>
+
+            <h1>{{ category.name }}</h1>
+
+            <p>Read each question carefully and select the correct answer.</p>
+
         </div>
-        
+
         <!-- Countdown Timer -->
-        <div class="glass-card px-8 py-4 flex items-center gap-4 relative overflow-hidden group" id="timerCard">
-            <div class="absolute inset-0 bg-red-600/5 group-hover:bg-red-600/10 transition-colors" id="timerBg"></div>
-            <iconify-icon icon="lucide:clock" class="text-2xl text-[#ef233c] relative z-10" id="timerIcon"></iconify-icon>
-            <div class="relative z-10">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block">Time Remaining</span>
-                <span class="text-2xl font-mono font-bold text-white tracking-widest" id="timer">--:--</span>
+        <div class="ph-test-timer" id="timerCard">
+
+            <div class="ph-test-timer-bg" id="timerBg"></div>
+
+            <iconify-icon
+                icon="lucide:clock"
+                class="ph-test-timer-icon"
+                id="timerIcon">
+            </iconify-icon>
+
+            <div class="ph-test-timer-content">
+
+                <span class="ph-test-timer-label">
+                    Time Remaining
+                </span>
+
+                <span class="ph-test-timer-value" id="timer">
+                    --:--
+                </span>
+
             </div>
+
         </div>
+
     </div>
 
     <!-- Progress Bar -->
-    <div class="mb-8 animate-fade-up">
-        <div class="h-1 bg-white/5 rounded-full overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-[#ef233c] to-red-900 transition-all duration-1000" id="progressBar" style="width: 100%"></div>
+    <div class="ph-test-progress">
+
+        <div class="ph-test-progress-track">
+
+            <div class="ph-test-progress-bar"
+                 id="progressBar"
+                 style="width: 100%">
+            </div>
+
         </div>
+
     </div>
 
     <!-- Questions Form -->
-    <form method="POST" id="assessmentForm" class="space-y-8 animate-fade-up" style="animation-delay: 0.1s;">
+    <form method="POST"
+          id="assessmentForm"
+          class="ph-test-form">
+
         {% csrf_token %}
-        <input type="hidden" name="question_ids" value="{{ question_ids }}">
-        <input type="hidden" name="time_taken" id="timeTaken" value="0">
-        
+
+        <input type="hidden"
+               name="question_ids"
+               value="{{ question_ids }}">
+
+        <input type="hidden"
+               name="time_taken"
+               id="timeTaken"
+               value="0">
+
         {% for q in questions %}
-        <div class="glass-card p-10 space-y-8 relative overflow-hidden">
-            <div class="relative z-10">
-                <div class="flex items-center justify-between mb-8">
-                    <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                        Question {{ forloop.counter }} of {{ questions|length }}
+
+        <div class="ph-test-question-card">
+
+            <!-- Question Number -->
+            <div class="ph-test-question-header">
+
+                <span class="ph-test-question-number">
+                    Question {{ forloop.counter }} of {{ questions|length }}
+                </span>
+
+                <div class="ph-test-question-dots" aria-hidden="true">
+
+                    {% for i in questions %}
+
+                    <span class="ph-test-dot {% if forloop.parentloop.counter == forloop.counter %}ph-test-dot-active{% endif %}">
                     </span>
-                    <div class="flex gap-1">
-                        {% for i in questions %}
-                        <div class="w-1.5 h-1.5 rounded-full {% if forloop.parentloop.counter == forloop.counter %}bg-[#ef233c]{% else %}bg-white/10{% endif %}"></div>
-                        {% endfor %}
-                    </div>
+
+                    {% endfor %}
+
                 </div>
 
-                <h3 class="text-2xl font-bold font-manrope leading-relaxed text-white mb-10">
-                    {{ q.text }}
-                </h3>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <label class="relative group cursor-pointer block">
-                        <input type="radio" name="question_{{ q.id }}" value="A" class="peer hidden">
-                        <div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-zinc-400 transition-all peer-checked:bg-[#ef233c] peer-checked:border-[#ef233c] peer-checked:text-white hover:border-white/20">
-                            <div class="flex items-center gap-4">
-                                <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs uppercase group-hover:bg-white/20 transition-colors">A</span>
-                                <span class="text-sm font-medium">{{ q.option_a }}</span>
-                            </div>
-                        </div>
-                    </label>
-                    <label class="relative group cursor-pointer block">
-                        <input type="radio" name="question_{{ q.id }}" value="B" class="peer hidden">
-                        <div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-zinc-400 transition-all peer-checked:bg-[#ef233c] peer-checked:border-[#ef233c] peer-checked:text-white hover:border-white/20">
-                            <div class="flex items-center gap-4">
-                                <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs uppercase group-hover:bg-white/20 transition-colors">B</span>
-                                <span class="text-sm font-medium">{{ q.option_b }}</span>
-                            </div>
-                        </div>
-                    </label>
-                    <label class="relative group cursor-pointer block">
-                        <input type="radio" name="question_{{ q.id }}" value="C" class="peer hidden">
-                        <div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-zinc-400 transition-all peer-checked:bg-[#ef233c] peer-checked:border-[#ef233c] peer-checked:text-white hover:border-white/20">
-                            <div class="flex items-center gap-4">
-                                <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs uppercase group-hover:bg-white/20 transition-colors">C</span>
-                                <span class="text-sm font-medium">{{ q.option_c }}</span>
-                            </div>
-                        </div>
-                    </label>
-                    <label class="relative group cursor-pointer block">
-                        <input type="radio" name="question_{{ q.id }}" value="D" class="peer hidden">
-                        <div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-zinc-400 transition-all peer-checked:bg-[#ef233c] peer-checked:border-[#ef233c] peer-checked:text-white hover:border-white/20">
-                            <div class="flex items-center gap-4">
-                                <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-xs uppercase group-hover:bg-white/20 transition-colors">D</span>
-                                <span class="text-sm font-medium">{{ q.option_d }}</span>
-                            </div>
-                        </div>
-                    </label>
-                </div>
             </div>
-            <div class="absolute top-[-20%] left-[-10%] w-64 h-64 bg-red-600/5 rounded-full blur-[80px] pointer-events-none"></div>
+
+            <!-- Question -->
+            <h3 class="ph-test-question-text"
+                id="question-title-{{ q.id }}">
+                {{ q.text }}
+            </h3>
+
+            <!-- Answer Options -->
+            <div class="ph-test-options"
+                 role="group"
+                 aria-labelledby="question-title-{{ q.id }}">
+
+                <!-- Option A -->
+                <label class="ph-test-option">
+
+                    <input type="radio"
+                           name="question_{{ q.id }}"
+                           value="A"
+                           class="ph-test-radio">
+
+                    <div class="ph-test-option-content">
+
+                        <span class="ph-test-option-letter">A</span>
+
+                        <span class="ph-test-option-text">
+                            {{ q.option_a }}
+                        </span>
+
+                    </div>
+
+                </label>
+
+                <!-- Option B -->
+                <label class="ph-test-option">
+
+                    <input type="radio"
+                           name="question_{{ q.id }}"
+                           value="B"
+                           class="ph-test-radio">
+
+                    <div class="ph-test-option-content">
+
+                        <span class="ph-test-option-letter">B</span>
+
+                        <span class="ph-test-option-text">
+                            {{ q.option_b }}
+                        </span>
+
+                    </div>
+
+                </label>
+
+                <!-- Option C -->
+                <label class="ph-test-option">
+
+                    <input type="radio"
+                           name="question_{{ q.id }}"
+                           value="C"
+                           class="ph-test-radio">
+
+                    <div class="ph-test-option-content">
+
+                        <span class="ph-test-option-letter">C</span>
+
+                        <span class="ph-test-option-text">
+                            {{ q.option_c }}
+                        </span>
+
+                    </div>
+
+                </label>
+
+                <!-- Option D -->
+                <label class="ph-test-option">
+
+                    <input type="radio"
+                           name="question_{{ q.id }}"
+                           value="D"
+                           class="ph-test-radio">
+
+                    <div class="ph-test-option-content">
+
+                        <span class="ph-test-option-letter">D</span>
+
+                        <span class="ph-test-option-text">
+                            {{ q.option_d }}
+                        </span>
+
+                    </div>
+
+                </label>
+
+            </div>
+
         </div>
+
         {% endfor %}
 
         <!-- Form Footer -->
-        <div class="flex flex-col md:flex-row items-center justify-between gap-8 py-12 border-t border-white/10">
-            <div class="flex items-center gap-4 text-zinc-500">
-                <iconify-icon icon="lucide:info" class="text-xl"></iconify-icon>
-                <p class="text-sm font-medium">Auto-submits when timer reaches zero.</p>
+        <div class="ph-test-form-footer">
+
+            <div class="ph-test-submit-info">
+
+                <iconify-icon icon="lucide:info"></iconify-icon>
+
+                <p>Auto-submits when timer reaches zero.</p>
+
             </div>
-            <button id="finishModuleButton" type="submit" class="shiny-cta px-12 py-4 group">
-                <span class="relative z-10 flex items-center gap-2 text-white font-bold text-sm tracking-widest uppercase">
-                    Finish Module <iconify-icon icon="lucide:check-circle" class="text-lg"></iconify-icon>
-                </span>
+
+            <button id="finishModuleButton"
+                    type="submit"
+                    class="ph-btn-primary ph-test-submit">
+
+                Finish Module
+
+                <iconify-icon icon="lucide:check-circle"></iconify-icon>
+
             </button>
+
         </div>
+
     </form>
+
 </div>
 
 <!-- Time Warning Overlay -->
-<div id="timeWarning" class="fixed inset-0 z-[5000] pointer-events-none flex items-center justify-center opacity-0 transition-opacity duration-500">
-    <div class="text-6xl font-bold font-manrope text-[#ef233c] animate-pulse">⏰ Time is running out!</div>
+<div id="timeWarning"
+     class="ph-test-warning">
+
+    <div class="ph-test-warning-message">
+        ⏰ Time is running out!
+    </div>
+
 </div>
 
 <!-- Submission Loading Overlay -->
-<link rel="stylesheet" href="{% static 'css/take_assessment-1.css' %}">
-<div id="assessmentLoading" hidden role="status" aria-live="polite">
+<link rel="stylesheet" href="{% static 'css/take-assessment.css' %}">
+
+<div id="assessmentLoading"
+     hidden
+     role="status"
+     aria-live="polite">
+
     <div class="assessment-loading-panel">
-        <div class="assessment-spinner" aria-hidden="true"></div>
-        <h2 class="text-2xl font-bold mb-3">Analyzing Your Performance</h2>
-        <p class="text-zinc-300 mb-4">Preparing your assessment report and personalized feedback...</p>
-        <p class="text-sm text-zinc-400">Please wait. Do not refresh or close this page.</p>
+
+        <div class="assessment-spinner"
+             aria-hidden="true">
+        </div>
+
+        <h2 class="ph-test-loading-title">
+            Analyzing Your Performance
+        </h2>
+
+        <p class="ph-test-loading-description">
+            Preparing your assessment report and personalized feedback...
+        </p>
+
+        <p class="ph-test-loading-note">
+            Please wait. Do not refresh or close this page.
+        </p>
+
     </div>
+
 </div>
 
 <script>
@@ -177,7 +327,7 @@
         remaining--;
         elapsed++;
         timeTakenInput.value = elapsed;
-        
+
         timerEl.textContent = formatTime(remaining);
         progressBar.style.width = `${(remaining / TOTAL_SECONDS) * 100}%`;
 
@@ -208,4 +358,5 @@
         }
     }, 1000);
 </script>
+
 {% endblock %}

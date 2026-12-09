@@ -1,13 +1,24 @@
+
 {% extends "layout/base.html" %}
 {% load markdown_filters %}
 {% load static %}
 
-{% block title %}{{ problem.title }} | Coding Test{% endblock %}
+{% block title %}{{ problem.title }} | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
 
 {% block extra_head %}
+
 <!-- CodeMirror CDN -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
@@ -15,106 +26,314 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/ruby/ruby.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js"></script>
-<link rel="stylesheet" href="{% static 'css/coding_test_session-1.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/coding-test-session.css' %}">
+
 {% endblock %}
 
 {% block content %}
-<div class="min-h-[calc(100vh-6rem)] grid grid-cols-1 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] items-start gap-4 px-4 pb-4">
-    <!-- Left Panel: Problem Description -->
-    <div class="w-full min-w-0 min-h-[500px] flex flex-col gap-4 animate-fade-up">  
-        <!-- Problem Header -->
-        <div class="glass-card p-6 shrink-0">
-            <div class="flex items-center gap-3 mb-4">
-                <span class="px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[10px] font-bold uppercase tracking-widest">{{ problem.company_tag }}</span>
-                <span class="px-3 py-1 rounded-full {% if problem.difficulty == 'Basic' %}bg-green-500/10 border-green-500/20 text-green-400{% else %}bg-orange-500/10 border-orange-500/20 text-orange-400{% endif %} border text-[10px] font-bold uppercase tracking-widest">{{ problem.difficulty }}</span>
+
+<div class="ph-session-page">
+
+    <!-- Workspace Header -->
+    <div class="ph-session-heading">
+
+        <div class="ph-session-heading-content">
+
+            <div class="ph-session-badge">
+                <iconify-icon icon="lucide:code"></iconify-icon>
+                Coding Arena
             </div>
-            <h1 class="text-2xl font-bold font-manrope text-white mb-2">{{ problem.title }}</h1>
-            
-            <!-- Timer -->
-            <div class="flex items-center gap-4 mt-4">
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20" id="timerBox">
-                    <iconify-icon icon="lucide:clock" class="text-[#ef233c]"></iconify-icon>
-                    <span class="text-sm font-mono font-bold text-white" id="timer">--:--</span>
-                </div>
-                <div class="h-1 flex-1 bg-white/5 rounded-full overflow-hidden">
-                    <div class="h-full bg-[#ef233c] transition-all duration-1000" id="progressBar" style="width:100%"></div>
-                </div>
-            </div>
+
+            <h1>Coding Workspace</h1>
+
+            <p>
+                Read the problem, write your solution,
+                and submit it for AI-powered evaluation.
+            </p>
+
         </div>
 
-        <!-- Problem Body (Scrollable) -->
-        <div class="glass-card p-6 flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-8">
-            <div>
-                <h3 class="text-xs font-bold uppercase tracking-widest text-[#ef233c] mb-4">Problem Statement</h3>
-                <div class="text-zinc-300 text-sm leading-relaxed whitespace-pre-line">{{ problem.description|render_markdown }}</div>
-            </div>
-
-            {% if problem.sample_input %}
-            <div>
-                <h3 class="text-xs font-bold uppercase tracking-widest text-green-400 mb-4">Sample Input</h3>
-                <pre class="bg-black/40 border border-white/10 rounded-xl p-4 text-sm text-green-300 font-mono overflow-x-auto">{{ problem.sample_input }}</pre>
-            </div>
-            {% endif %}
-
-            {% if problem.sample_output %}
-            <div>
-                <h3 class="text-xs font-bold uppercase tracking-widest text-blue-400 mb-4">Expected Output</h3>
-                <pre class="bg-black/40 border border-white/10 rounded-xl p-4 text-sm text-blue-300 font-mono overflow-x-auto">{{ problem.sample_output }}</pre>
-            </div>
-            {% endif %}
+        <div class="ph-session-active">
+            <span class="ph-session-active-dot"></span>
+            Active Session
         </div>
+
     </div>
 
-    <!-- Right Panel: Code Editor -->
-    <div class="w-full min-w-0 flex flex-col gap-4 animate-fade-up" style="animation-delay: 0.1s;">
-        <!-- Editor Header -->
-        <div class="glass-card p-4 flex items-center justify-between shrink-0" style="overflow:visible;">
-            <div class="flex items-center gap-3">
-                <div class="flex gap-1.5">
-                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+    <!-- Coding Workspace -->
+    <div class="ph-session-grid">
+
+        <!-- Left Panel -->
+        <div class="ph-session-problem-panel">
+
+            <!-- Problem Header -->
+            <section class="ph-session-card ph-session-problem-header">
+
+                <div class="ph-session-tags">
+
+                    <span class="ph-session-company">
+                        <iconify-icon icon="lucide:building-2"></iconify-icon>
+                        {{ problem.company_tag }}
+                    </span>
+
+                    <span class="ph-session-difficulty {% if problem.difficulty == 'Basic' %}ph-session-basic{% else %}ph-session-intermediate{% endif %}">
+                        {{ problem.difficulty }}
+                    </span>
+
                 </div>
-                <span class="text-xs font-bold text-zinc-400 uppercase tracking-widest">{{ lang_info.name }} Editor</span>
-            </div>
-            
-            <!-- Language Switcher -->
-            <div id="langDropdownBtn" class="lang-dropdown-btn">
-                <iconify-icon icon="lucide:code-2" style="font-size:14px;color:#ef233c;"></iconify-icon>
-                <span id="langDropdownLabel">{% for lang in languages %}{% if lang.id == language %}{{ lang.name }}{% endif %}{% endfor %}</span>
-                <iconify-icon icon="lucide:chevron-down" class="chevron" style="font-size:14px;color:#71717a;"></iconify-icon>
-            </div>
+
+                <h2 class="ph-session-problem-title">
+                    {{ problem.title }}
+                </h2>
+
+                <!-- Timer -->
+                <div class="ph-session-timer-section">
+
+                    <div class="ph-session-timer-label">
+                        Time Remaining
+                    </div>
+
+                    <div class="ph-session-timer-row">
+
+                        <div class="ph-session-timer" id="timerBox">
+
+                            <iconify-icon icon="lucide:clock"></iconify-icon>
+
+                            <span id="timer">--:--</span>
+
+                        </div>
+
+                        <div class="ph-session-progress">
+
+                            <div class="ph-session-progress-bar"
+                                 id="progressBar"
+                                 style="width:100%">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Problem Description -->
+            <section class="ph-session-card ph-session-problem-body">
+
+                <div class="ph-session-content-section">
+
+                    <h3 class="ph-session-section-title">
+
+                        <span class="ph-session-section-icon ph-session-icon-green">
+                            <iconify-icon icon="lucide:file-text"></iconify-icon>
+                        </span>
+
+                        Problem Statement
+
+                    </h3>
+
+                    <div class="ph-session-description">
+                        {{ problem.description|render_markdown }}
+                    </div>
+
+                </div>
+
+                <!-- Sample Input -->
+                {% if problem.sample_input %}
+
+                <div class="ph-session-content-section">
+
+                    <h3 class="ph-session-section-title">
+
+                        <span class="ph-session-section-icon ph-session-icon-purple">
+                            <iconify-icon icon="lucide:log-in"></iconify-icon>
+                        </span>
+
+                        Sample Input
+
+                    </h3>
+
+                    <pre class="ph-session-sample ph-session-sample-input">{{ problem.sample_input }}</pre>
+
+                </div>
+
+                {% endif %}
+
+                <!-- Expected Output -->
+                {% if problem.sample_output %}
+
+                <div class="ph-session-content-section">
+
+                    <h3 class="ph-session-section-title">
+
+                        <span class="ph-session-section-icon ph-session-icon-blue">
+                            <iconify-icon icon="lucide:log-out"></iconify-icon>
+                        </span>
+
+                        Expected Output
+
+                    </h3>
+
+                    <pre class="ph-session-sample ph-session-sample-output">{{ problem.sample_output }}</pre>
+
+                </div>
+
+                {% endif %}
+
+            </section>
+
         </div>
 
-        <!-- Code Editor Area -->
-        <div class="glass-card flex-1 overflow-hidden flex flex-col" style="border-radius: 1rem;">
-            <textarea id="codeEditor">{{ boilerplate }}</textarea>
+        <!-- Right Panel -->
+        <div class="ph-session-editor-panel">
+
+            <!-- Editor Card -->
+            <section class="ph-session-card ph-session-editor-card">
+
+                <!-- Editor Header -->
+                <div class="ph-session-editor-header">
+
+                    <div class="ph-session-editor-info">
+
+                        <div class="ph-session-editor-icon">
+                            <iconify-icon icon="lucide:terminal"></iconify-icon>
+                        </div>
+
+                        <div>
+                            <h2>Code Editor</h2>
+                            <p>{{ lang_info.name }} Editor</p>
+                        </div>
+
+                    </div>
+
+                    <!-- Language Switcher -->
+                    <div id="langDropdownBtn"
+                         class="lang-dropdown-btn ph-session-language-switcher">
+
+                        <iconify-icon icon="lucide:code"
+                                      class="ph-session-language-icon">
+                        </iconify-icon>
+
+                        <span id="langDropdownLabel">{% for lang in languages %}{% if lang.id == language %}{{ lang.name }}{% endif %}{% endfor %}</span>
+
+                        <iconify-icon icon="lucide:chevron-down"
+                                      class="chevron">
+                        </iconify-icon>
+
+                    </div>
+
+                </div>
+
+                <!-- Code Editor Area -->
+                <div class="ph-session-editor-area">
+
+                    <textarea id="codeEditor">{{ boilerplate }}</textarea>
+
+                </div>
+
+                <!-- Editor Footer -->
+                <div class="ph-session-editor-footer">
+
+                    <span>
+                        <iconify-icon icon="lucide:code"></iconify-icon>
+                        {{ lang_info.name }}
+                    </span>
+
+                    <span>
+                        <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                        Syntax Highlighting
+                    </span>
+
+                </div>
+
+            </section>
+
+            <!-- Action Buttons -->
+            <div class="ph-session-actions">
+
+                <button type="button"
+                        onclick="submitCode()"
+                        id="submitBtn"
+                        class="ph-session-submit">
+
+                    <iconify-icon icon="lucide:send"></iconify-icon>
+                    Submit Solution
+
+                </button>
+
+                <button type="button"
+                        onclick="if(confirm('End this attempt and view the suggested solution?')) submitCode(true)"
+                        id="skipBtn"
+                        class="ph-session-skip">
+
+                    <iconify-icon icon="lucide:skip-forward"></iconify-icon>
+                    Skip &amp; View Solution
+
+                </button>
+
+                <button type="button"
+                        onclick="if(confirm('Exit without submitting?')) window.location.href='{% url 'coding_test_list' %}'"
+                        class="ph-session-exit">
+
+                    <iconify-icon icon="lucide:log-out"></iconify-icon>
+                    Exit
+
+                </button>
+
+            </div>
+
+            <!-- Information Panel -->
+            <div class="ph-session-info">
+
+                <div class="ph-session-info-icon">
+                    <iconify-icon icon="lucide:info"></iconify-icon>
+                </div>
+
+                <div>
+                    <strong>Before submitting</strong>
+
+                    <p>
+                        Review your solution and check the expected
+                        input and output. Your code will be evaluated
+                        using AI-powered analysis.
+                    </p>
+                </div>
+
+            </div>
+
         </div>
 
-        <!-- Action Buttons -->
-        <div class="flex flex-wrap items-center gap-4 shrink-0">
-            <button onclick="submitCode()" id="submitBtn" class="shiny-cta flex-1 py-4 group">
-                <span class="relative z-10 flex items-center justify-center gap-2 text-white font-bold text-sm tracking-widest uppercase">
-                    <iconify-icon icon="lucide:send"></iconify-icon> Submit Solution
-                </span>
-            </button>
-            <button type="button" onclick="if(confirm('End this attempt and view the suggested solution?')) submitCode(true)" id="skipBtn" class="px-6 py-4 rounded-2xl bg-white/5 border border-white/10 text-zinc-400 text-xs font-bold uppercase tracking-widest hover:text-white hover:bg-white/10 transition-all">Skip &amp; View Solution</button>
-            <button onclick="if(confirm('Exit without submitting?')) window.location.href='{% url 'coding_test_list' %}'" class="px-6 py-4 rounded-2xl bg-white/5 border border-white/10 text-zinc-500 text-xs font-bold uppercase tracking-widest hover:text-white hover:bg-white/10 transition-all">
-                Exit
-            </button>
-        </div>
     </div>
+
 </div>
 
 <!-- Loading Overlay -->
-<div id="loadingOverlay" class="fixed inset-0 z-[5000] hidden flex-col items-center justify-center bg-black/90 backdrop-blur-xl">
-    <div class="relative w-24 h-24 mb-8">
-        <div class="absolute inset-0 border-4 border-[#ef233c]/20 rounded-full"></div>
-        <div class="absolute inset-0 border-4 border-[#ef233c] border-t-transparent rounded-full animate-spin"></div>
-        <iconify-icon icon="lucide:cpu" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl text-white animate-pulse"></iconify-icon>
+<div id="loadingOverlay"
+     class="ph-session-loading hidden">
+
+    <div class="ph-session-loading-panel">
+
+        <div class="ph-session-spinner"></div>
+
+        <div class="ph-session-loading-icon">
+            <iconify-icon icon="lucide:cpu"></iconify-icon>
+        </div>
+
+        <h3>Evaluating Code</h3>
+
+        <p>
+            AI is analyzing correctness, efficiency,
+            and code quality...
+        </p>
+
+        <span class="ph-session-loading-note">
+            Please wait while your solution is being evaluated.
+        </span>
+
     </div>
-    <h3 class="text-2xl font-bold font-manrope text-white mb-2">Evaluating Code</h3>
-    <p class="text-zinc-500">AI is analyzing correctness, efficiency, and code quality...</p>
+
 </div>
 
 <script>
@@ -130,141 +349,251 @@
         'go': 'text/x-go'
     };
 
-    const editor = CodeMirror.fromTextArea(document.getElementById('codeEditor'), {
-        mode: modeMap['{{ language }}'] || 'python',
-        theme: 'dracula',
-        lineNumbers: true,
-        indentUnit: 4,
-        tabSize: 4,
-        indentWithTabs: false,
-        lineWrapping: true,
-        matchBrackets: true,
-        autoCloseBrackets: true,
-    });
+    const editor = CodeMirror.fromTextArea(
+        document.getElementById('codeEditor'), {
+            mode: modeMap['{{ language }}'] || 'python',
+            theme: 'dracula',
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            indentWithTabs: false,
+            lineWrapping: true,
+            matchBrackets: true,
+            autoCloseBrackets: true,
+        }
+    );
 
-    // ── Language Dropdown (Portal pattern — menu lives on <body>) ──────────
-    const langBtn  = document.getElementById('langDropdownBtn');
+    // Language Dropdown
+    const langBtn = document.getElementById('langDropdownBtn');
     const langLabel = document.getElementById('langDropdownLabel');
 
     // Languages passed from Django
     const LANGUAGES = [
         {% for lang in languages %}
-        { id: '{{ lang.id }}', name: '{{ lang.name }}', active: {% if lang.id == language %}true{% else %}false{% endif %} },
+        {
+            id: '{{ lang.id }}',
+            name: '{{ lang.name }}',
+            active: {% if lang.id == language %}true{% else %}false{% endif %}
+        },
         {% endfor %}
     ];
+
     const CURRENT_LANG = '{{ language }}';
 
-    // Build and portal the menu to <body>
+    // Build and portal the menu to body
     const portal = document.createElement('div');
     portal.id = 'langPortalMenu';
+
     LANGUAGES.forEach(lang => {
+
         const item = document.createElement('div');
-        item.className = 'lang-portal-item' + (lang.active ? ' active' : '');
-        item.innerHTML = `<span class="ldot"></span>${lang.name}`;
+
+        item.className =
+            'lang-portal-item' + (lang.active ? ' active' : '');
+
+        item.innerHTML =
+            `<span class="ldot"></span>${lang.name}`;
+
         item.addEventListener('click', (e) => {
+
             e.stopPropagation();
-            window.location.href = `{% url 'coding_test_session' problem.id %}?lang=${lang.id}`;
+
+            window.location.href =
+                `{% url 'coding_test_session' problem.id %}?lang=${lang.id}`;
+
         });
+
         portal.appendChild(item);
+
     });
+
     document.body.appendChild(portal);
 
     let menuOpen = false;
 
     function openMenu() {
+
         const rect = langBtn.getBoundingClientRect();
-        portal.style.top   = (rect.bottom + 8) + 'px';
-        portal.style.right = (window.innerWidth - rect.right) + 'px';
-        portal.style.left  = 'auto';
+
+        portal.style.top = (rect.bottom + 8) + 'px';
+
+        portal.style.right =
+            (window.innerWidth - rect.right) + 'px';
+
+        portal.style.left = 'auto';
+
         portal.classList.add('open');
+
         langBtn.classList.add('open');
+
         menuOpen = true;
+
     }
 
     function closeMenu() {
+
         portal.classList.remove('open');
+
         langBtn.classList.remove('open');
+
         menuOpen = false;
+
     }
 
     langBtn.addEventListener('click', (e) => {
+
         e.stopPropagation();
+
         menuOpen ? closeMenu() : openMenu();
+
     });
 
     document.addEventListener('click', closeMenu);
+
     window.addEventListener('scroll', closeMenu, true);
+
     window.addEventListener('resize', closeMenu);
 
     // Countdown Timer
     const TOTAL = {{ total_time_seconds }};
+
     let remaining = TOTAL;
     let elapsed = 0;
+
     const timerEl = document.getElementById('timer');
     const progressBar = document.getElementById('progressBar');
     const timerBox = document.getElementById('timerBox');
 
     function fmt(s) {
-        return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+
+        return String(Math.floor(s / 60)).padStart(2, '0')
+            + ':'
+            + String(s % 60).padStart(2, '0');
+
     }
+
     timerEl.textContent = fmt(remaining);
 
     const tick = setInterval(() => {
-        remaining--; elapsed++;
+
+        remaining--;
+        elapsed++;
+
         timerEl.textContent = fmt(remaining);
-        progressBar.style.width = `${(remaining/TOTAL)*100}%`;
-        
+
+        progressBar.style.width =
+            `${(remaining / TOTAL) * 100}%`;
+
         if (remaining <= 60) {
-            timerBox.classList.add('border-red-500', 'bg-red-500/20');
+
+            timerBox.classList.add(
+                'border-red-500',
+                'bg-red-500/20'
+            );
+
             timerEl.classList.add('text-red-500');
+
         } else if (remaining <= 300) {
+
             timerEl.classList.add('text-yellow-400');
+
         }
-        
+
         if (remaining <= 0) {
+
             clearInterval(tick);
+
             submitCode();
+
         }
+
     }, 1000);
 
-    // Submit
+    // Submit Code
     async function submitCode(skip = false) {
+
         const btn = document.getElementById('submitBtn');
+
         if (btn.disabled) return;
+
         btn.disabled = true;
+
         document.getElementById("skipBtn").disabled = true;
-        document.getElementById('loadingOverlay').classList.replace('hidden', 'flex');
+
+        document.getElementById('loadingOverlay')
+            .classList.replace('hidden', 'flex');
+
         clearInterval(tick);
 
         const payload = {
+
             problem_id: {{ problem.id }},
+
             language: '{{ language }}',
+
             code: editor.getValue(),
+
             skip: skip,
+
             time_taken_seconds: elapsed,
+
         };
 
         try {
-            const res = await fetch('{% url "submit_coding_test" %}', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-            });
+
+            const res = await fetch(
+                '{% url "submit_coding_test" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify(payload),
+                }
+            );
+
             const data = await res.json();
+
             if (data.status === 'success') {
-                window.location.href = `/coding/result/${data.submission_id}/`;
+
+                window.location.href =
+                    `/coding/result/${data.submission_id}/`;
+
             } else {
-                alert('Submission failed: ' + (data.message || 'Unknown error'));
+
+                alert(
+                    'Submission failed: '
+                    + (data.message || 'Unknown error')
+                );
+
                 btn.disabled = false;
-                document.getElementById("skipBtn").disabled = false;
-                document.getElementById('loadingOverlay').classList.replace('flex', 'hidden');
+
+                document.getElementById("skipBtn")
+                    .disabled = false;
+
+                document.getElementById('loadingOverlay')
+                    .classList.replace('flex', 'hidden');
+
             }
+
         } catch (err) {
+
             alert('Network error. Please try again.');
+
             btn.disabled = false;
-                document.getElementById("skipBtn").disabled = false;
-            document.getElementById('loadingOverlay').classList.replace('flex', 'hidden');
+
+            document.getElementById("skipBtn")
+                .disabled = false;
+
+            document.getElementById('loadingOverlay')
+                .classList.replace('flex', 'hidden');
+
         }
+
     }
 </script>
+
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
 {% endblock %}

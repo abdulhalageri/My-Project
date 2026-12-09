@@ -1,7 +1,7 @@
 {% extends "layout/base.html" %}
 {% load static %}
 
-{% block title %}{{ round_type }} Session | PlacementHub AI{% endblock %}
+{% block title %}{{ round_type }} Session | PlacementHub{% endblock %}
 
 {% block extra_head %}
 <!-- YOLOv8 SERVER PROCTORING -->
@@ -14,31 +14,274 @@
     window.FaceLandmarker = FaceLandmarker;
     window.FilesetResolver = FilesetResolver;
 </script>
-<link rel="stylesheet" href="{% static 'css/mock_interview_session-1.css' %}">
+<link rel="stylesheet" href="{% static 'css/mock-interview-session.css' %}?v=20261208-3">
 {% endblock %}
 
+{% block body_class %}emerald-theme font-inter{% endblock %}
+{% block decorative_background %}{% endblock %}
+{% block navbar %}{% include "includes/emerald_navbar.html" %}{% endblock %}
+{% block footer %}{% include "includes/emerald_footer.html" %}{% endblock %}
 {% block content %}
+<style>
+    .emerald-theme #interviewLayout {
+        max-width: 1280px;
+        margin: auto;
+        min-height: 0;
+        padding: 24px;
+        align-items: stretch;
+    }
+
+    .emerald-theme .ph-interview-card {
+        background: #fff;
+        color: #0f172a;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        box-shadow: 0 2px 8px #0f172a08;
+        backdrop-filter: none;
+        min-width: 0;
+    }
+
+    .emerald-theme #interviewMain .text-white,
+    .emerald-theme #startOverlay h2,
+    .emerald-theme #warningOverlay h3 {
+        color: #0f172a !important;
+    }
+
+    .emerald-theme #interviewLayout .text-zinc-500,
+    .emerald-theme #interviewLayout .text-zinc-400,
+    .emerald-theme #startOverlay p,
+    .emerald-theme #warningOverlay p {
+        color: #475569 !important;
+    }
+
+    .emerald-theme #interviewMain .bg-red-600 {
+        background: #059669 !important;
+        box-shadow: none !important;
+    }
+
+    .emerald-theme #interviewMain .text-red-600 {
+        color: #047857 !important;
+        background: #ecfdf5 !important;
+        border-color: #a7f3d0 !important;
+    }
+
+    .emerald-theme #nextBtn,
+    .emerald-theme .ph-interview-primary,
+    .emerald-theme #warningOverlay button {
+        background: #047857 !important;
+        color: white !important;
+        border: 0;
+        border-radius: 12px;
+        min-height: 48px;
+        padding: 14px 22px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .emerald-theme #nextBtn:hover,
+    .emerald-theme .ph-interview-primary:hover {
+        background: #065f46 !important;
+    }
+
+    .emerald-theme #nextBtn:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+    .emerald-theme #nextBtn span {
+        color: white !important;
+    }
+
+    .emerald-theme #voiceStatus {
+        background: #eff6ff !important;
+        border: 1px solid #dbeafe !important;
+        border-radius: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .emerald-theme #interviewSidebar .ph-interview-card:has(#videoElement) {
+        background: #0f172a !important;
+    }
+
+    .emerald-theme #videoElement,
+    .emerald-theme #overlayPreview {
+        object-fit: contain;
+        transform: scaleX(-1);
+    }
+
+    .emerald-theme #detectionIndicator:not(.hidden) {
+        display: flex;
+        background: #065f46 !important;
+    }
+
+    .emerald-theme #progressList {
+        max-height: 360px;
+    }
+
+    .emerald-theme #progressList>div {
+        padding: 10px 12px;
+        margin: 0 0 6px;
+        border-radius: 8px;
+        opacity: 1 !important;
+        color: #64748b !important;
+        transition: none !important;
+    }
+
+    .emerald-theme #progressList>div.text-white {
+        background: #ecfdf5;
+        color: #047857 !important;
+    }
+
+    .emerald-theme #progressList>div.text-green-500 {
+        color: #047857 !important;
+    }
+
+    .emerald-theme #progressList>div>.w-2 {
+        background: #cbd5e1 !important;
+        box-shadow: none !important;
+    }
+
+    .emerald-theme #progressList>div.text-white>.w-2,
+    .emerald-theme #progressList>div.text-green-500>.w-2 {
+        background: #059669 !important;
+    }
+
+    .emerald-theme #startOverlay,
+    .emerald-theme #warningOverlay {
+        background: rgba(15, 23, 42, .78) !important;
+        backdrop-filter: none !important;
+    }
+
+    .emerald-theme #startOverlay>.ph-interview-card {
+        padding: 24px;
+        max-width: 440px;
+    }
+
+    .emerald-theme #startOverlay .aspect-video {
+        background: #0f172a !important;
+    }
+
+    .emerald-theme #cameraStatus {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+    }
+
+    .emerald-theme #cameraStatus.text-green-500 {
+        background: #ecfdf5;
+        color: #047857 !important;
+    }
+
+    .emerald-theme #cameraStatus.text-red-500 {
+        background: #fef2f2;
+        color: #b91c1c !important;
+    }
+
+    .emerald-theme #startOverlay button:not(#startBtn) {
+        color: #475569 !important;
+        min-height: 44px;
+    }
+
+    .emerald-theme #warningOverlay>.ph-interview-card {
+        background: #fff !important;
+        border: 1px solid #fecaca !important;
+        padding: 28px;
+    }
+
+    .emerald-theme #proxyAlert {
+        background: #b91c1c !important;
+        animation: none !important;
+    }
+
+    .emerald-theme #proxyAlert .text-white {
+        color: #fff !important;
+    }
+
+    .emerald-theme #paceVal {
+        color: #2563eb !important;
+    }
+
+    .emerald-theme #confVal {
+        color: #047857 !important;
+    }
+
+    .emerald-theme #fillerVal {
+        color: #b45309 !important;
+    }
+
+    .emerald-theme #interviewLayout .animate-shake {
+        animation: none !important;
+    }
+
+    @media(max-width:767px) {
+        .emerald-theme #interviewLayout {
+            padding: 12px;
+            gap: 14px;
+        }
+
+        .emerald-theme #interviewMain .ph-interview-card {
+            padding: 12px;
+        }
+
+        .emerald-theme #paceVal,
+        .emerald-theme #confVal,
+        .emerald-theme #fillerVal {
+            font-size: clamp(14px, 4vw, 20px);
+        }
+
+        .emerald-theme #interviewMain .grid .ph-interview-card>span:first-child {
+            font-size: 9px;
+            letter-spacing: 0;
+        }
+
+        .emerald-theme #questionText {
+            font-size: 24px;
+            line-height: 1.4;
+        }
+
+        .emerald-theme #startOverlay>.ph-interview-card {
+            padding: 18px;
+        }
+
+        .emerald-theme #startOverlay h2 {
+            font-size: 24px;
+        }
+
+        .emerald-theme #startOverlay .aspect-video {
+            margin-bottom: 16px;
+        }
+
+        .emerald-theme #proxyAlert {
+            padding: 12px;
+        }
+
+        .emerald-theme #proxyAlert h2 {
+            font-size: 20px;
+        }
+    }
+</style>
 <div id="interviewLayout" class="min-h-screen flex flex-col lg:flex-row gap-4 lg:gap-6 p-3 sm:p-6">
     <!-- Main Interview Area (Left) -->
     <div id="interviewMain" class="flex-1 min-w-0 flex flex-col gap-4 lg:gap-6 order-2 lg:order-1">
         <!-- Top Stats HUD -->
-        <div class="grid grid-cols-3 gap-2 sm:gap-4 animate-fade-up">
-            <div class="glass-card min-w-0 p-2 sm:p-6 border-white/5 bg-white/[0.02]">
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 ">
+            <div class="ph-interview-card min-w-0 p-2 sm:p-6 border-white/5 bg-white/[0.02]">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2 block">Pace</span>
                 <span class="text-2xl font-bold text-white" id="paceVal">0 WPM</span>
             </div>
-            <div class="glass-card min-w-0 p-2 sm:p-6 border-white/5 bg-white/[0.02]">
+            <div class="ph-interview-card min-w-0 p-2 sm:p-6 border-white/5 bg-white/[0.02]">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2 block">Confidence</span>
                 <span class="text-2xl font-bold text-white" id="confVal">0%</span>
             </div>
-            <div class="glass-card min-w-0 p-2 sm:p-6 border-white/5 bg-white/[0.02]">
+            <div class="ph-interview-card min-w-0 p-2 sm:p-6 border-white/5 bg-white/[0.02]">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2 block">Fillers</span>
                 <span class="text-2xl font-bold text-white" id="fillerVal">0</span>
             </div>
         </div>
 
         <!-- Question Display Area -->
-        <div class="flex-1 min-w-0 glass-card p-4 sm:p-6 lg:p-12 flex flex-col justify-center relative overflow-hidden group">
+        <div
+            class="flex-1 min-w-0 ph-interview-card p-4 sm:p-6 lg:p-12 flex flex-col justify-center relative overflow-hidden group">
             <div class="absolute top-0 left-0 w-1 h-full bg-red-600 shadow-[0_0_20px_rgba(220,38,38,0.5)]"></div>
 
             <div class="relative z-10">
@@ -60,14 +303,14 @@
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-6">
                     <button
                         class="w-full sm:w-auto px-4 sm:px-10 py-4 sm:py-5 rounded-2xl bg-white text-black font-bold uppercase tracking-widest text-xs hover:bg-zinc-200 transition-all flex items-center justify-center gap-3 group"
-                        id="nextBtn" disabled onclick="currentIdx++; updateQuestion();">
+                        id="nextBtn" disabled onclick="goToNextQuestion();">
                         <span class="group-hover:translate-x-1 transition-transform" id="nextBtnText">Next Question
                             ➔</span>
                     </button>
 
                     <div class="flex items-center gap-3 px-6 py-4 rounded-2xl bg-white/5 border border-white/10"
                         id="voiceStatus">
-                        <iconify-icon icon="lucide:mic" class="text-lg text-blue-500 animate-pulse"></iconify-icon>
+                        <iconify-icon icon="lucide:mic" class="text-lg text-blue-500 "></iconify-icon>
                         <span class="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">AI Voice
                             Active</span>
                     </div>
@@ -77,14 +320,17 @@
     </div>
 
     <!-- Sidebar: Camera & Proctoring (Right) -->
-    <div id="interviewSidebar" class="w-full lg:w-[36%] lg:max-w-[450px] lg:shrink-0 min-w-0 flex flex-col gap-4 lg:gap-6 order-1 lg:order-2">
+    <div id="interviewSidebar"
+        class="w-full lg:w-[36%] lg:max-w-[450px] lg:shrink-0 min-w-0 flex flex-col gap-4 lg:gap-6 order-1 lg:order-2">
         <!-- Live Feed Container -->
-        <div class="glass-card w-full h-[180px] sm:h-[260px] lg:h-auto lg:aspect-video border-white/10 relative overflow-hidden shadow-2xl bg-black">
-            <video id="videoElement" autoplay playsinline muted class="w-full h-full object-contain scale-x-[-1]"></video>
+        <div
+            class="ph-interview-card w-full h-[180px] sm:h-[260px] lg:h-auto lg:aspect-video border-white/10 relative overflow-hidden  bg-black">
+            <video id="videoElement" autoplay playsinline muted
+                class="w-full h-full object-contain scale-x-[-1]"></video>
 
             <!-- Proxy Alert / Objects Detection Overlay -->
             <div id="proxyAlert"
-                class="absolute inset-0 bg-red-600/90 backdrop-blur-md hidden flex-col items-center justify-center p-8 text-center z-50 animate-pulse">
+                class="absolute inset-0 bg-red-600/90  hidden flex-col items-center justify-center p-8 text-center z-50 ">
                 <div class="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center mb-6">
                     <iconify-icon icon="lucide:user-x" class="text-5xl text-white"></iconify-icon>
                 </div>
@@ -97,8 +343,8 @@
             <!-- Monitoring Badges -->
             <div class="absolute top-4 left-4 flex flex-col gap-2">
                 <div id="detectionIndicator"
-                    class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 border border-white/10 backdrop-blur-md">
-                    <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                    class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 border border-white/10 ">
+                    <div class="w-2 h-2 rounded-full bg-green-500 "></div>
                     <span class="text-[10px] text-white font-bold tracking-tighter uppercase">AI Proctoring
                         Active</span>
                 </div>
@@ -106,14 +352,14 @@
 
             <!-- Recording Badge -->
             <div
-                class="absolute bottom-4 right-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/80 border border-red-500/50 backdrop-blur-md">
+                class="absolute bottom-4 right-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/80 border border-red-500/50 ">
                 <iconify-icon icon="lucide:video" class="text-white text-xs"></iconify-icon>
                 <span class="text-[10px] text-white font-bold uppercase tracking-widest">Recording</span>
             </div>
         </div>
 
         <!-- Progress List -->
-        <div class="glass-card flex-1 p-8 overflow-hidden hidden lg:flex flex-col border-white/5">
+        <div class="ph-interview-card flex-1 p-8 overflow-hidden hidden lg:flex flex-col border-white/5">
             <h4 class="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mb-6">Interview Progress</h4>
             <div class="flex-1 overflow-y-auto pr-4 custom-scrollbar" id="progressList">
                 {% for q in questions %}
@@ -138,8 +384,9 @@
 <canvas id="captureCanvas" class="hidden"></canvas>{{ questions_json|json_script:"questions-data" }}
 
 <!-- Start Confirmation Overlay -->
-<div class="fixed inset-0 z-[3000] bg-black/95 backdrop-blur-xl flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto" id="startOverlay">
-    <div class="glass-card max-w-md w-full p-4 sm:p-8 lg:p-12 my-auto text-center border-white/5 animate-fade-up">
+<div class="fixed inset-0 z-[3000] bg-black/95  flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    id="startOverlay">
+    <div class="ph-interview-card max-w-md w-full p-4 sm:p-8 lg:p-12 my-auto text-center border-white/5 ">
         <div class="w-20 h-20 rounded-3xl bg-red-600/10 flex items-center justify-center text-4xl mx-auto mb-8">
             🛡️
         </div>
@@ -161,7 +408,7 @@
             class="mb-4 p-3 rounded-xl bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-widest text-zinc-500">
             System: Ready to Initialize
         </div>
-        <button class="shiny-cta w-full py-5 mb-4 group" id="startBtn" onclick="startInterview()">
+        <button class="ph-interview-primary w-full py-5 mb-4 group" id="startBtn" onclick="startInterview()">
             <span class="relative z-10 text-white font-bold text-sm tracking-widest uppercase" id="startBtnText">Start
                 Interview ➔</span>
         </button>
@@ -174,9 +421,8 @@
 </div>
 
 <!-- Warning Overlay -->
-<div class="fixed inset-0 z-[4000] bg-black/90 backdrop-blur-md hidden items-center justify-center p-6 text-center"
-    id="warningOverlay">
-    <div class="glass-card max-w-sm p-10 border-red-500/50 bg-red-950/20">
+<div class="fixed inset-0 z-[4000] bg-black/90  hidden items-center justify-center p-6 text-center" id="warningOverlay">
+    <div class="ph-interview-card max-w-sm p-10 border-red-500/50 bg-red-950/20">
         <div
             class="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center text-3xl mx-auto mb-6 text-red-500">
             <iconify-icon icon="lucide:alert-triangle"></iconify-icon>
@@ -197,6 +443,7 @@
     const questions = JSON.parse(document.getElementById('questions-data').textContent);
     console.log("INTERVIEW QUESTIONS COUNT:", questions.length);
     const roundType = "{{ round_type }}";
+    const interviewToken = "{{ interview_token|escapejs }}";
     const processUrl = "{% url 'process_mock_interview' %}";
     const resultBaseUrl = "{% url 'mock_interview_result' 0 %}".replace('0/', '');
     const videoUploadUrl = "{% url 'upload_interview_video' %}";
@@ -205,6 +452,10 @@
     let warnings = 0;
     let isWarningSubmitting = false;
     let fullTranscript = "";
+    const questionAnswers = questions.map(question => ({
+        question_id: question.id,
+        answer: ""
+    }));
     let fillerCount = 0;
 
     // Globals added to fix JS errors
@@ -212,6 +463,7 @@
     let preferredVoice = null;
     let recognition = null;
     let isInterviewerSpeaking = false;
+    let isChangingQuestion = false;
     let totalWords = 0;
     let currentQuestionWords = 0;
     let currentQuestionStartTime = 0;
@@ -258,7 +510,7 @@
             const response = await fetch("{% url 'proctor_frame' %}", {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'
                 },
                 body: JSON.stringify({
                     image: canvas.toDataURL('image/jpeg', 0.5)
@@ -269,7 +521,7 @@
             const data = await response.json();
 
             const ready = response.ok &&
-                        data.status === 'success';
+                data.status === 'success';
 
             console.log("YOLO Inference Ready:", ready);
 
@@ -313,73 +565,73 @@
 
             // Monitor camera and microphone disconnection
             stream.getTracks().forEach(track => {
-                    track.addEventListener('ended', () => {
-                            if (proctoringEnabled && !isWarningSubmitting) {
-                                const deviceName = track.kind === 'video'
-                                ? 'Camera'
-                                : 'Microphone';
+                track.addEventListener('ended', () => {
+                    if (proctoringEnabled && !isWarningSubmitting) {
+                        const deviceName = track.kind === 'video'
+                            ? 'Camera'
+                            : 'Microphone';
 
-                                triggerWarning(deviceName + " disconnected.");
-                            }
-                    });
+                        triggerWarning(deviceName + " disconnected.");
+                    }
+                });
             });
 
             return new Promise((resolve) => {
-                    const onMetadataLoaded = async () => {
-                        try {
-                            await video.play();
-                            const inferenceReady = await verifySecurityInference();
+                const onMetadataLoaded = async () => {
+                    try {
+                        await video.play();
+                        const inferenceReady = await verifySecurityInference();
 
-                            if (!inferenceReady) {
-                                isCameraReady = false;
+                        if (!inferenceReady) {
+                            isCameraReady = false;
 
-                                stream.getTracks().forEach(track => track.stop());
-                                activeStream = null;
-                                video.srcObject = null;
+                            stream.getTracks().forEach(track => track.stop());
+                            activeStream = null;
+                            video.srcObject = null;
 
-                                if (audioContext && audioContext.state !== 'closed') {
-                                    await audioContext.close().catch(console.error);
-                                }
-
-                                camStatus.innerText = "AI Security Backend Unavailable";
-
-                                resolve(false);
-                                return;
+                            if (audioContext && audioContext.state !== 'closed') {
+                                await audioContext.close().catch(console.error);
                             }
-                            isCameraReady = true;
 
-                            let mime = 'video/webm;codecs=vp9,opus';
-                            if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8,opus';
-                            if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+                            camStatus.innerText = "AI Security Backend Unavailable";
 
-                            console.log("MIC AUDIO TRACKS:", stream.getAudioTracks().map(t => ({ label: t.label, enabled: t.enabled, state: t.readyState })));
-                            const recordingStream = new MediaStream([
-                                    ...stream.getVideoTracks(),
-                                    ...audioDestination.stream.getAudioTracks()
-                            ]);
-
-                            mediaRecorder = new MediaRecorder(recordingStream, {
-                                    mimeType: mime,
-                                    videoBitsPerSecond: 1000000 // Reduced to 1Mbps for better compatibility
-                            });
-                            mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
-                            mediaRecorder.start(1000);
-
-                            camStatus.innerText = "Camera & Mic Active";
-                            camStatus.className = "mb-4 p-3 rounded-xl bg-green-500/10 border border-green-500/20 text-[10px] font-bold text-green-500";
-
-                            resolve(true);
-                        } catch (playErr) {
-                            camStatus.innerText = "Error: Video Playback Blocked";
                             resolve(false);
+                            return;
                         }
-                    };
+                        isCameraReady = true;
 
-                    if (video.readyState >= 1) {
-                        onMetadataLoaded();
-                    } else {
-                        video.onloadedmetadata = onMetadataLoaded;
+                        let mime = 'video/webm;codecs=vp9,opus';
+                        if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8,opus';
+                        if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+
+                        console.log("MIC AUDIO TRACKS:", stream.getAudioTracks().map(t => ({ label: t.label, enabled: t.enabled, state: t.readyState })));
+                        const recordingStream = new MediaStream([
+                            ...stream.getVideoTracks(),
+                            ...audioDestination.stream.getAudioTracks()
+                        ]);
+
+                        mediaRecorder = new MediaRecorder(recordingStream, {
+                            mimeType: mime,
+                            videoBitsPerSecond: 1000000 // Reduced to 1Mbps for better compatibility
+                        });
+                        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+                        mediaRecorder.start(1000);
+
+                        camStatus.innerText = "Camera & Mic Active";
+                        camStatus.className = "mb-4 p-3 rounded-xl bg-green-500/10 border border-green-500/20 text-[10px] font-bold text-green-500";
+
+                        resolve(true);
+                    } catch (playErr) {
+                        camStatus.innerText = "Error: Video Playback Blocked";
+                        resolve(false);
                     }
+                };
+
+                if (video.readyState >= 1) {
+                    onMetadataLoaded();
+                } else {
+                    video.onloadedmetadata = onMetadataLoaded;
+                }
             });
         } catch (err) {
             camStatus.innerText = "Error: " + err.message;
@@ -397,25 +649,25 @@
         if (window.speechSynthesis) {
             try {
                 window.speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
-            } catch(e) {}
+            } catch (e) { }
         }
 
         navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-        .then(stream => {
+            .then(stream => {
                 activeStream = stream;
                 const overlayPrev = document.getElementById('overlayPreview');
                 if (overlayPrev) overlayPrev.srcObject = stream;
-        }).catch(() => { });
+            }).catch(() => { });
     };
 
     // Pre-warm voice synthesis on first click to satisfy browser activation policy
     document.addEventListener('click', () => {
-            if (window.speechSynthesis && !window.speechSynthesis.speaking) {
-                try {
-                    window.speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
-                } catch(e) {}
-            }
-        }, { once: true });
+        if (window.speechSynthesis && !window.speechSynthesis.speaking) {
+            try {
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+            } catch (e) { }
+        }
+    }, { once: true });
 
     function checkReadyState() { }
 
@@ -437,101 +689,101 @@
 
         const scanFrame = async () => {
 
-                if (!proctoringEnabled || isWarningSubmitting || scanInProgress) {
-                    return;
-                }
+            if (!proctoringEnabled || isWarningSubmitting || scanInProgress) {
+                return;
+            }
 
-                if (video.readyState < 2) return;
+            if (video.readyState < 2) return;
 
-                scanInProgress = true;
+            scanInProgress = true;
 
-                try {
-                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            try {
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                    const imageData = canvas.toDataURL('image/jpeg', 0.5);
+                const imageData = canvas.toDataURL('image/jpeg', 0.5);
 
-                    const response = await fetch("{% url 'proctor_frame' %}", {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                    image: imageData
-                            })
-                    });
+                const response = await fetch("{% url 'proctor_frame' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({
+                        image: imageData
+                    })
+                });
 
-                    const res = await response.json();
+                const res = await response.json();
 
-                    if (!proctoringEnabled || isWarningSubmitting) return;
+                if (!proctoringEnabled || isWarningSubmitting) return;
 
-                    if (res.status === 'success') {
-                        document.getElementById('detectionIndicator')
+                if (res.status === 'success') {
+                    document.getElementById('detectionIndicator')
                         .classList.remove('hidden');
 
-                        const now = Date.now();
-                        const violations = res.violations || [];
+                    const now = Date.now();
+                    const violations = res.violations || [];
 
-                        // Unauthorized objects: immediate termination
-                        const objectViolation = violations.find(
-                            v => v.startsWith("Unauthorized object:")
-                        );
+                    // Unauthorized objects: immediate termination
+                    const objectViolation = violations.find(
+                        v => v.startsWith("Unauthorized object:")
+                    );
 
-                        if (objectViolation) {
-                            showProxyAlert(objectViolation);
-                            triggerWarning(objectViolation);
+                    if (objectViolation) {
+                        showProxyAlert(objectViolation);
+                        triggerWarning(objectViolation);
+                        return;
+                    }
+
+                    // Multiple people verification
+                    if (violations.includes("PROXY ALERT: Multiple people detected!")) {
+
+                        if (multiplePeopleSince === null) {
+                            multiplePeopleSince = now;
+                        }
+
+                        if (now - multiplePeopleSince >= 2000) {
+                            showProxyAlert("Multiple people detected!");
+                            triggerWarning("Multiple people detected!");
                             return;
                         }
 
-                        // Multiple people verification
-                        if (violations.includes("PROXY ALERT: Multiple people detected!")) {
-
-                            if (multiplePeopleSince === null) {
-                                multiplePeopleSince = now;
-                            }
-
-                            if (now - multiplePeopleSince >= 2000) {
-                                showProxyAlert("Multiple people detected!");
-                                triggerWarning("Multiple people detected!");
-                                return;
-                            }
-
-                        } else {
-                            multiplePeopleSince = null;
-                        }
-
-                        // Missing person verification
-                        if (violations.includes("No person detected") &&
-                            Date.now() - lastFaceSeenAt > 1500) {
-
-                            if (noPersonSince === null) {
-                                noPersonSince = now;
-                            }
-
-                            if (now - noPersonSince >= 2000) {
-                                showProxyAlert("Candidate not visible in camera!");
-                                triggerWarning("Candidate not visible in camera!");
-                                return;
-                            }
-
-                        } else {
-                            noPersonSince = null;
-                        }
-
-                        hideProxyAlert();
                     } else {
-                        console.warn("Security scan unavailable:", res);
+                        multiplePeopleSince = null;
                     }
 
-                } catch (err) {
-                    console.error("Security scan error:", err);
-                } finally {
-                    scanInProgress = false;
+                    // Missing person verification
+                    if (violations.includes("No person detected") &&
+                        Date.now() - lastFaceSeenAt > 1500) {
+
+                        if (noPersonSince === null) {
+                            noPersonSince = now;
+                        }
+
+                        if (now - noPersonSince >= 2000) {
+                            showProxyAlert("Candidate not visible in camera!");
+                            triggerWarning("Candidate not visible in camera!");
+                            return;
+                        }
+
+                    } else {
+                        noPersonSince = null;
+                    }
+
+                    hideProxyAlert();
+                } else {
+                    console.warn("Security scan unavailable:", res);
                 }
 
-            };
+            } catch (err) {
+                console.error("Security scan error:", err);
+            } finally {
+                scanInProgress = false;
+            }
 
-            scanFrame();
-            securityScanInterval = setInterval(scanFrame, 1000);
+        };
+
+        scanFrame();
+        securityScanInterval = setInterval(scanFrame, 1000);
     }
 
     function isCameraBlocked(ctx, width, height) {
@@ -547,9 +799,9 @@
         for (let i = 0; i < pixels.length; i += 16) {
 
             const brightness =
-            (pixels[i] * 0.299) +
-            (pixels[i + 1] * 0.587) +
-            (pixels[i + 2] * 0.114);
+                (pixels[i] * 0.299) +
+                (pixels[i + 1] * 0.587) +
+                (pixels[i + 2] * 0.114);
 
             sum += brightness;
             sumSquared += brightness * brightness;
@@ -559,7 +811,7 @@
         const average = sum / count;
 
         const variance =
-        (sumSquared / count) - (average * average);
+            (sumSquared / count) - (average * average);
 
         return (
             (average < 35 && variance < 150) ||
@@ -625,69 +877,69 @@
 
         faceScanInterval = setInterval(() => {
 
-                if (!proctoringEnabled || isWarningSubmitting) return;
+            if (!proctoringEnabled || isWarningSubmitting) return;
 
-                if (video.readyState < 2) return;
+            if (video.readyState < 2) return;
 
-                try {
-                    const now = performance.now();
+            try {
+                const now = performance.now();
 
-                    const result = faceLandmarker.detectForVideo(
-                        video,
-                        now
-                    );
+                const result = faceLandmarker.detectForVideo(
+                    video,
+                    now
+                );
 
-                    const matrix =
+                const matrix =
                     result.facialTransformationMatrixes?.[0]?.data;
 
-                    if (!matrix) {
-                        console.warn("FACE TRACKING LOST");
+                if (!matrix) {
+                    console.warn("FACE TRACKING LOST");
 
-                        if (lookingAwaySince === null) {
-                            lookingAwaySince = now;
-                        }
-
-                        if (now - lookingAwaySince >= 4000) {
-                            triggerWarning(
-                                "Face not clearly visible or looking away for too long!"
-                            );
-                        }
-
-                        return;
+                    if (lookingAwaySince === null) {
+                        lookingAwaySince = now;
                     }
 
-                    lastFaceSeenAt = Date.now();
-
-                    const yaw = Math.atan2(
-                        matrix[8],
-                        matrix[10]
-                    ) * (180 / Math.PI);
-
-                    console.log("Head Yaw:", yaw.toFixed(2));
-                    const isLookingAway = Math.abs(yaw) > 20;
-
-                    if (isLookingAway) {
-
-                        if (lookingAwaySince === null) {
-                            lookingAwaySince = now;
-                        }
-
-                        if (now - lookingAwaySince >= 4000) {
-                            triggerWarning(
-                                "Looking away from the camera for too long!"
-                            );
-                        }
-
-                    } else {
-                        lookingAwaySince = null;
+                    if (now - lookingAwaySince >= 4000) {
+                        triggerWarning(
+                            "Face not clearly visible or looking away for too long!"
+                        );
                     }
 
-                } catch (error) {
-                    lookingAwaySince = null;
-                    console.error("Face monitoring error:", error);
+                    return;
                 }
 
-            }, 500);
+                lastFaceSeenAt = Date.now();
+
+                const yaw = Math.atan2(
+                    matrix[8],
+                    matrix[10]
+                ) * (180 / Math.PI);
+
+                console.log("Head Yaw:", yaw.toFixed(2));
+                const isLookingAway = Math.abs(yaw) > 20;
+
+                if (isLookingAway) {
+
+                    if (lookingAwaySince === null) {
+                        lookingAwaySince = now;
+                    }
+
+                    if (now - lookingAwaySince >= 4000) {
+                        triggerWarning(
+                            "Looking away from the camera for too long!"
+                        );
+                    }
+
+                } else {
+                    lookingAwaySince = null;
+                }
+
+            } catch (error) {
+                lookingAwaySince = null;
+                console.error("Face monitoring error:", error);
+            }
+
+        }, 500);
     }
 
     function showProxyAlert(msg) {
@@ -724,7 +976,7 @@
                 {
                     baseOptions: {
                         modelAssetPath:
-                        "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                            "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
                         delegate: "CPU"
                     },
                     runningMode: "VIDEO",
@@ -774,6 +1026,59 @@
         document.getElementById('nextBtnText').innerText = "Next Question ➔";
     }
 
+    async function goToNextQuestion() {
+        if (
+            isWarningSubmitting ||
+            isInterviewerSpeaking ||
+            nextBtn.disabled
+        ) {
+            return;
+        }
+
+        nextBtn.disabled = true;
+        isChangingQuestion = true;
+
+        if (recognition) {
+            await new Promise(resolve => {
+                const previousOnEnd = recognition.onend;
+
+                let finished = false;
+
+                const finish = () => {
+                    if (finished) return;
+                    finished = true;
+
+                    clearTimeout(timeout);
+                    recognition.onend = previousOnEnd;
+                    resolve();
+                };
+
+                const timeout = setTimeout(() => {
+                    try {
+                        recognition.abort();
+                    } catch (e) { }
+
+                    finish();
+                }, 2000);
+
+                recognition.onend = finish;
+
+                try {
+                    recognition.stop();
+                } catch (e) {
+                    finish();
+                }
+            });
+        }
+
+        if (isWarningSubmitting) return;
+
+        isInterviewerSpeaking = true;
+        isChangingQuestion = false;
+        currentIdx++;
+        updateQuestion();
+    }
+
     function updateQuestion() {
 
         if (isWarningSubmitting) {
@@ -785,8 +1090,8 @@
             qNum.innerText = currentIdx + 1;
 
             document.querySelectorAll('#progressList > div').forEach((el, idx) => {
-                    el.className = `flex items-center gap-4 transition-all duration-300 ${idx === currentIdx ? 'text-white font-bold opacity-100' : idx < currentIdx ? 'text-green-500 opacity-60' : 'text-zinc-600 opacity-50'}`;
-                    el.querySelector('.w-2').className = `w-2 h-2 rounded-full ${idx === currentIdx ? 'bg-[#ef233c] shadow-[0_0_10px_#ef233c]' : idx < currentIdx ? 'bg-green-500' : 'bg-zinc-800'} flex-shrink-0 transition-all`;
+                el.className = `flex items-center gap-4 transition-all duration-300 ${idx === currentIdx ? 'text-white font-bold opacity-100' : idx < currentIdx ? 'text-green-500 opacity-60' : 'text-zinc-600 opacity-50'}`;
+                el.querySelector('.w-2').className = `w-2 h-2 rounded-full ${idx === currentIdx ? 'bg-[#ef233c] shadow-[0_0_10px_#ef233c]' : idx < currentIdx ? 'bg-green-500' : 'bg-zinc-800'} flex-shrink-0 transition-all`;
             });
 
             if (currentIdx === questions.length - 1) nextBtn.querySelector('span').innerText = "Finish Interview 🏁";
@@ -841,8 +1146,8 @@
 
         if (mediaRecorder && mediaRecorder.state !== "inactive") {
             await new Promise((resolve) => {
-                    mediaRecorder.addEventListener('stop', resolve, { once: true });
-                    mediaRecorder.stop();
+                mediaRecorder.addEventListener('stop', resolve, { once: true });
+                mediaRecorder.stop();
             });
         }
 
@@ -880,7 +1185,7 @@
             recognition.onresult = null;
             try {
                 recognition.abort();
-            } catch (e) {}
+            } catch (e) { }
         }
 
         // Stop AI voice
@@ -913,10 +1218,12 @@
 
         console.log("FINAL INTERVIEW DATA:", { status, transcript: fullTranscript });
         const payload = {
-            round_type: roundType, status: status, 
+            round_type: roundType, status: status,
             warnings: warnings,
             violation_reason: securityViolationReason,
             transcript: fullTranscript,
+            interview_token: interviewToken,
+            answers: questionAnswers,
             metrics: {
                 filler_count: fillerCount,
                 wpm: document.getElementById('paceVal') ? parseInt(document.getElementById('paceVal').innerText) || 0 : 0,
@@ -926,9 +1233,9 @@
 
         try {
             const response = await fetch(processUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify(payload)
             });
             const res = await response.json();
             if (res.status === 'success') {
@@ -938,8 +1245,9 @@
                     formData.append('video', blob, 'interview.webm');
                     formData.append('session_id', res.session_id);
                     const uploadResponse = await fetch(videoUploadUrl, {
-                            method: 'POST',
-                            body: formData
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+                        body: formData
                     });
 
                     if (!uploadResponse.ok) {
@@ -951,18 +1259,18 @@
                     // Wait until user returns to interview tab
                     if (document.hidden) {
                         await new Promise(resolve => {
-                                function waitForVisible() {
-                                    if (!document.hidden) {
-                                        document.removeEventListener(
-                                            'visibilitychange', waitForVisible
-                                        );
-                                        resolve();
-                                    }
+                            function waitForVisible() {
+                                if (!document.hidden) {
+                                    document.removeEventListener(
+                                        'visibilitychange', waitForVisible
+                                    );
+                                    resolve();
                                 }
+                            }
 
-                                document.addEventListener(
-                                    'visibilitychange', waitForVisible
-                                );
+                            document.addEventListener(
+                                'visibilitychange', waitForVisible
+                            );
                         });
                     }
 
@@ -1050,7 +1358,9 @@
 
         // Start first question
         currentIdx = 0;
-        nextBtn.disabled = false;
+        isChangingQuestion = false;
+        isInterviewerSpeaking = true;
+        nextBtn.disabled = true;
         updateQuestion();
     }
     function initVoice() {
@@ -1091,58 +1401,58 @@
         const delay = needCancel ? 300 : 50;
 
         setTimeout(() => {
-                try {
-                    const utter = new SpeechSynthesisUtterance(text);
+            try {
+                const utter = new SpeechSynthesisUtterance(text);
 
-                    // Explicitly set language to English (India) to prevent default falling back to Hindi/Aarti
-                    utter.lang = preferredVoice ? preferredVoice.lang : 'en-IN';
+                // Explicitly set language to English (India) to prevent default falling back to Hindi/Aarti
+                utter.lang = preferredVoice ? preferredVoice.lang : 'en-IN';
 
-                    if (preferredVoice) {
-                        utter.voice = preferredVoice;
-                    }
-
-                    utter.pitch = 1.0;
-                    utter.rate = 1.0; // Keep at 1.0 to avoid compatibility issues with Online/Natural voices
-                    utter.volume = 1.0;
-
-                    utter.onstart = () => {
-                        console.log("Speech started successfully for text:", text.substring(0, 30) + "...");
-                    };
-
-                    utter.onend = () => {
-                        console.log("Speech completed successfully.");
-                    };
-
-                    utter.onerror = (e) => {
-                        console.error("SpeechSynthesisUtterance error:", e.error, e);
-
-                        // Fallback to local offline English voice if the online voice failed
-                        if (preferredVoice && (preferredVoice.name.toLowerCase().includes('online') || preferredVoice.name.toLowerCase().includes('natural'))) {
-                            console.warn("Online voice failed. Falling back to local offline English voice...");
-                            let voices = synth.getVoices();
-                            let localVoice = voices.find(v => v.lang.startsWith('en') && !v.name.toLowerCase().includes('online') && !v.name.toLowerCase().includes('natural'));
-                            if (localVoice) {
-                                preferredVoice = localVoice;
-                                const indicator = document.getElementById('voiceIndicator') || document.getElementById('voiceStatus');
-                                if (indicator) {
-                                    indicator.innerHTML = `<div class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-widest text-zinc-400 flex items-center gap-2"><iconify-icon icon="lucide:volume-2" class="text-blue-400"></iconify-icon> Fallback Voice: ${preferredVoice.name}</div>`;
-                                }
-                                // Retry speak after a short delay
-                                setTimeout(() => {
-                                        speak(text);
-                                    }, 300);
-                                return;
-                            }
-                        }
-                        synth.resume();
-                    };
-
-                    console.log("SpeechSynthesis attempting to speak with voice:", preferredVoice ? preferredVoice.name : "default en-IN");
-                    playInterviewerAudio(text);
-                } catch (err) {
-                    console.error("Error in speech synthesis speak trigger:", err);
+                if (preferredVoice) {
+                    utter.voice = preferredVoice;
                 }
-            }, delay);
+
+                utter.pitch = 1.0;
+                utter.rate = 1.0; // Keep at 1.0 to avoid compatibility issues with Online/Natural voices
+                utter.volume = 1.0;
+
+                utter.onstart = () => {
+                    console.log("Speech started successfully for text:", text.substring(0, 30) + "...");
+                };
+
+                utter.onend = () => {
+                    console.log("Speech completed successfully.");
+                };
+
+                utter.onerror = (e) => {
+                    console.error("SpeechSynthesisUtterance error:", e.error, e);
+
+                    // Fallback to local offline English voice if the online voice failed
+                    if (preferredVoice && (preferredVoice.name.toLowerCase().includes('online') || preferredVoice.name.toLowerCase().includes('natural'))) {
+                        console.warn("Online voice failed. Falling back to local offline English voice...");
+                        let voices = synth.getVoices();
+                        let localVoice = voices.find(v => v.lang.startsWith('en') && !v.name.toLowerCase().includes('online') && !v.name.toLowerCase().includes('natural'));
+                        if (localVoice) {
+                            preferredVoice = localVoice;
+                            const indicator = document.getElementById('voiceIndicator') || document.getElementById('voiceStatus');
+                            if (indicator) {
+                                indicator.innerHTML = `<div class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-widest text-zinc-400 flex items-center gap-2"><iconify-icon icon="lucide:volume-2" class="text-blue-400"></iconify-icon> Fallback Voice: ${preferredVoice.name}</div>`;
+                            }
+                            // Retry speak after a short delay
+                            setTimeout(() => {
+                                speak(text);
+                            }, 300);
+                            return;
+                        }
+                    }
+                    synth.resume();
+                };
+
+                console.log("SpeechSynthesis attempting to speak with voice:", preferredVoice ? preferredVoice.name : "default en-IN");
+                playInterviewerAudio(text);
+            } catch (err) {
+                console.error("Error in speech synthesis speak trigger:", err);
+            }
+        }, delay);
     }
 
     async function playInterviewerAudio(text) {
@@ -1154,7 +1464,7 @@
         if (recognition) {
             try {
                 recognition.abort();
-            } catch (e) {}
+            } catch (e) { }
         }
         try {
             const response = await fetch(
@@ -1183,21 +1493,21 @@
 
             interviewerAudio.onended = () => {
                 setTimeout(() => {
-                        if (isWarningSubmitting || !proctoringEnabled) return;
+                    if (isWarningSubmitting || !proctoringEnabled) return;
 
-                        isInterviewerSpeaking = false;
-                        currentQuestionStartTime = Date.now();
-                        nextBtn.disabled = false;
+                    isInterviewerSpeaking = false;
+                    currentQuestionStartTime = Date.now();
+                    nextBtn.disabled = false;
 
-                        if (recognition) {
-                            try {
-                                recognition.start();
-                                console.log("Candidate speech recognition started");
-                            } catch (e) {
-                                console.log("Recognition start skipped:", e);
-                            }
+                    if (recognition) {
+                        try {
+                            recognition.start();
+                            console.log("Candidate speech recognition started");
+                        } catch (e) {
+                            console.log("Recognition start skipped:", e);
                         }
-                    }, 500);
+                    }
+                }, 500);
             };
 
             interviewerAudio.onerror = () => {
@@ -1242,22 +1552,34 @@
                 if (event.results[i].isFinal) {
                     const text = event.results[i][0].transcript.toLowerCase();
                     fullTranscript += text + " ";
+                    if (questionAnswers[currentIdx]) {
+                        questionAnswers[currentIdx].answer += text + " ";
+                    }
                     console.log("TRANSCRIPT CHECK:", fullTranscript);
                     processLiveText(text);
                 }
             }
         };
         recognition.onend = () => {
-            if (!isWarningSubmitting && !isInterviewerSpeaking) {
+            if (
+                !isWarningSubmitting &&
+                !isInterviewerSpeaking &&
+                !isChangingQuestion
+            ) {
                 setTimeout(() => {
-                        try {
-                            if (recognition && !isInterviewerSpeaking && !isWarningSubmitting) {
-                                recognition.start();
-                            }
-                        } catch (e) {
-                            console.log("Speech recognition restart skipped:", e);
+                    try {
+                        if (
+                            recognition &&
+                            !isInterviewerSpeaking &&
+                            !isWarningSubmitting &&
+                            !isChangingQuestion
+                        ) {
+                            recognition.start();
                         }
-                    }, 400); // 400ms delay helps prevent InvalidStateError
+                    } catch (e) {
+                        console.log("Speech recognition restart skipped:", e);
+                    }
+                }, 400);
             }
         };
 

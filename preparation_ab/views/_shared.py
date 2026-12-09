@@ -18,13 +18,12 @@ from ..models import (
 )
 from ..forms import (
     RegisterForm, LoginForm, ProfileUpdateForm, AssessmentForm,
-    MockInterviewUpdateForm, CodingSubmissionUpdateForm
+    CodingSubmissionUpdateForm
 )
 
 
 import json
 import random
-from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from google import genai
 from pypdf import PdfReader

@@ -1,117 +1,327 @@
+
 {% extends "layout/base.html" %}
 {% load static %}
 
-{% block title %}Coding History | PlacementHub AI{% endblock %}
+{% block title %}Coding History | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-6 py-12">
-    <div class="block lg:flex items-end justify-between gap-12 mb-12 animate-fade-up">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+
+<div class="ph-history-page">
+
+    <!-- Page Header -->
+    <div class="ph-history-header">
+
+        <div class="ph-history-heading">
+
+            <div class="ph-history-badge">
+                <iconify-icon icon="lucide:history"></iconify-icon>
+                Submission Archive
+            </div>
+
+            <h1>Coding History</h1>
+
+            <p>
+                Review past submissions, scores, and AI feedback
+                across all languages.
+            </p>
+
+        </div>
+
+        <a href="{% url 'coding_test_list' %}"
+           class="ph-btn-primary">
+            <iconify-icon icon="lucide:code"></iconify-icon>
+            Practice Coding
+        </a>
+
+    </div>
+
+    <!-- Statistics -->
+    <div class="ph-history-stats">
+
+        <div class="ph-history-stat-card">
+
+            <div class="ph-history-stat-icon ph-history-icon-blue">
+                <iconify-icon icon="lucide:layers"></iconify-icon>
+            </div>
+
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold uppercase tracking-wider mb-6">Submission Archive</div>
-                <h1 class="text-4xl md:text-5xl font-bold font-manrope tracking-tight mb-4 text-white">Coding History</h1>
-                <p class="text-zinc-500">Review past submissions, scores, and AI feedback across all languages.</p>
+                <p>Total Submissions</p>
+                <h2>{{ total_submissions }}</h2>
             </div>
+
         </div>
 
-        <div class="mt-6 lg:mt-0 flex items-center gap-4">
-            <div class="glass-card px-6 py-4 text-center">
-                <span class="text-3xl font-bold text-white block">{{ total_submissions }}</span>
-                <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Submissions</span>
+        <div class="ph-history-stat-card">
+
+            <div class="ph-history-stat-icon ph-history-icon-green">
+                <iconify-icon icon="lucide:chart-no-axes-column-increasing"></iconify-icon>
             </div>
-            <div class="glass-card px-6 py-4 text-center">
-                <span class="text-3xl font-bold {% if avg_score >= 70 %}text-green-400{% elif avg_score >= 40 %}text-yellow-400{% else %}text-red-400{% endif %} block">{{ avg_score }}%</span>
-                <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Avg Score</span>
+
+            <div>
+                <p>Average Score</p>
+
+                <h2 class="{% if avg_score >= 70 %}ph-history-score-good{% elif avg_score >= 40 %}ph-history-score-average{% else %}ph-history-score-low{% endif %}">
+                    {{ avg_score }}%
+                </h2>
+
             </div>
+
         </div>
+
     </div>
 
+    <!-- Language Statistics -->
     {% if lang_stats %}
-    <div class="flex flex-wrap gap-3 mb-10 animate-fade-up" style="animation-delay:0.05s;">
-        {% for lang, stats in lang_stats.items %}
-        <div class="glass-card px-4 py-3 flex items-center gap-3">
-            <span class="text-xs font-bold text-white uppercase">{{ lang }}</span>
-            <span class="text-[10px] text-zinc-500">{{ stats.count }} submissions</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {% if stats.avg_score >= 70 %}bg-green-500/10 text-green-400{% else %}bg-yellow-500/10 text-yellow-400{% endif %}">{{ stats.avg_score }}%</span>
+
+    <section class="ph-history-language-section">
+
+        <div class="ph-history-section-heading">
+
+            <div class="ph-history-stat-icon ph-history-icon-purple">
+                <iconify-icon icon="lucide:code"></iconify-icon>
+            </div>
+
+            <div>
+                <h2>Language Performance</h2>
+                <p>Track your progress across programming languages</p>
+            </div>
+
         </div>
-        {% endfor %}
-    </div>
+
+        <div class="ph-history-language-grid">
+
+            {% for lang, stats in lang_stats.items %}
+
+            <div class="ph-history-language-card">
+
+                <div class="ph-history-language-info">
+
+                    <iconify-icon icon="lucide:terminal"></iconify-icon>
+
+                    <div>
+                        <h3>{% if lang == 'cpp' %}C++{% else %}{{ lang|upper }}{% endif %}</h3>
+                        <p>{{ stats.count }} submissions</p>
+                    </div>
+
+                </div>
+
+                <span class="ph-history-language-score {% if stats.avg_score >= 70 %}ph-history-language-good{% else %}ph-history-language-average{% endif %}">
+                    {{ stats.avg_score }}%
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
     {% endif %}
 
-    <div class="glass-card overflow-hidden animate-fade-up" style="animation-delay:0.1s;">
+    <!-- Submission History -->
+    <section class="ph-history-table-card">
+
+        <div class="ph-history-section-heading ph-history-table-heading">
+
+            <div class="ph-history-stat-icon ph-history-icon-green">
+                <iconify-icon icon="lucide:clipboard-list"></iconify-icon>
+            </div>
+
+            <div>
+                <h2>Submission History</h2>
+                <p>Review your previous coding attempts</p>
+            </div>
+
+        </div>
+
         {% if submissions %}
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+
+        <div class="ph-history-table-wrapper">
+
+            <table class="ph-history-table">
+
                 <thead>
-                    <tr class="bg-white/5">
-                        <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-zinc-500 border-b border-white/10">Problem</th>
-                        <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-zinc-500 border-b border-white/10">Language</th>
-                        <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-zinc-500 border-b border-white/10">Score</th>
-                        <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-zinc-500 border-b border-white/10">Tests</th>
-                        <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-zinc-500 border-b border-white/10">Date</th>
-                        <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-zinc-500 border-b border-white/10 text-right">Actions</th>
+                    <tr>
+                        <th scope="col">Problem</th>
+                        <th scope="col">Language</th>
+                        <th scope="col">Score</th>
+                        <th scope="col">AI Estimated Tests</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Actions</th>
                     </tr>
                 </thead>
 
-                <tbody class="divide-y divide-white/5">
+                <tbody>
+
                     {% for s in submissions %}
-                    <tr class="hover:bg-white/[0.02] transition-colors">
-                        <td class="px-8 py-6">
-                            <div>
-                                <p class="font-bold text-white text-sm">{% if s.problem %}{{ s.problem.title }}{% else %}{{ s.title|default:"Untitled Submission" }}{% endif %}</p>
-                                <p class="text-[10px] text-zinc-500 mt-1">{% if s.problem %}{{ s.problem.company_tag }} · {{ s.problem.difficulty }}{% else %}External Challenge{% endif %}</p>
+
+                    <tr>
+
+                        <!-- Problem -->
+                        <td data-label="Problem"
+                            class="ph-history-problem-cell">
+
+                            <div class="ph-history-problem">
+
+                                <div class="ph-history-problem-icon">
+                                    <iconify-icon icon="lucide:code"></iconify-icon>
+                                </div>
+
+                                <div class="ph-history-problem-info">
+
+                                    <h3>
+                                        {% if s.problem %}
+                                            {{ s.problem.title }}
+                                        {% else %}
+                                            {{ s.title|default:"Untitled Submission" }}
+                                        {% endif %}
+                                    </h3>
+
+                                    <p>
+                                        {% if s.problem %}
+                                            {{ s.problem.company_tag }} · {{ s.problem.difficulty }}
+                                        {% else %}
+                                            External Challenge
+                                        {% endif %}
+                                    </p>
+
+                                </div>
+
                             </div>
+
                         </td>
 
-                        <td class="px-8 py-6">
-                            <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-white uppercase">{{ s.language }}</span>
+                        <!-- Language -->
+                        <td data-label="Language">
+
+                            <span class="ph-history-language-badge">
+                                {% if s.language == 'cpp' %}C++{% else %}{{ s.language|upper }}{% endif %}
+                            </span>
+
                         </td>
 
-                        <td class="px-8 py-6">
-                            <span class="text-xl font-bold {% if s.score >= 70 %}text-green-400{% elif s.score >= 40 %}text-yellow-400{% else %}text-red-400{% endif %}">{{ s.score }}%</span>
+                        <!-- Score -->
+                        <td data-label="Score">
+
+                            <span class="ph-history-score {% if s.score >= 70 %}ph-history-score-good{% elif s.score >= 40 %}ph-history-score-average{% else %}ph-history-score-low{% endif %}">
+                                {{ s.score }}%
+                            </span>
+
                         </td>
 
-                        <td class="px-8 py-6 text-sm text-zinc-400">{{ s.test_cases_passed }}/{{ s.total_test_cases }}</td>
+                        <!-- Test Cases -->
+                        <td data-label="AI Estimated Tests">
 
-                        <td class="px-8 py-6 text-xs text-zinc-500">{{ s.submitted_at|date:"M d, Y H:i" }}</td>
+                            <span class="ph-history-test-count">
+                                {{ s.test_cases_passed }}/{{ s.total_test_cases }}
+                            </span>
 
-                        <td class="px-8 py-6 text-right">
-                            <div class="flex items-center justify-end gap-3">
+                        </td>
 
-                                <a href="{% url 'coding_test_result' s.id %}" class="p-2.5 rounded-lg bg-white/5 border border-white/10 text-zinc-400 hover:text-white hover:bg-[#ef233c] hover:border-[#ef233c] transition-all no-underline" title="View Details">
-                                    <iconify-icon icon="lucide:eye" class="text-lg"></iconify-icon>
+                        <!-- Date -->
+                        <td data-label="Date">
+
+                            <span class="ph-history-date">
+                                {{ s.submitted_at|date:"M d, Y H:i" }}
+                            </span>
+
+                        </td>
+
+                        <!-- Actions -->
+                        <td data-label="Actions"
+                            class="ph-history-actions-cell">
+
+                            <div class="ph-history-actions">
+
+                                <a href="{% url 'coding_test_result' s.id %}"
+                                   class="ph-history-view-btn"
+                                   title="View Details"
+                                   aria-label="View submission details">
+
+                                    <iconify-icon icon="lucide:eye"></iconify-icon>
+                                    <span>View</span>
+
                                 </a>
 
-                                <form action="{% url 'delete_coding_submission' s.id %}" method="POST" class="delete-form inline-block m-0">
+                                <form action="{% url 'delete_coding_submission' s.id %}"
+                                      method="POST"
+                                      class="delete-form">
+
                                     {% csrf_token %}
+
                                     <button type="submit"
-                                            class="p-2.5 rounded-lg bg-white/5 border border-white/10 text-zinc-500 hover:text-red-500 hover:bg-red-500/10 hover:border-red-500/20 transition-all cursor-pointer flex items-center justify-center">
-                                        <iconify-icon icon="lucide:trash-2" class="text-lg pointer-events-none"></iconify-icon>
+                                            class="ph-history-delete-btn"
+                                            title="Delete Submission"
+                                            aria-label="Delete submission">
+
+                                        <iconify-icon icon="lucide:trash-2"></iconify-icon>
+
                                     </button>
+
                                 </form>
 
                             </div>
+
                         </td>
+
                     </tr>
+
                     {% endfor %}
+
                 </tbody>
+
             </table>
+
         </div>
 
         {% else %}
-        <div class="py-32 flex flex-col items-center justify-center text-center px-6">
-            <div class="w-20 h-20 rounded-full bg-zinc-900 flex items-center justify-center text-4xl mb-8">💻</div>
-            <h3 class="text-2xl font-bold font-manrope mb-4 text-white">No submissions yet</h3>
-            <p class="text-zinc-500 max-w-sm mb-10">Start solving coding problems to build your competitive profile.</p>
-            <a href="{% url 'coding_test_list' %}" class="shiny-cta py-4 px-10 no-underline">
-                <span class="relative z-10 flex items-center gap-2 text-white font-bold text-sm uppercase tracking-widest">Start Coding <iconify-icon icon="lucide:code-2"></iconify-icon></span>
+
+        <!-- Empty State -->
+        <div class="ph-history-empty">
+
+            <div class="ph-history-empty-icon">
+                <iconify-icon icon="lucide:terminal"></iconify-icon>
+            </div>
+
+            <h3>No submissions yet</h3>
+
+            <p>
+                Start solving coding problems to build your
+                competitive profile.
+            </p>
+
+            <a href="{% url 'coding_test_list' %}"
+               class="ph-btn-primary">
+
+                <iconify-icon icon="lucide:code"></iconify-icon>
+                Start Coding
+                <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+
             </a>
+
         </div>
+
         {% endif %}
-    </div>
+
+    </section>
+
 </div>
+
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/coding_test_history-1.js' %}"></script>
+<script src="{% static 'js/coding-test-history.js' %}"></script>
 {% endblock %}

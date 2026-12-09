@@ -1,1 +1,1 @@
-Restore `yolov8n.onnx` and `yolov8n.pt` from your original project here. The ONNX file is required for proctoring; the PT file is retained for future model work. Neither was included in the source upload.
+yolov8n.onnx is the runtime proctoring model. Keep it in this directory. The unused PyTorch training checkpoint is retained in the original archive only.

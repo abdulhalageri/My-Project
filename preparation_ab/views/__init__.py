@@ -23,8 +23,6 @@ from .mock_interviews import mock_interview_result
 from .mock_interviews import interview_history
 from .mock_interviews import delete_mock_interview
 from .mock_interviews import text_to_speech_api
-from .mock_interviews import create_mock_interview
-from .mock_interviews import update_mock_interview
 from .mock_interviews import serve_interview_recording
 from .coding_tests import coding_test_list
 from .coding_tests import coding_test_session
@@ -34,5 +32,4 @@ from .coding_tests import coding_test_result
 from .coding_tests import coding_test_history
 from .coding_tests import generate_ai_coding_problem
 from .coding_tests import delete_coding_submission
-from .chatbot import chatbot_api_view
 from .proctoring import proctor_frame

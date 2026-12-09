@@ -24,3 +24,25 @@ scratch/
 
 # Node.js dependencies
 node_modules/
+
+!.env.example
+*.sqlite3
+
+# Logs and testing cache
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Private certificates and keys
+*.pem
+*.key
+
+# Database temporary files
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm

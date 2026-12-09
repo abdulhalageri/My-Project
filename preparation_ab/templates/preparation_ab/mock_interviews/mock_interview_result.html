@@ -1,138 +1,178 @@
-
 {% extends "layout/base.html" %}
 {% load static %}
 
-{% block title %}Interview Result | PlacementHub AI{% endblock %}
+{% block title %}Interview Result | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
 
 {% block content %}
 
-<div class="max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-12">
+<style>
+.emerald-theme .ph-ir-answer-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:16px 0;}
+.emerald-theme .ph-ir-answer-grid > div {border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:6px;}
+.emerald-theme .ph-ir-answer-grid strong {font-size:24px;color:#065f46;}
+.emerald-theme .ph-ir-answer-item {border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-top:16px;overflow-wrap:anywhere;}
+.emerald-theme .ph-ir-answer-heading {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:12px;color:#065f46;}
+.emerald-theme .ph-ir-answer-item h4 {font-weight:700;margin-top:12px;}
+.emerald-theme .ph-ir-answer-item p {white-space:pre-wrap;}
+</style>
+<div class="ph-ir-page">
 
     <!-- Result Header -->
-    <div class="text-center mb-8 sm:mb-16 animate-fade-up">
+    <section class="ph-ir-header">
 
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-bold uppercase tracking-wider mb-6">
+        <div class="ph-ir-badge">
+            <iconify-icon icon="lucide:chart-no-axes-combined"></iconify-icon>
             Performance Analysis
         </div>
 
-        <h1 class="text-3xl md:text-6xl font-bold font-manrope tracking-tight mb-4 text-white">
-            {{ session.round_type }} Round Summary
-        </h1>
+        <h1>{{ session.round_type }} Round Summary</h1>
 
-        <p class="text-zinc-500 text-sm sm:text-lg">
-            Your AI-calculated performance assessment is ready for review.
-        </p>
+        <p>{% if session.round_type == 'Technical' %}{{ session.language }} · {% endif %}{{ session.get_evaluation_status_display }}</p>
 
-    </div>
+    </section>
 
     <!-- Main Result Card -->
-    <div class="glass-card p-4 sm:p-10 md:p-16 animate-fade-up"
-         style="animation-delay: 0.1s;">
+    <section class="ph-ir-main-card">
 
-        <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-16">
+        <div class="ph-ir-overview">
 
-            <!-- Score Ring -->
-            <div class="relative w-64 h-64 max-w-full flex items-center justify-center shrink-0">
+            <!-- Overall Score -->
+            <div class="ph-ir-score-section">
 
-                <svg class="absolute inset-0 w-full h-full -rotate-90"
-                     viewBox="0 0 256 256">
+                {% if session.evaluation_status == 'completed' or session.evaluation_status == 'legacy' and session.status != 'Failed' %}
+                <div class="ph-ir-score-ring">
 
-                    <circle
-                        cx="128"
-                        cy="128"
-                        r="120"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="12"
-                        class="text-white/5">
-                    </circle>
+                    <svg viewBox="0 0 256 256"
+                         class="ph-ir-score-svg"
+                         aria-hidden="true">
 
-                    <circle
-                        cx="128"
-                        cy="128"
-                        r="120"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="12"
-                        id="scoreBar"
-                        class="text-[#ef233c] transition-all duration-1000"
-                        style="stroke-dasharray: 754; stroke-dashoffset: 754;">
-                    </circle>
+                        <circle
+                            cx="128"
+                            cy="128"
+                            r="120"
+                            fill="none"
+                            stroke="#e2e8f0"
+                            stroke-width="12">
+                        </circle>
 
-                </svg>
+                        <circle
+                            cx="128"
+                            cy="128"
+                            r="120"
+                            fill="none"
+                            stroke="#059669"
+                            stroke-width="12"
+                            stroke-linecap="round"
+                            id="scoreBar"
+                            style="stroke-dasharray: 754; stroke-dashoffset: 754;">
+                        </circle>
 
-                <div class="relative text-center">
+                    </svg>
 
-                    <span class="text-6xl font-bold text-white"
-                          id="overallScore"
-                          data-score="{{ session.score }}">
-                        {{ session.score }}
-                    </span>
+                    <div class="ph-ir-score-content">
 
-                    <span class="text-xl text-zinc-600 font-bold">
-                        %
-                    </span>
+                        <div class="ph-ir-score-number">
 
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-[#ef233c] block mt-2">
-                        Overall Score
-                    </span>
+                            <span id="overallScore"
+                                  data-score="{{ session.score }}">
+                                {{ session.score }}
+                            </span>
+
+                            <small>%</small>
+
+                        </div>
+
+                        <span class="ph-ir-score-label">
+                            {% if session.evaluation_status == "legacy" %}Previous Score{% else %}Answer Score{% endif %}
+                        </span>
+
+                    </div>
 
                 </div>
 
+                {% else %}
+                <div class="ph-ir-detailed-feedback" role="status">
+                    <h2>{% if session.status == 'Failed' or session.evaluation_status == 'terminated' %}Interview Terminated{% elif session.evaluation_status == 'pending' %}Evaluation Pending{% else %}Evaluation Unavailable{% endif %}</h2>
+                    <p>No answer score assigned.</p>
+                </div>
+                {% endif %}
             </div>
 
-            <!-- Stats Grid -->
-            <div class="flex-1 min-w-0 grid grid-cols-2 gap-3 sm:gap-6 w-full">
+            <!-- Performance Statistics -->
+            <div class="ph-ir-stats">
 
                 <!-- Speech Pace -->
-                <div class="min-w-0 p-3 sm:p-6 rounded-2xl bg-white/5 border border-white/10 group hover:border-[#ef233c]/50 transition-all">
+                <div class="ph-ir-stat ph-ir-stat-blue">
 
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mb-2">
+                    <div class="ph-ir-stat-icon">
+                        <iconify-icon icon="lucide:activity"></iconify-icon>
+                    </div>
+
+                    <span class="ph-ir-stat-label">
                         Speech Pace
                     </span>
 
-                    <span class="text-lg sm:text-2xl font-bold text-white">
+                    <strong>
                         {{ session.wpm }} WPM
-                    </span>
+                    </strong>
 
                 </div>
 
                 <!-- Filler Words -->
-                <div class="min-w-0 p-3 sm:p-6 rounded-2xl bg-white/5 border border-white/10 group hover:border-[#ef233c]/50 transition-all">
+                <div class="ph-ir-stat ph-ir-stat-amber">
 
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mb-2">
+                    <div class="ph-ir-stat-icon">
+                        <iconify-icon icon="lucide:message-circle"></iconify-icon>
+                    </div>
+
+                    <span class="ph-ir-stat-label">
                         Filler Words
                     </span>
 
-                    <span class="text-lg sm:text-2xl font-bold text-white">
+                    <strong>
                         {{ session.filler_count }}
-                    </span>
+                    </strong>
 
                 </div>
 
-                <!-- Fluency Score -->
-                <div class="min-w-0 p-3 sm:p-6 rounded-2xl bg-white/5 border border-white/10 group hover:border-[#ef233c]/50 transition-all">
+                <!-- Estimated Fluency -->
+                <div class="ph-ir-stat ph-ir-stat-green">
 
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mb-2">
-                        Fluency Score
+                    <div class="ph-ir-stat-icon">
+                        <iconify-icon icon="lucide:audio-lines"></iconify-icon>
+                    </div>
+
+                    <span class="ph-ir-stat-label">
+                        Estimated Fluency
                     </span>
 
-                    <span class="text-lg sm:text-2xl font-bold text-white">
+                    <strong>
                         {{ session.confidence_score }}%
-                    </span>
+                    </strong>
 
                 </div>
 
                 <!-- Security Violations -->
-                <div class="min-w-0 p-3 sm:p-6 rounded-2xl bg-white/5 border border-white/10 group hover:border-[#ef233c]/50 transition-all">
+                <div class="ph-ir-stat {% if session.warnings > 0 %}ph-ir-stat-red{% else %}ph-ir-stat-green{% endif %}">
 
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 block mb-2">
+                    <div class="ph-ir-stat-icon">
+                        <iconify-icon icon="lucide:shield-check"></iconify-icon>
+                    </div>
+
+                    <span class="ph-ir-stat-label">
                         Security Violations
                     </span>
 
-                    <span class="text-lg sm:text-2xl font-bold {% if session.warnings > 0 %}text-red-500{% else %}text-green-500{% endif %}">
+                    <strong>
                         {{ session.warnings }} / 1
-                    </span>
+                    </strong>
 
                 </div>
 
@@ -143,28 +183,19 @@
         <!-- Security Termination Status -->
         {% if session.status == 'Failed' and session.warnings > 0 %}
 
-        <div class="mt-8 p-4 sm:p-6 rounded-2xl bg-red-500/10 border border-red-500/30">
+        <div class="ph-ir-termination">
 
-            <div class="flex items-start gap-3">
+            <iconify-icon icon="lucide:shield-alert"></iconify-icon>
 
-                <iconify-icon
-                    icon="lucide:shield-alert"
-                    class="text-2xl text-red-500 shrink-0">
-                </iconify-icon>
+            <div>
 
-                <div>
+                <h3>Interview Terminated</h3>
 
-                    <h3 class="text-lg font-bold text-red-500 mb-2">
-                        Interview Terminated
-                    </h3>
-
-                    <p class="text-zinc-400 text-sm leading-relaxed">
-                        Your interview was terminated due to a detected
-                        security violation. Please follow all security
-                        guidelines during your next attempt.
-                    </p>
-
-                </div>
+                <p>
+                    Your interview was terminated due to a detected
+                    security violation. Please follow all security
+                    guidelines during your next attempt.
+                </p>
 
             </div>
 
@@ -172,40 +203,66 @@
 
         {% endif %}
 
-        <!-- AI Feedback Cards -->
-        <div class="mt-8 sm:mt-16 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
+        {% if session.evaluation_status == 'legacy' %}
+        <section class="ph-ir-detailed-feedback"><p>Previous evaluation: this score was generated using the earlier scoring system and is not a question-wise answer score.</p></section>
+        {% else %}
+        <section class="ph-ir-detailed-feedback">
+            <h2>Answer Summary</h2>
+            <div class="ph-ir-answer-grid">
+                <div><span>Total Questions</span><strong>{{ session.total_questions }}</strong></div>
+                <div><span>Attempted (captured)</span><strong>{{ session.attempted_questions }}</strong></div>
+                <div><span>Correct</span><strong>{% if session.evaluation_status == "completed" %}{{ session.correct_answers }}{% else %}—{% endif %}</strong></div>
+                <div><span>Partially Correct</span><strong>{% if session.evaluation_status == "completed" %}{{ session.partially_correct_answers }}{% else %}—{% endif %}</strong></div>
+                <div><span>Incorrect</span><strong>{% if session.evaluation_status == "completed" %}{{ session.incorrect_answers }}{% else %}—{% endif %}</strong></div>
+                <div><span>Unanswered (not captured)</span><strong>{{ session.unanswered_questions }}</strong></div>
+            </div>
+            <p>Answer marks are separate from estimated speech metrics. AI feedback is based on the captured transcript.</p>
+        </section>
+        {% if session.answer_details %}
+        <section class="ph-ir-detailed-feedback ph-ir-answer-review">
+            <h2>Question-wise Review</h2>
+            {% for item in session.answer_details %}
+            <article class="ph-ir-answer-item">
+                <div class="ph-ir-answer-heading"><h3>Question {{ forloop.counter }}</h3><strong>{{ item.result }}{% if session.evaluation_status == 'completed' %} · {{ item.marks }}/{{ item.max_marks }}{% endif %}</strong></div>
+                <p><strong>{{ item.question }}</strong></p>
+                <h4>Your captured answer</h4>
+                <p>{{ item.answer|default:"No answer captured." }}</p>
+                {% if item.expected_answer %}<h4>Sample answer</h4><p>{{ item.expected_answer }}</p>{% endif %}
+                {% if item.feedback %}<h4>AI feedback</h4><p>{{ item.feedback }}</p>{% endif %}
+            </article>
+            {% endfor %}
+        </section>
+        {% endif %}
+        {% endif %}
+
+        <!-- Performance Feedback -->
+        <div class="ph-ir-feedback-grid">
 
             <!-- Strengths -->
-            <div class="p-5 sm:p-8 rounded-3xl bg-green-500/5 border border-green-500/10 group">
+            <div class="ph-ir-feedback-card ph-ir-strengths">
 
-                <div class="flex items-center gap-3 mb-6">
+                <div class="ph-ir-section-heading">
 
-                    <iconify-icon
-                        icon="lucide:check-circle"
-                        class="text-2xl text-green-500 shrink-0">
-                    </iconify-icon>
+                    <div class="ph-ir-feedback-icon">
+                        <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    </div>
 
-                    <h3 class="text-lg sm:text-xl font-bold font-manrope uppercase tracking-widest text-white">
-                        Strengths
-                    </h3>
+                    <h2>Strengths</h2>
 
                 </div>
 
-                <ul class="space-y-4">
+                <ul>
 
                     {% for strength in strengths %}
 
-                    <li class="flex items-start gap-3 text-zinc-400 text-sm leading-relaxed">
-
-                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 mt-2 shrink-0"></span>
-
-                        {{ strength }}
-
+                    <li>
+                        <span class="ph-ir-bullet"></span>
+                        <span>{{ strength }}</span>
                     </li>
 
                     {% empty %}
 
-                    <li class="text-zinc-500 text-sm italic">
+                    <li class="ph-ir-empty">
                         No strengths could be assessed.
                     </li>
 
@@ -216,36 +273,30 @@
             </div>
 
             <!-- Areas for Improvement -->
-            <div class="p-5 sm:p-8 rounded-3xl bg-red-500/5 border border-red-500/10 group">
+            <div class="ph-ir-feedback-card ph-ir-improvements">
 
-                <div class="flex items-center gap-3 mb-6">
+                <div class="ph-ir-section-heading">
 
-                    <iconify-icon
-                        icon="lucide:trending-up"
-                        class="text-2xl text-red-500 shrink-0">
-                    </iconify-icon>
+                    <div class="ph-ir-feedback-icon">
+                        <iconify-icon icon="lucide:trending-up"></iconify-icon>
+                    </div>
 
-                    <h3 class="text-lg sm:text-xl font-bold font-manrope uppercase tracking-widest text-white">
-                        Areas for Improvement
-                    </h3>
+                    <h2>Areas for Improvement</h2>
 
                 </div>
 
-                <ul class="space-y-4">
+                <ul>
 
                     {% for weakness in weaknesses %}
 
-                    <li class="flex items-start gap-3 text-zinc-400 text-sm leading-relaxed">
-
-                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 shrink-0"></span>
-
-                        {{ weakness }}
-
+                    <li>
+                        <span class="ph-ir-bullet"></span>
+                        <span>{{ weakness }}</span>
                     </li>
 
                     {% empty %}
 
-                    <li class="text-zinc-500 text-sm italic">
+                    <li class="ph-ir-empty">
                         No improvement suggestions are available.
                     </li>
 
@@ -257,61 +308,50 @@
 
         </div>
 
-        <!-- Detailed AI Feedback -->
-        <div class="mt-8 sm:mt-12 p-5 sm:p-8 rounded-3xl bg-white/5 border border-white/10 relative overflow-hidden group">
+        <!-- Detailed Feedback -->
+        <section class="ph-ir-detailed-feedback">
 
-            <div class="absolute inset-0 bg-[#ef233c]/5 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+            <div class="ph-ir-section-heading">
 
-            <div class="relative z-10">
-
-                <div class="flex items-center gap-3 mb-6">
-
-                    <iconify-icon
-                        icon="lucide:message-square"
-                        class="text-2xl text-[#ef233c] shrink-0">
-                    </iconify-icon>
-
-                    <h3 class="text-lg sm:text-xl font-bold font-manrope uppercase tracking-widest text-white">
-                        Detailed AI Feedback
-                    </h3>
-
+                <div class="ph-ir-detail-icon">
+                    <iconify-icon icon="lucide:message-square"></iconify-icon>
                 </div>
 
-                <p class="text-zinc-400 text-sm sm:text-lg leading-relaxed italic">
-                    "{{ session.feedback }}"
-                </p>
+                <h2>Detailed Performance Feedback</h2>
 
             </div>
 
-        </div>
+            <p>{{ session.feedback }}</p>
+
+        </section>
 
         <!-- Session Recording -->
         {% if session.recording %}
 
-        <div class="mt-8 sm:mt-12 space-y-6">
+        <section class="ph-ir-recording">
 
-            <div class="flex items-center gap-3">
+            <div class="ph-ir-section-heading">
 
-                <iconify-icon
-                    icon="lucide:video"
-                    class="text-2xl text-blue-400 shrink-0">
-                </iconify-icon>
+                <div class="ph-ir-video-icon">
+                    <iconify-icon icon="lucide:video"></iconify-icon>
+                </div>
 
-                <h3 class="text-lg sm:text-xl font-bold font-manrope uppercase tracking-widest text-white">
-                    Session Recording
-                </h3>
+                <h2>Session Recording</h2>
 
             </div>
 
-            <!-- Video Player -->
-            <div class="aspect-video rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 bg-black relative group">
+            <p class="ph-ir-recording-description">
+                Review your recorded interview to identify opportunities
+                for improvement.
+            </p>
+
+            <div class="ph-ir-video-player">
 
                 <video
                     id="sessionRecording"
                     controls
-                    preload="auto"
-                    playsinline
-                    class="w-full h-full object-contain">
+                    preload="metadata"
+                    playsinline>
 
                     <source
                         src="{{ session.recording.url }}"
@@ -325,37 +365,33 @@
 
             <!-- Video Error Message -->
             <p id="videoError"
-               class="hidden text-red-400 text-sm p-4 rounded-xl bg-red-500/10 border border-red-500/20">
+               class="ph-ir-video-error hidden">
 
                 Recording could not be loaded.
                 Please check the video file or browser compatibility.
 
             </p>
 
-        </div>
+        </section>
 
         {% endif %}
 
         <!-- Action Buttons -->
-        <div class="mt-8 sm:mt-16 flex flex-col md:flex-row gap-4 justify-center items-center pt-8 sm:pt-12 border-t border-white/5">
+        <div class="ph-ir-actions">
 
-            <!-- Try Another Round -->
             <a href="{% url 'mock_interview_list' %}"
-               class="shiny-cta w-full md:w-auto px-6 sm:px-10 py-4 group no-underline">
+               class="ph-btn-primary">
 
-                <span class="relative z-10 flex items-center justify-center gap-2 text-white font-bold text-sm tracking-widest uppercase">
+                <iconify-icon icon="lucide:rotate-ccw"></iconify-icon>
 
-                    Try Another Round
-
-                    <iconify-icon icon="lucide:rotate-ccw"></iconify-icon>
-
-                </span>
+                Try Another Round
 
             </a>
 
-            <!-- Back to Dashboard -->
             <a href="{% url 'dashboard' %}"
-               class="w-full md:w-auto text-center px-6 sm:px-10 py-4 rounded-2xl bg-white/5 border border-white/10 text-zinc-500 text-sm font-bold uppercase tracking-widest hover:text-white hover:bg-white/10 transition-all no-underline">
+               class="ph-btn-secondary">
+
+                <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
 
                 Back to Dashboard
 
@@ -363,11 +399,15 @@
 
         </div>
 
-    </div>
+    </section>
 
 </div>
 
-<!-- Result Page JavaScript -->
-<script src="{% static 'js/mock_interview_result-1.js' %}"></script>
+<!-- Existing Result Page JavaScript -->
+<script src="{% static 'js/mock-interview-result.js' %}"></script>
 
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
 {% endblock %}

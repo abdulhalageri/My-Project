@@ -7,7 +7,6 @@ from ._shared import (
     GEMINI_MODEL_FLASH,
     GEMINI_MODEL_PRO,
     JsonResponse,
-    csrf_exempt,
     gemini_client,
     get_object_or_404,
     json,
@@ -159,7 +158,6 @@ def _get_boilerplate(language, problem):
 
 
 
-@csrf_exempt
 @login_required(login_url='login')
 def submit_coding_test(request):
     """Evaluate submitted code using OpenAI and return results."""

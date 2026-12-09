@@ -27,13 +27,11 @@ urlpatterns = [
     path('interviews/session/<str:round_type>/', views.mock_interview_session, name='mock_interview_session'),
     path('mock-interview/process/', views.process_mock_interview, name='process_mock_interview'),
     path('mock-interview/upload-video/', views.upload_interview_video, name='upload_interview_video'),
-    path('interview/start/', views.mock_interview_session, name='mock_interview_session'),
+    path('interview/start/', views.mock_interview_list, name='legacy_interview_start'),
     path('interview/proctor/frame/', views.proctor_frame, name='proctor_frame'),
     path('interview/tts/', views.text_to_speech_api, name='tts_api'),
     path('interview/result/<int:session_id>/', views.mock_interview_result, name='mock_interview_result'),
     path('mock-interview/history/', views.interview_history, name='interview_history'),
-    path('mock-interview/add/', views.create_mock_interview, name='create_mock_interview'),
-    path('mock-interview/update/<int:session_id>/', views.update_mock_interview, name='update_mock_interview'),
     path('mock-interview/delete/<int:session_id>/', views.delete_mock_interview, name='delete_mock_interview'),
 
     # Coding Test Module
@@ -44,5 +42,4 @@ urlpatterns = [
     path('coding/history/', views.coding_test_history, name='coding_test_history'),
     path('coding/delete/<int:submission_id>/', views.delete_coding_submission, name='delete_coding_submission'),
     path('coding/generate/', views.generate_ai_coding_problem, name='generate_coding_problem'),
-    path('chatbot/', views.chatbot_api_view, name='chatbot_api'),
 ]

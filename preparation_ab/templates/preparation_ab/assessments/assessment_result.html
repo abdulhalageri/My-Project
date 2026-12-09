@@ -1,80 +1,456 @@
 {% extends "layout/base.html" %}
 {% load static %}
-{% block title %}Assessment Results | PlacementHub AI{% endblock %}
+
+{% block title %}Assessment Results | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}
+
 {% block content %}
-<div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 md:py-20">
-    <header class="text-center mb-10 animate-fade-up">
-        <div class="inline-flex p-4 rounded-full bg-red-500/10 border border-red-500/20 text-[#ef233c] mb-5">
-            <iconify-icon icon="lucide:chart-no-axes-combined" class="text-4xl"></iconify-icon>
+
+<div class="ph-result-page">
+
+    <!-- Report Header -->
+    <header class="ph-result-header">
+
+        <div class="ph-result-header-icon">
+            <iconify-icon icon="lucide:chart-no-axes-combined"></iconify-icon>
         </div>
-        <h1 class="text-3xl md:text-5xl font-bold font-manrope mb-3">Performance Report</h1>
-        <p class="text-zinc-400">Assessment: <span class="text-white font-medium">{{ attempt.category.name }}</span></p>
-        <p class="text-sm text-zinc-500 mt-2">{{ attempt.completed_at|date:"d M Y, H:i" }}</p>
+
+        <span class="ph-result-badge">
+            Assessment Completed
+        </span>
+
+        <h1>Performance Report</h1>
+
+        <p class="ph-result-category">
+            Assessment:
+            <strong>{{ attempt.category.name }}</strong>
+        </p>
+
+        <p class="ph-result-date">
+            <iconify-icon icon="lucide:calendar"></iconify-icon>
+            {{ attempt.completed_at|date:"d M Y, H:i" }}
+        </p>
+
     </header>
-    <section class="glass-card overflow-hidden mb-6">
-        <div class="h-1.5 bg-gradient-to-r from-red-600 via-[#ef233c] to-red-900"></div>
-        <div class="p-5 md:p-10">
-            <div class="relative w-48 h-48 mx-auto mb-8 flex items-center justify-center">
-                <svg viewBox="0 0 120 120" class="absolute inset-0 w-full h-full" aria-hidden="true">
-                    <circle cx="60" cy="60" r="53" fill="none" stroke="#27272a" stroke-width="8"/>
-                    <circle cx="60" cy="60" r="53" fill="none" stroke="#ef233c" stroke-width="8" pathLength="100" stroke-dasharray="{{ percentage|floatformat:'1u' }} 100" transform="rotate(-90 60 60)" {% if percentage == 0 %}stroke-opacity="0"{% endif %}/>
+
+    <!-- Score Summary -->
+    <section class="ph-result-score-card">
+
+        <div class="ph-result-score-top">
+
+            <div class="ph-result-score-ring">
+
+                <svg viewBox="0 0 120 120"
+                     class="ph-result-score-svg"
+                     aria-hidden="true">
+
+                    <circle
+                        cx="60"
+                        cy="60"
+                        r="53"
+                        fill="none"
+                        stroke="#e2e8f0"
+                        stroke-width="8"/>
+
+                    <circle
+                        cx="60"
+                        cy="60"
+                        r="53"
+                        fill="none"
+                        stroke="#059669"
+                        stroke-width="8"
+                        stroke-linecap="round"
+                        pathLength="100"
+                        stroke-dasharray="{{ percentage|floatformat:'1u' }} 100"
+                        transform="rotate(-90 60 60)"
+                        {% if percentage == 0 %}stroke-opacity="0"{% endif %}/>
+
                 </svg>
-                <div class="relative text-center">
-                    <p class="text-4xl font-bold text-white">{{ percentage|floatformat:1 }}%</p>
-                    <p class="text-zinc-400 mt-1">{{ attempt.score }} / {{ attempt.total_questions }}</p>
-                    <p class="text-xs uppercase tracking-widest text-[#ef233c] mt-2">Final Score</p>
+
+                <div class="ph-result-score-content">
+
+                    <p class="ph-result-percentage">
+                        {{ percentage|floatformat:1 }}%
+                    </p>
+
+                    <p class="ph-result-score-count">
+                        {{ attempt.score }} / {{ attempt.total_questions }}
+                    </p>
+
+                    <p class="ph-result-score-label">
+                        Final Score
+                    </p>
+
                 </div>
+
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-                <div class="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-5"><iconify-icon icon="lucide:circle-check" class="text-emerald-400 text-2xl"></iconify-icon><p class="text-3xl font-bold text-emerald-400">{{ correct_count }}</p><p class="text-sm text-zinc-400">Correct</p></div>
-                <div class="rounded-2xl border border-red-500/20 bg-red-500/5 p-5"><iconify-icon icon="lucide:circle-x" class="text-red-400 text-2xl"></iconify-icon><p class="text-3xl font-bold text-red-400">{{ incorrect_count|default_if_none:"—" }}</p><p class="text-sm text-zinc-400">Incorrect</p></div>
-                <div class="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5"><iconify-icon icon="lucide:circle-minus" class="text-amber-400 text-2xl"></iconify-icon><p class="text-3xl font-bold text-amber-400">{{ unattempted_count|default_if_none:"—" }}</p><p class="text-sm text-zinc-400">Unattempted</p></div>
-            </div>
-            <div class="grid grid-cols-2 gap-3 mt-4 text-center">
-                <div class="rounded-2xl bg-white/5 border border-white/10 p-4"><p class="text-sm text-zinc-400">Answer accuracy</p><p class="text-2xl font-bold text-white">{% if accuracy == None or attempt.attempted_questions == 0 %}—{% else %}{{ accuracy|floatformat:1 }}%{% endif %}</p><p class="text-xs text-zinc-500">Correct / attempted</p></div>
-                <div class="rounded-2xl bg-white/5 border border-white/10 p-4"><p class="text-sm text-zinc-400">Time taken</p><p class="text-2xl font-bold text-white">{{ time_display }}</p></div>
-            </div>
+
         </div>
-    </section>
-    <section class="glass-card p-5 md:p-8 mb-6">
-        <h2 class="text-xl font-bold flex items-center gap-3 mb-4"><iconify-icon icon="lucide:sparkles" class="text-[#ef233c]"></iconify-icon>Personalized Feedback</h2>
-        {% if attempt.ai_feedback %}
-            <p class="text-xs uppercase tracking-wider text-zinc-400 mb-3">{% if attempt.feedback_source == 'gemini' %}Gemini AI feedback{% else %}Rule-based feedback{% endif %}</p>
-            <p class="text-zinc-300 leading-relaxed whitespace-pre-line break-words">{{ attempt.ai_feedback }}</p>
-        {% else %}
-            <p class="text-zinc-400">Detailed feedback is not available for this attempt. Review your score and try another assessment.</p>
-        {% endif %}
-    </section>
-    <section class="glass-card p-5 md:p-8 mb-8">
-        <h2 class="text-xl md:text-2xl font-bold mb-5">Question-wise Answer Review</h2>
-        {% if has_details %}
-            <div class="space-y-4">
-            {% for answer in answer_details %}
-                <article class="rounded-2xl border border-white/10 bg-white/5 p-4 md:p-6 break-words">
-                    <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-                        <h3 class="font-semibold text-white flex-1 min-w-0">Q{{ forloop.counter }}. {{ answer.text }}</h3>
-                        {% if answer.status == 'correct' %}<span class="text-sm text-emerald-400">Correct</span>{% elif answer.status == 'incorrect' %}<span class="text-sm text-red-400">Incorrect</span>{% else %}<span class="text-sm text-amber-400">Unattempted</span>{% endif %}
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
-                    {% for letter, option in answer.options.items %}
-                        <div class="rounded-xl border p-3 text-sm {% if letter == answer.correct_answer %}border-emerald-500/40 bg-emerald-500/10 text-emerald-300{% elif letter == answer.selected_answer %}border-red-500/40 bg-red-500/10 text-red-300{% else %}border-white/10 text-zinc-400{% endif %}">{{ letter }}. {{ option }}{% if letter == answer.correct_answer %} <span class="font-semibold">(Correct)</span>{% endif %}{% if letter == answer.selected_answer %} <span class="font-semibold">(Your choice)</span>{% endif %}</div>
-                    {% endfor %}
-                    </div>
-                    <p class="text-sm text-zinc-300 mb-2">Your answer: {% if answer.selected_answer %}{{ answer.selected_answer }}. {{ answer.selected_text }}{% else %}Not attempted{% endif %}</p>
-                    <p class="text-sm text-emerald-400 mb-3">Correct answer: {{ answer.correct_answer }}. {{ answer.correct_text }}</p>
-                    <div class="rounded-xl bg-black/20 p-4"><p class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Explanation</p><p class="text-sm text-zinc-300 whitespace-pre-line">{{ answer.explanation|default:"Explanation is not available for this question." }}</p></div>
-                </article>
-            {% endfor %}
+
+        <!-- Performance Statistics -->
+        <div class="ph-result-stats">
+
+            <!-- Correct -->
+            <div class="ph-result-stat ph-result-stat-correct">
+
+                <iconify-icon icon="lucide:circle-check"></iconify-icon>
+
+                <p class="ph-result-stat-value">
+                    {{ correct_count }}
+                </p>
+
+                <p class="ph-result-stat-label">
+                    Correct
+                </p>
+
             </div>
-        {% else %}
-            <p class="text-zinc-400">Individual answers were not saved for this attempt. Your original score is preserved. Complete a new assessment to see a detailed review.</p>
-        {% endif %}
+
+            <!-- Incorrect -->
+            <div class="ph-result-stat ph-result-stat-incorrect">
+
+                <iconify-icon icon="lucide:circle-x"></iconify-icon>
+
+                <p class="ph-result-stat-value">
+                    {{ incorrect_count|default_if_none:"—" }}
+                </p>
+
+                <p class="ph-result-stat-label">
+                    Incorrect
+                </p>
+
+            </div>
+
+            <!-- Unattempted -->
+            <div class="ph-result-stat ph-result-stat-unattempted">
+
+                <iconify-icon icon="lucide:circle-minus"></iconify-icon>
+
+                <p class="ph-result-stat-value">
+                    {{ unattempted_count|default_if_none:"—" }}
+                </p>
+
+                <p class="ph-result-stat-label">
+                    Unattempted
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Accuracy and Time -->
+        <div class="ph-result-metrics">
+
+            <div class="ph-result-metric">
+
+                <iconify-icon
+                    icon="lucide:target"
+                    class="ph-result-metric-blue">
+                </iconify-icon>
+
+                <p class="ph-result-metric-label">
+                    Answer Accuracy
+                </p>
+
+                <p class="ph-result-metric-value">
+
+                    {% if accuracy == None or attempt.attempted_questions == 0 %}
+                        —
+                    {% else %}
+                        {{ accuracy|floatformat:1 }}%
+                    {% endif %}
+
+                </p>
+
+                <p class="ph-result-metric-note">
+                    Correct / attempted
+                </p>
+
+            </div>
+
+            <div class="ph-result-metric">
+
+                <iconify-icon
+                    icon="lucide:clock"
+                    class="ph-result-metric-purple">
+                </iconify-icon>
+
+                <p class="ph-result-metric-label">
+                    Time Taken
+                </p>
+
+                <p class="ph-result-metric-value">
+                    {{ time_display }}
+                </p>
+
+            </div>
+
+        </div>
+
     </section>
-    <nav class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
-        <a href="{% url 'take_assessment' attempt.category_id %}" class="shiny-cta flex items-center justify-center gap-2"><span class="relative z-10 text-white font-bold">Retry Assessment</span></a>
-        <a href="{% url 'assessment_list' %}" class="rounded-full border border-zinc-800 bg-zinc-900 px-6 py-4 font-bold text-zinc-300 hover:bg-zinc-800">Back to Assessments</a>
-        <a href="{% url 'recommendations' %}" class="rounded-full border border-zinc-800 px-6 py-4 text-zinc-300">View Career AI</a>
-        <a href="{% url 'dashboard' %}" class="rounded-full border border-zinc-800 px-6 py-4 text-zinc-300">Return to Dashboard</a>
+
+    <!-- Personalized Feedback -->
+    <section class="ph-result-section">
+
+        <h2 class="ph-result-section-heading">
+
+            <span class="ph-result-section-icon ph-result-purple-icon">
+                <iconify-icon icon="lucide:sparkles"></iconify-icon>
+            </span>
+
+            Personalized Feedback
+
+        </h2>
+
+        {% if attempt.ai_feedback %}
+
+            <span class="ph-result-feedback-source">
+
+                {% if attempt.feedback_source == 'gemini' %}
+                    Gemini AI feedback
+                {% else %}
+                    Rule-based feedback
+                {% endif %}
+
+            </span>
+
+            <p class="ph-result-feedback-text">
+                {{ attempt.ai_feedback }}
+            </p>
+
+        {% else %}
+
+            <p class="ph-result-feedback-text">
+                Detailed feedback is not available for this attempt.
+                Review your score and try another assessment.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Question-wise Answer Review -->
+    <section class="ph-result-section">
+
+        <h2 class="ph-result-section-heading">
+
+            <span class="ph-result-section-icon ph-result-green-icon">
+                <iconify-icon icon="lucide:clipboard-list"></iconify-icon>
+            </span>
+
+            Question-wise Answer Review
+
+        </h2>
+
+        {% if has_details %}
+
+            <div class="ph-result-review-list">
+
+                {% for answer in answer_details %}
+
+                <article class="ph-result-review-card">
+
+                    <!-- Question and Status -->
+                    <div class="ph-result-review-header">
+
+                        <h3>
+                            Q{{ forloop.counter }}. {{ answer.text }}
+                        </h3>
+
+                        {% if answer.status == 'correct' %}
+
+                            <span class="ph-result-status ph-result-status-correct">
+                                <iconify-icon icon="lucide:circle-check"></iconify-icon>
+                                Correct
+                            </span>
+
+                        {% elif answer.status == 'incorrect' %}
+
+                            <span class="ph-result-status ph-result-status-incorrect">
+                                <iconify-icon icon="lucide:circle-x"></iconify-icon>
+                                Incorrect
+                            </span>
+
+                        {% else %}
+
+                            <span class="ph-result-status ph-result-status-unattempted">
+                                <iconify-icon icon="lucide:circle-minus"></iconify-icon>
+                                Unattempted
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Answer Options -->
+                    <div class="ph-result-options">
+
+                        {% for letter, option in answer.options.items %}
+
+                            <div class="ph-result-option
+                                {% if letter == answer.correct_answer %}
+                                    ph-result-option-correct
+                                {% elif letter == answer.selected_answer %}
+                                    ph-result-option-incorrect
+                                {% else %}
+                                    ph-result-option-neutral
+                                {% endif %}">
+
+                                <span class="ph-result-option-letter">
+                                    {{ letter }}
+                                </span>
+
+                                <div class="ph-result-option-content">
+
+                                    <span>{{ option }}</span>
+
+                                    {% if letter == answer.correct_answer %}
+
+                                        <span class="ph-result-option-tag">
+                                            (Correct)
+                                        </span>
+
+                                    {% endif %}
+
+                                    {% if letter == answer.selected_answer %}
+
+                                        <span class="ph-result-option-tag">
+                                            (Your choice)
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Selected Answer -->
+                    <div class="ph-result-answer-summary">
+
+                        <p class="ph-result-your-answer">
+
+                            <strong>Your answer:</strong>
+
+                            {% if answer.selected_answer %}
+
+                                {{ answer.selected_answer }}.
+                                {{ answer.selected_text }}
+
+                            {% else %}
+
+                                Not attempted
+
+                            {% endif %}
+
+                        </p>
+
+                        <p class="ph-result-correct-answer">
+
+                            <strong>Correct answer:</strong>
+
+                            {{ answer.correct_answer }}.
+                            {{ answer.correct_text }}
+
+                        </p>
+
+                    </div>
+
+                    <!-- Explanation -->
+                    <div class="ph-result-explanation">
+
+                        <h4>
+
+                            <iconify-icon icon="lucide:lightbulb"></iconify-icon>
+
+                            Explanation
+
+                        </h4>
+
+                        <p>
+                            {{ answer.explanation|default:"Explanation is not available for this question." }}
+                        </p>
+
+                    </div>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="ph-result-no-details">
+
+                <iconify-icon icon="lucide:info"></iconify-icon>
+
+                <p>
+                    Individual answers were not saved for this attempt.
+                    Your original score is preserved. Complete a new
+                    assessment to see a detailed review.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Navigation Buttons -->
+    <nav class="ph-result-actions">
+
+        <a href="{% url 'take_assessment' attempt.category_id %}"
+           class="ph-btn-primary ph-result-action">
+
+            <iconify-icon icon="lucide:refresh-cw"></iconify-icon>
+
+            Retry Assessment
+
+        </a>
+
+        <a href="{% url 'assessment_list' %}"
+           class="ph-btn-secondary ph-result-action">
+
+            <iconify-icon icon="lucide:arrow-left"></iconify-icon>
+
+            Back to Assessments
+
+        </a>
+
+        <a href="{% url 'recommendations' %}"
+           class="ph-btn-secondary ph-result-action">
+
+            <iconify-icon icon="lucide:sparkles"></iconify-icon>
+
+            View Career AI
+
+        </a>
+
+        <a href="{% url 'dashboard' %}"
+           class="ph-btn-secondary ph-result-action">
+
+            <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+
+            Return to Dashboard
+
+        </a>
+
     </nav>
+
 </div>
+
 {% endblock %}
