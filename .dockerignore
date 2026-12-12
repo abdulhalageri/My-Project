@@ -1,0 +1,61 @@
+# Git metadata
+.git
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+.envrc
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/credentials.json
+**/service-account*.json
+
+# Python environments and caches
+venv/
+venv313/
+.venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# Local databases and backups
+**/*.sqlite3
+**/*.sqlite3.*
+**/*.sqlite
+**/*.dump
+**/*.sql
+**/*.bak
+**/*.backup
+**/*.old
+database_backups/
+
+# Private user uploads
+media/
+
+# Generated static files
+staticfiles/
+
+# Local development files
+.vscode/
+.idea/
+node_modules/
+scratch/
+**/*.log
+**/*.tmp
+**/*.temp
+.coverage
+htmlcov/
+**/.DS_Store
+**/Thumbs.db
+
+# Model weights - provision separately
+**/*.pt
+**/*.pth
+**/*.onnx

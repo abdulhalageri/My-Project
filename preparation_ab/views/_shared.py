@@ -7,7 +7,6 @@ from django.conf import settings
 from django.db.models import Q
 from django.http import Http404
 import time
-from ranged_response import RangedFileResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
