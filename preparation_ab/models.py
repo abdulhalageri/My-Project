@@ -298,6 +298,15 @@ class MockInterviewSession(models.Model):
     title = models.CharField(max_length=200, default='Untitled Session')
     user_notes = models.TextField(blank=True, null=True)
     warnings = models.IntegerField(default=0)
+    monitoring_mode = models.CharField(
+        max_length=20,
+        choices=(
+            ('unknown', 'Not recorded'),
+            ('practice', 'Unproctored practice'),
+            ('browser_reported', 'Browser-reported monitoring'),
+        ),
+        default='unknown',
+    )
     feedback = models.TextField(blank=True, null=True)
     score = models.IntegerField(default=0)
     interview_token = models.CharField(

@@ -383,6 +383,16 @@
 <!-- Hidden Canvas for Proctoring -->
 <canvas id="captureCanvas" class="hidden"></canvas>{{ questions_json|json_script:"questions-data" }}
 
+<div id="practiceModeBanner"
+    role="status"
+    style="display:none; position:fixed; top:12px; left:50%;
+    transform:translateX(-50%); z-index:2500;
+    background:#78350f; color:#fff; padding:10px 18px;
+    border-radius:10px; text-align:center; font-size:12px;
+    max-width:90%; pointer-events:none;">
+    Practice Interview - AI Proctoring Inactive
+</div>
+
 <!-- Start Confirmation Overlay -->
 <div class="fixed inset-0 z-[3000] bg-black/95  flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto"
     id="startOverlay">
@@ -392,8 +402,7 @@
         </div>
         <h2 class="text-3xl font-bold font-manrope text-white mb-4">Get ready for success!</h2>
         <p class="text-zinc-500 text-sm leading-relaxed mb-6">
-            Please ensure you are in a quiet room and your camera/microphone are allowed. High-fidelity proctoring is
-            active.
+            Please ensure you are in a quiet room and your camera/microphone are allowed. AI proctoring availability will be checked before starting.
         </p>
 
         <!-- Preview Feed inside Overlay -->
@@ -580,7 +589,9 @@
                 const onMetadataLoaded = async () => {
                     try {
                         await video.play();
-                        const inferenceReady = await verifySecurityInference();
+                        const inferenceReady = practiceMode
+                            ? true
+                            : await verifySecurityInference();
 
                         if (!inferenceReady) {
                             isCameraReady = false;
@@ -669,7 +680,18 @@
         }
     }, { once: true });
 
-    function checkReadyState() { }
+    function checkReadyState() {
+        if (interviewStarting || interviewActive) return;
+
+        if (isModelReady && isFaceModelReady) {
+            startBtnText.innerText = "Start Interview";
+            camStatus.innerText = "AI Security Available";
+        } else {
+            startBtnText.innerText = "Start Practice Interview";
+            camStatus.innerText =
+                "Practice Mode - AI Proctoring Inactive";
+        }
+    }
 
     const proxyAlert = document.getElementById('proxyAlert');
     const proxyMsg = document.getElementById('proxyMsg');
@@ -954,6 +976,9 @@
     }
 
     let proctoringEnabled = false;
+    let interviewActive = false;
+    let practiceMode = false;
+    let interviewStarting = false;
     let securityScanInterval = null;
     let multiplePeopleSince = null;
     let noPersonSince = null;
@@ -990,6 +1015,7 @@
 
             isFaceModelReady = true;
             console.log("Face Landmarker Ready");
+            checkReadyState();
 
         } catch (error) {
             isFaceModelReady = false;
@@ -1152,6 +1178,7 @@
         }
 
         // Stop security monitoring
+        interviewActive = false;
         proctoringEnabled = false;
         if (securityScanInterval !== null) {
             clearInterval(securityScanInterval);
@@ -1221,6 +1248,7 @@
             round_type: roundType, status: status,
             warnings: warnings,
             violation_reason: securityViolationReason,
+            practice_mode: practiceMode,
             transcript: fullTranscript,
             interview_token: interviewToken,
             answers: questionAnswers,
@@ -1294,17 +1322,20 @@
 
     async function startInterview() {
 
-        if (!isModelReady) {
-            alert("AI security backend is not ready. Please wait or refresh the page.");
+        if (interviewStarting || interviewActive) return;
+
+        practiceMode = !isModelReady ||
+            !isFaceModelReady || !faceLandmarker;
+
+        if (practiceMode && !window.confirm(
+            "AI proctoring is unavailable. Continue with an " +
+            "unproctored practice interview?"
+        )) {
             return;
         }
 
-        if (!isFaceModelReady || !faceLandmarker) {
-            alert(
-                "AI security system is not ready. Please wait or refresh the page."
-            );
-            return;
-        }
+        interviewStarting = true;
+        document.getElementById('startBtn').disabled = true;
 
         console.log("Interview Started");
 
@@ -1314,6 +1345,8 @@
         const cameraStarted = await initCamera();
 
         if (!cameraStarted) {
+            interviewStarting = false;
+            document.getElementById('startBtn').disabled = false;
             if (camStatus.innerText === "AI Security Backend Unavailable") {
                 alert("AI security system is unavailable. Please refresh the page and try again.");
             } else {
@@ -1321,6 +1354,16 @@
             }
 
             return;
+        }
+
+        interviewStarting = false;
+        interviewActive = true;
+
+        document.getElementById('practiceModeBanner')
+            .style.display = practiceMode ? 'block' : 'none';
+
+        if (practiceMode && warnDisplay) {
+            warnDisplay.innerText = "Inactive";
         }
 
         console.log("Camera:", cameraStarted);
@@ -1344,17 +1387,23 @@
         initRecognition();
 
         // Enable security before first question
-        proctoringEnabled = true;
+        proctoringEnabled = !practiceMode;
 
         multiplePeopleSince = null;
         noPersonSince = null;
         lookingAwaySince = null;
 
-        startSecurityScanning();
-        startFaceMonitoring();
-        startCameraBlockMonitoring();
+        if (proctoringEnabled) {
+            startSecurityScanning();
+            startFaceMonitoring();
+            startCameraBlockMonitoring();
+        }
 
-        console.log("Proctoring Enabled");
+        console.log(
+            practiceMode
+                ? "Unproctored Practice Interview"
+                : "Proctoring Enabled"
+        );
 
         // Start first question
         currentIdx = 0;
@@ -1475,7 +1524,7 @@
 
             const data = await response.json();
 
-            if (isWarningSubmitting || !proctoringEnabled) return;
+            if (isWarningSubmitting || !interviewActive) return;
 
             if (data.status !== 'success' || !data.audio_uri) {
                 throw new Error('Audio unavailable');
@@ -1489,11 +1538,11 @@
                 await audioContext.resume();
             }
 
-            if (isWarningSubmitting || !proctoringEnabled) return;
+            if (isWarningSubmitting || !interviewActive) return;
 
             interviewerAudio.onended = () => {
                 setTimeout(() => {
-                    if (isWarningSubmitting || !proctoringEnabled) return;
+                    if (isWarningSubmitting || !interviewActive) return;
 
                     isInterviewerSpeaking = false;
                     currentQuestionStartTime = Date.now();
@@ -1511,7 +1560,7 @@
             };
 
             interviewerAudio.onerror = () => {
-                if (isWarningSubmitting || !proctoringEnabled) return;
+                if (isWarningSubmitting || !interviewActive) return;
 
                 console.error("AI audio playback failed");
 
@@ -1523,7 +1572,7 @@
         } catch (error) {
             console.error('Interviewer audio error:', error);
 
-            if (isWarningSubmitting || !proctoringEnabled) return;
+            if (isWarningSubmitting || !interviewActive) return;
 
             isInterviewerSpeaking = false;
             currentQuestionStartTime = Date.now();

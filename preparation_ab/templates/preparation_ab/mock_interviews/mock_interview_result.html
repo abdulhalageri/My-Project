@@ -159,21 +159,35 @@
 
                 </div>
 
-                <!-- Security Violations -->
-                <div class="ph-ir-stat {% if session.warnings > 0 %}ph-ir-stat-red{% else %}ph-ir-stat-green{% endif %}">
-
+                <!-- Monitoring Status -->
+                <div class="ph-ir-stat ph-ir-stat-amber">
                     <div class="ph-ir-stat-icon">
-                        <iconify-icon icon="lucide:shield-check"></iconify-icon>
+                        <iconify-icon icon="lucide:shield"></iconify-icon>
                     </div>
 
                     <span class="ph-ir-stat-label">
-                        Security Violations
+                        AI Proctoring
                     </span>
 
                     <strong>
-                        {{ session.warnings }} / 1
+                        {% if session.monitoring_mode == 'practice' %}
+                            Inactive
+                        {% elif session.monitoring_mode == 'browser_reported' %}
+                            Browser-reported
+                        {% else %}
+                            Not recorded
+                        {% endif %}
                     </strong>
 
+                    {% if session.monitoring_mode != 'practice' %}
+                    <span class="ph-ir-stat-label">
+                        Reported warnings: {{ session.warnings }}
+                    </span>
+                    {% else %}
+                    <span class="ph-ir-stat-label">
+                        Unproctored practice interview
+                    </span>
+                    {% endif %}
                 </div>
 
             </div>

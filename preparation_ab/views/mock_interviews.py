@@ -252,6 +252,15 @@ def process_mock_interview(request):
         questions = active['questions']
         status = data.get('status')
 
+        reported_practice = data.get('practice_mode')
+
+        if reported_practice is True:
+            monitoring_mode = 'practice'
+        elif reported_practice is False:
+            monitoring_mode = 'browser_reported'
+        else:
+            monitoring_mode = 'unknown'
+
         if status not in ('Completed', 'Failed') or len(questions) != 10:
             raise ValueError('Invalid interview')
 
@@ -571,6 +580,7 @@ Questions and answers:
             ),
             evaluation_status=evaluation_status,
             warnings=warnings,
+            monitoring_mode=monitoring_mode,
             feedback=feedback,
             score=score,
             total_questions=total,
