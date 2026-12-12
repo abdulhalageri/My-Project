@@ -331,7 +331,35 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # GMAIL SMTP EMAIL CONFIGURATION
 # ==========================================
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Configurable email delivery backend.
+EMAIL_DELIVERY_MODE = os.getenv(
+    "EMAIL_DELIVERY_MODE", "smtp"
+).strip().lower()
+
+BREVO_API_KEY = os.getenv(
+    "BREVO_API_KEY", ""
+).strip()
+
+if EMAIL_DELIVERY_MODE == "brevo":
+    if not BREVO_API_KEY.startswith("xkeysib-") or len(BREVO_API_KEY) < 30:
+        raise RuntimeError(
+            "A valid BREVO_API_KEY is required for Brevo email delivery."
+        )
+
+    EMAIL_BACKEND = (
+        "preparation_ab.brevo_email_backend.BrevoEmailBackend"
+    )
+
+elif EMAIL_DELIVERY_MODE == "smtp":
+    EMAIL_BACKEND = (
+        "django.core.mail.backends.smtp.EmailBackend"
+    )
+
+else:
+    raise RuntimeError(
+        "EMAIL_DELIVERY_MODE must be smtp or brevo."
+    )
+
 
 EMAIL_HOST = os.getenv(
     "EMAIL_HOST",
