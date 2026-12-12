@@ -739,7 +739,7 @@ def upload_interview_video(request):
 
                 with open(output_path, "rb") as f:
                     session.recording.save(
-                        "interview_fixed.mp4",
+                        f"interview_{session.pk}_{__import__('uuid').uuid4().hex}.mp4",
                         File(f),
                         save=True,
                     )
