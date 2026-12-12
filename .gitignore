@@ -1,0 +1,80 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+venv313/
+
+# Secrets
+.env
+.env.*
+
+# Local database and uploaded files
+db.sqlite3
+media/
+
+# Generated static files
+staticfiles/
+
+# Editor files
+.vscode/
+scratch/
+
+# Node.js dependencies
+node_modules/
+
+!.env.example
+*.sqlite3
+
+# Logs and testing cache
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Private certificates and keys
+*.pem
+*.key
+
+# Database temporary files
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+# Database backups and exported data
+database_backups/
+*.dump
+*.sql
+*.sqlite
+*.sqlite3.*
+
+# Source code backups
+*.bak
+*.backup
+*.old
+
+# Temporary files
+*.tmp
+*.temp
+
+# Additional private credentials
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Local deployment configuration
+.envrc
+
+# Additional Python tooling
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# Runtime model pending redistribution licence verification
+ai_models/yolov8n.onnx

@@ -1,0 +1,508 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+{% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block footer %}
+{% include "includes/emerald_footer.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <!-- Welcome Hero -->
+    <div class="ph-dashboard-hero">
+        <div class="relative z-10 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase      tracking-wider mb-6"
+                style="background: #ffffff; border: 1px solid #a7f3d0; color: #047857;">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: #059669;"></span>
+                Active Session
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold font-manrope tracking-tight mb-6">
+                Welcome back, <br />
+                <span style="color: #047857;">
+                    {{ user.first_name|default:user.username }}
+                </span>
+            </h1>
+            <p class="text-zinc-400 text-lg mb-8 leading-relaxed">
+                Your AI-driven journey to professional excellence starts here. Track your progress, sharpen your skills,
+                and get ready to land your dream role.
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <a href="{{ continue_url }}" class="ph-btn-primary">
+                    {{ continue_label }}
+                </a>
+                <a href="{% url 'profile' %}" class="ph-btn-secondary">
+                    View Profile
+                </a>
+            </div>
+        </div>
+
+
+    </div>
+
+
+    <!-- Placement Journey Progress -->
+    <section class="mb-12">
+        <div class="ph-dashboard-card p-6 md:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold font-manrope mb-2">
+                        Your Placement Journey
+                    </h2>
+                    <p style="color: #64748b;">
+                        {{ completed_count }} of {{ total_stages }} preparation stages completed
+                    </p>
+                </div>
+
+                <div class="text-4xl font-bold font-manrope"
+                     style="color: #047857;">
+                    {{ progress_percent }}%
+                </div>
+            </div>
+
+            <div role="progressbar"
+                 aria-label="Placement preparation progress"
+                 aria-valuenow="{{ progress_percent }}"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 style="height: 12px; background: #d1fae5; border-radius: 999px; overflow: hidden;">
+
+                <div style="height: 100%; width: {{ progress_percent }}%; background: #059669; border-radius: 999px; transition: width 0.4s ease;">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" style="margin-top: 24px;">
+
+                {% for stage in stages %}
+
+                <a href="{{ stage.url }}"
+                   class="flex items-center gap-3 p-4 rounded-xl no-underline"
+                   style="border: 1px solid #e2e8f0; background: #f8fafc;">
+
+                    {% if stage.completed %}
+                    <iconify-icon icon="lucide:circle-check"
+                        class="text-2xl"
+                        style="color: #059669;">
+                    </iconify-icon>
+                    {% else %}
+                    <iconify-icon icon="lucide:circle"
+                        class="text-2xl"
+                        style="color: #94a3b8;">
+                    </iconify-icon>
+                    {% endif %}
+
+                    <div class="flex-1">
+                        <div class="font-semibold"
+                             style="color: #1e293b;">
+                            {{ stage.title }}
+                        </div>
+
+                        {% if stage.completed %}
+                        <div class="text-xs font-semibold"
+                             style="color: #047857;">
+                            Completed
+                        </div>
+                        {% else %}
+                        <div class="text-xs font-semibold"
+                             style="color: #b45309;">
+                            Pending
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <iconify-icon icon="lucide:chevron-right"
+                        style="color: #64748b;">
+                    </iconify-icon>
+
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="mt-6 p-4 rounded-xl flex flex-wrap items-center justify-between gap-4"
+                 style="background: #ecfdf5; border: 1px solid #a7f3d0;">
+
+                <div class="flex items-center gap-3">
+
+                    {% if roadmap_locked %}
+
+                    <iconify-icon icon="lucide:lock"
+                        class="text-2xl"
+                        style="color: #047857;">
+                    </iconify-icon>
+
+                    <div>
+                        <div class="font-bold" style="color: #065f46;">
+                            Career Roadmap Locked
+                        </div>
+                        <div class="text-sm" style="color: #475569;">
+                            Next stage: {{ next_stage.title }}
+                        </div>
+                    </div>
+
+                    {% else %}
+
+                    <iconify-icon icon="lucide:lock-open"
+                        class="text-2xl"
+                        style="color: #047857;">
+                    </iconify-icon>
+
+                    <div>
+                        <div class="font-bold" style="color: #065f46;">
+                            Career Roadmap Unlocked
+                        </div>
+                        <div class="text-sm" style="color: #475569;">
+                            All preparation stages completed.
+                        </div>
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                <a href="{{ continue_url }}" class="ph-btn-primary">
+                    {{ continue_label }}
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Performance Overview -->
+    <section class="mb-12">
+
+        <h2 class="text-2xl font-bold font-manrope mb-2">
+            Performance Overview
+        </h2>
+
+        <p class="mb-6" style="color: #64748b;">
+            Your latest valid evaluation scores across preparation modules.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 16px;">
+
+            {% for stat in performance_stats %}
+
+            <a href="{{ stat.url }}"
+               class="ph-dashboard-card p-5 no-underline">
+
+                <div class="rounded-xl flex items-center justify-center mb-4"
+                     style="width: 44px; height: 44px; background: #ecfdf5; color: #047857;">
+
+                    <iconify-icon icon="{{ stat.icon }}"
+                        class="text-2xl">
+                    </iconify-icon>
+
+                </div>
+
+                <div class="text-sm font-semibold mb-3"
+                     style="color: #475569;">
+                    {{ stat.title }}
+                </div>
+
+                {% if stat.score != None %}
+
+                <div class="text-3xl font-bold font-manrope"
+                     style="color: #047857;">
+                    {{ stat.score|floatformat:"-1" }}%
+                </div>
+
+                <div class="text-xs mt-2" style="color: #64748b;">
+                    Latest evaluated score
+                </div>
+
+                {% else %}
+
+                <div class="text-3xl font-bold"
+                     style="color: #94a3b8;">
+                    --
+                </div>
+
+                <div class="text-xs mt-2" style="color: #64748b;">
+                    Not evaluated yet
+                </div>
+
+                {% endif %}
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="text-xs mt-4" style="color: #64748b;">
+            Coding scores are AI-estimated. Stage completion does not
+            represent placement readiness or skill mastery.
+        </p>
+
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="mb-12">
+
+        <h2 class="text-2xl font-bold font-manrope mb-6">
+            Recent Activity
+        </h2>
+
+        <div class="ph-dashboard-card p-6 md:p-8">
+
+            {% for activity in recent_activities %}
+
+            <a href="{{ activity.url }}"
+               class="flex flex-wrap items-center gap-4 py-4 no-underline"
+               style="border-bottom: 1px solid #e2e8f0;">
+
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+                     style="background: #ecfdf5; color: #047857;">
+
+                    <iconify-icon icon="{{ activity.icon }}"
+                        class="text-2xl">
+                    </iconify-icon>
+
+                </div>
+
+                <div class="flex-1 min-w-0">
+
+                    <div class="font-bold" style="color: #1e293b;">
+                        {{ activity.title }}
+                    </div>
+
+                    <div class="text-sm break-words"
+                         style="color: #64748b;">
+                        {{ activity.description }}
+                    </div>
+
+                    <div class="text-xs mt-1"
+                         style="color: #64748b;">
+                        {{ activity.timestamp|date:"d M Y, h:i A" }}
+                    </div>
+
+                </div>
+
+                <div class="text-right">
+
+                    {% if activity.score != None %}
+
+                    <div class="text-xl font-bold"
+                         style="color: #047857;">
+                        {{ activity.score|floatformat:"-1" }}%
+                    </div>
+
+                    {% endif %}
+
+                    <div class="text-xs font-semibold"
+                         style="color: #475569;">
+                        {{ activity.status }}
+                    </div>
+
+                </div>
+
+            </a>
+
+            {% empty %}
+
+            <div class="text-center py-10">
+
+                <iconify-icon icon="lucide:history"
+                    class="text-4xl mb-4"
+                    style="color: #94a3b8;">
+                </iconify-icon>
+
+                <h3 class="font-bold text-lg mb-2">
+                    No recent activities yet
+                </h3>
+
+                <p class="text-sm mb-6" style="color: #64748b;">
+                    Start your preparation journey to see your progress here.
+                </p>
+
+                <a href="{{ continue_url }}" class="ph-btn-primary">
+                    {{ continue_label }}
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <div class="mb-12">
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-bold font-manrope">Placement Preparation Modules</h2>
+            <div class="h-px flex-1 bg-zinc-800 ml-8"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Resume AI -->
+            <a href="{% url 'resume_upload' %}"
+                class="group ph-dashboard-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-400 group-hover:bg-blue-500 group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:file-search" class="text-2xl"></iconify-icon>
+                </div>
+                <div>
+                    <span class="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">Step 01 · Resume
+                        Screening</span>
+                    <h3 class="text-xl font-bold font-manrope mb-2">AI Resume Analyzer</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Bypass ATS filters with deep keyword analysis and
+                        scoring.</p>
+                </div>
+                <div
+                    class="mt-auto flex items-center gap-2 text-xs font-bold text-blue-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    Analyze Now <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </div>
+            </a>
+
+            <!-- Assessments -->
+            <a href="{% url 'assessment_list' %}"
+                class="group ph-dashboard-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center text-[#ef233c] group-hover:bg-[#ef233c] group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:layout-list" class="text-2xl"></iconify-icon>
+                </div>
+                <div>
+                    <span class="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">Step 02 ·
+                        Aptitude Round</span>
+                    <h3 class="text-xl font-bold font-manrope mb-2">Aptitude Assessments</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Master Logical, Verbal, and Quantitative reasoning
+                        with timed tests.</p>
+                </div>
+                <div
+                    class="mt-auto flex items-center gap-2 text-xs font-bold text-[#ef233c] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    Explore Tests <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </div>
+            </a>
+
+            <!-- Coding Arena -->
+            <a href="{% url 'coding_test_list' %}"
+                class="group ph-dashboard-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div class="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-400 group-hover:bg-orange-500 group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:code" class="text-2xl"></iconify-icon>
+                </div>
+                <div>
+                    <span class="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">Step 03 · Coding
+                        Round</span>
+                    <h3 class="text-xl font-bold font-manrope mb-2">Coding Arena</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Solve company-style coding challenges in 8+
+                        languages.</p>
+                </div>
+                <div
+                    class="mt-auto flex items-center gap-2 text-xs font-bold text-orange-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    Start Coding <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </div>
+            </a>
+
+            <!-- Mock Interviews -->
+            <a href="{% url 'mock_interview_list' %}"
+                class="group ph-dashboard-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-yellow-500/10 flex items-center justify-center text-yellow-400 group-hover:bg-yellow-500 group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:video" class="text-2xl"></iconify-icon>
+                </div>
+                <div>
+                    <span class="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">Step 04 ·
+                        Technical &amp; HR Rounds</span>
+                    <h3 class="text-xl font-bold font-manrope mb-2">Mock Interviews</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Practice technical and behavioral rounds with AI
+                        interviewers.</p>
+                </div>
+                <div
+                    class="mt-auto flex items-center gap-2 text-xs font-bold text-yellow-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    Start Session <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </div>
+            </a>
+
+        </div>
+    </div>
+    <div class="mb-12">
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-bold font-manrope">Performance & Career Management</h2>
+            <div class="h-px flex-1 bg-zinc-800 ml-8"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Coding History -->
+            <a href="{% url 'coding_test_history' %}"
+                class="group ph-dashboard-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 group-hover:bg-cyan-500 group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:terminal" class="text-2xl"></iconify-icon>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold font-manrope mb-2">Coding History</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Review your past coding solutions and AI
+                        performance insights.</p>
+                </div>
+                <div
+                    class="mt-auto flex items-center gap-2 text-xs font-bold text-cyan-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    View Archive <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </div>
+            </a>
+
+            <!-- Interview Archive -->
+            <a href="{% url 'interview_history' %}"
+                class="group ph-dashboard-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:archive" class="text-2xl"></iconify-icon>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold font-manrope mb-2">Interview Archive</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Review your past recordings and AI performance
+                        analysis.</p>
+                </div>
+                <div
+                    class="mt-auto flex items-center gap-2 text-xs font-bold text-emerald-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    View History <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </div>
+            </a>
+
+            <!-- Career AI -->
+            <a href="{% url 'recommendations' %}"
+                class="group ph-dashboard-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all">
+                    <iconify-icon icon="lucide:sparkles" class="text-2xl"></iconify-icon>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold font-manrope mb-2">AI Career Recommendations</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Get personalized role suggestions based on your
+                        skill DNA.</p>
+                </div>
+                <div
+                    class="mt-auto flex items-center gap-2 text-xs font-bold text-purple-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    View Maps <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </div>
+            </a>
+
+            <!-- Student Profile -->
+            <a href="{% url 'profile' %}" class="group ph-dashboard-card p-8 flex flex-col items-start gap-6 no-underline">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-zinc-500/10 flex items-center justify-center text-zinc-400 group-hover:bg-white group-hover:text-black transition-all">
+                    <iconify-icon icon="lucide:user" class="text-2xl"></iconify-icon>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold font-manrope mb-2">Student Profile</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Manage your credentials, projects, and personal
+                        details.</p>
+                </div>
+                <div
+                    class="mt-auto flex items-center gap-2 text-xs font-bold text-zinc-200 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                    Update Profile <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </div>
+            </a>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

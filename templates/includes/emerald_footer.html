@@ -1,0 +1,92 @@
+
+<footer class="ph-footer">
+
+    <div class="ph-footer-container">
+
+        <div class="ph-footer-grid">
+
+            <!-- Brand and Developer -->
+            <div class="ph-footer-brand">
+
+                <a href="{% url 'home' %}" class="ph-brand">
+                    <span class="ph-brand-icon">
+                        <iconify-icon icon="lucide:graduation-cap"></iconify-icon>
+                    </span>
+                    <span>PlacementHub</span>
+                </a>
+
+                <p class="ph-footer-description">
+                    Empowering students and aspiring professionals
+                    with AI-powered tools for smarter career
+                    preparation and placement success.
+                </p>
+
+                <div class="ph-footer-developer">
+                    <div class="ph-developer-icon">
+                        <iconify-icon icon="lucide:user-round"></iconify-icon>
+                    </div>
+                    <div>
+                        <h4>Abdul H</h4>
+                        <p>Software Engineer</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Platform Links -->
+            <div class="ph-footer-links">
+                <h3>Platform</h3>
+
+                <a href="{% url 'assessment_list' %}">
+                    Aptitude Assessments
+                </a>
+
+                <a href="{% url 'coding_test_list' %}">
+                    Coding Tests
+                </a>
+
+                <a href="{% url 'resume_upload' %}">
+                    Resume Analyzer
+                </a>
+
+                <a href="{% url 'mock_interview_list' %}">
+                    Mock Interviews
+                </a>
+
+                <a href="{% url 'recommendations' %}">
+                    Career AI
+                </a>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="ph-footer-links">
+                <h3>Quick Links</h3>
+
+                <a href="{% url 'home' %}">Home</a>
+
+                <a href="{% url 'home' %}#features">Features</a>
+
+                <a href="{% url 'home' %}#about">About Us</a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}">Dashboard</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Log In</a>
+                    <a href="{% url 'register' %}">Get Started</a>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- Copyright -->
+        <div class="ph-footer-bottom">
+
+            <p>&copy; 2026 PlacementHub. All rights reserved.</p>
+
+            <p>Built for smarter career preparation.</p>
+
+        </div>
+
+    </div>
+
+</footer>

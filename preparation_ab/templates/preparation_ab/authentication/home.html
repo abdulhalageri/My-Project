@@ -1,0 +1,262 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}PlacementHub | AI-Powered Career Intelligence{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="ph-home">
+
+    <!-- Hero Section -->
+    <section class="ph-hero">
+
+        <div class="ph-hero-copy">
+
+            <div class="ph-hero-tag">
+                <iconify-icon icon="lucide:sparkles"></iconify-icon>
+                AI-Powered Career Preparation
+            </div>
+
+            <h1>
+                Prepare. Practice.
+                <span>Get Placed.</span>
+            </h1>
+
+            <p>
+                Build your skills, strengthen your resume,
+                and prepare for your dream career with
+                AI-powered placement preparation tools.
+            </p>
+
+            <div class="ph-hero-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="ph-btn-primary">
+                        Start Preparation
+                        <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                    </a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="ph-btn-primary">
+                        Start Preparation
+                        <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                    </a>
+                {% endif %}
+
+                <a href="#features" class="ph-btn-secondary">
+                    Explore Features
+                </a>
+            </div>
+
+            <div class="ph-hero-benefits">
+                <span>
+                    <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    AI-Powered Learning
+                </span>
+                <span>
+                    <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    Placement Focused
+                </span>
+            </div>
+
+        </div>
+
+        <!-- Lightweight Hero Visual -->
+        <div class="ph-hero-visual">
+
+            <div class="ph-visual-heading">
+                <div class="ph-visual-icon">
+                    <iconify-icon icon="lucide:graduation-cap"></iconify-icon>
+                </div>
+                <div>
+                    <h2>Your Career Journey</h2>
+                    <p>One platform. Every preparation step.</p>
+                </div>
+            </div>
+
+            <div class="ph-journey-item">
+                <iconify-icon icon="lucide:brain"></iconify-icon>
+                <div>
+                    <h3>Build Your Skills</h3>
+                    <p>Aptitude and coding practice</p>
+                </div>
+            </div>
+
+            <div class="ph-journey-item">
+                <iconify-icon icon="lucide:file-check"></iconify-icon>
+                <div>
+                    <h3>Strengthen Your Resume</h3>
+                    <p>AI-powered resume analysis</p>
+                </div>
+            </div>
+
+            <div class="ph-journey-item">
+                <iconify-icon icon="lucide:messages-square"></iconify-icon>
+                <div>
+                    <h3>Prepare for Interviews</h3>
+                    <p>Practice with AI feedback</p>
+                </div>
+            </div>
+
+            <div class="ph-journey-item">
+                <iconify-icon icon="lucide:briefcase-business"></iconify-icon>
+                <div>
+                    <h3>Explore Career Opportunities</h3>
+                    <p>Personalized career guidance</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Platform Features -->
+    <section id="features" class="ph-features">
+
+        <div class="ph-section-heading">
+            <span class="ph-section-label">OUR PLATFORM</span>
+            <h2>Everything You Need to Get Placed</h2>
+            <p>
+                Prepare smarter with powerful tools designed
+                for your placement journey.
+            </p>
+        </div>
+
+        <div class="ph-feature-grid">
+
+            <a href="{% url 'assessment_list' %}" class="ph-feature-card">
+                <div class="ph-feature-icon">
+                    <iconify-icon icon="lucide:brain"></iconify-icon>
+                </div>
+                <h3>Aptitude Assessments</h3>
+                <p>
+                    Improve quantitative, logical, verbal and
+                    technical aptitude with timed assessments.
+                </p>
+                <span class="ph-feature-link">
+                    Explore Assessments
+                    <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </span>
+            </a>
+
+            <a href="{% url 'coding_test_list' %}" class="ph-feature-card">
+                <div class="ph-feature-icon">
+                    <iconify-icon icon="lucide:code-xml"></iconify-icon>
+                </div>
+                <h3>Coding Tests</h3>
+                <p>
+                    Strengthen programming and problem-solving
+                    skills with coding challenges and AI feedback.
+                </p>
+                <span class="ph-feature-link">
+                    Start Coding
+                    <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </span>
+            </a>
+
+            <a href="{% url 'resume_upload' %}" class="ph-feature-card">
+                <div class="ph-feature-icon">
+                    <iconify-icon icon="lucide:file-text"></iconify-icon>
+                </div>
+                <h3>AI Resume Analyzer</h3>
+                <p>
+                    Improve your resume with ATS scoring,
+                    keyword analysis and personalized suggestions.
+                </p>
+                <span class="ph-feature-link">
+                    Analyze Resume
+                    <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </span>
+            </a>
+
+            <a href="{% url 'mock_interview_list' %}" class="ph-feature-card">
+                <div class="ph-feature-icon">
+                    <iconify-icon icon="lucide:video"></iconify-icon>
+                </div>
+                <h3>AI Mock Interviews</h3>
+                <p>
+                    Prepare for technical and HR interviews
+                    with AI-powered practice and feedback.
+                </p>
+                <span class="ph-feature-link">
+                    Practice Interviews
+                    <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </span>
+            </a>
+
+            <a href="{% url 'recommendations' %}" class="ph-feature-card">
+                <div class="ph-feature-icon">
+                    <iconify-icon icon="lucide:compass"></iconify-icon>
+                </div>
+                <h3>Career AI</h3>
+                <p>
+                    Explore personalized career recommendations
+                    and guidance for your professional journey.
+                </p>
+                <span class="ph-feature-link">
+                    Explore Careers
+                    <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </span>
+            </a>
+
+            <a href="{% url 'dashboard' %}" class="ph-feature-card">
+                <div class="ph-feature-icon">
+                    <iconify-icon icon="lucide:chart-no-axes-combined"></iconify-icon>
+                </div>
+                <h3>Student Dashboard</h3>
+                <p>
+                    Access your preparation activities and
+                    track your learning progress in one place.
+                </p>
+                <span class="ph-feature-link">
+                    View Dashboard
+                    <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                </span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- About and Call to Action -->
+    <section id="about" class="ph-home-cta">
+
+        <div>
+            <h2>Ready to Launch Your Career?</h2>
+            <p>
+                Take the next step toward your career goals
+                with PlacementHub.
+            </p>
+        </div>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="ph-btn-primary">
+                Go to Dashboard
+                <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+            </a>
+        {% else %}
+            <a href="{% url 'register' %}" class="ph-btn-primary">
+                Get Started Now
+                <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+            </a>
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block footer %}
+
+{% include "includes/emerald_footer.html" %}
+
+{% endblock %}

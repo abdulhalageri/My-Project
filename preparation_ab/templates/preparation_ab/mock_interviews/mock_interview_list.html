@@ -1,0 +1,304 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}Mock Interviews | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="ph-interview-page">
+
+    <header class="ph-interview-header">
+
+        <div class="ph-interview-header-content">
+
+            <div class="ph-interview-badge">
+                <iconify-icon icon="lucide:video"></iconify-icon>
+                Live Simulation
+            </div>
+
+            <h1>Mock Interview Simulator</h1>
+
+            <p>
+                Prepare for your dream role with personalized
+                interview sessions, live camera interaction
+                and performance analysis.
+            </p>
+
+        </div>
+
+        <div class="ph-interview-header-icon">
+            <iconify-icon icon="lucide:video"></iconify-icon>
+        </div>
+
+    </header>
+
+    <div class="ph-interview-section-heading">
+
+        <h2>Choose Your Interview Round</h2>
+
+        <p>
+            Practice your communication and technical skills
+            with focused interview sessions.
+        </p>
+
+    </div>
+
+    <div class="ph-interview-grid">
+
+        <!-- HR Round -->
+
+        <article class="ph-interview-card ph-interview-hr">
+
+            <div class="ph-interview-card-top">
+
+                <div class="ph-interview-card-icon">
+                    <iconify-icon icon="lucide:handshake"></iconify-icon>
+                </div>
+
+                <span class="ph-interview-module-badge">
+                    Module 01
+                </span>
+
+            </div>
+
+            <h2>HR Round</h2>
+
+            <p class="ph-interview-description">
+                Build confidence in communication, behavioral
+                questions, teamwork and professional readiness.
+            </p>
+
+            <div class="ph-interview-features">
+
+                <h3>What you'll practice</h3>
+
+                <div class="ph-interview-feature">
+                    <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    <span>10 HR Interview Questions</span>
+                </div>
+
+                <div class="ph-interview-feature">
+                    <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    <span>Behavioral &amp; Communication Skills</span>
+                </div>
+
+                <div class="ph-interview-feature">
+                    <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    <span>Confidence &amp; Speaking Practice</span>
+                </div>
+
+            </div>
+
+            <div class="ph-interview-bank-info">
+                <iconify-icon icon="lucide:database"></iconify-icon>
+                <span>200+ HR practice questions</span>
+            </div>
+
+            <a href="{% url 'mock_interview_session' 'HR' %}"
+               class="ph-interview-start-button">
+
+                <iconify-icon icon="lucide:play"></iconify-icon>
+
+                <span>Start HR Session</span>
+
+                <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+
+            </a>
+
+        </article>
+
+        <!-- Technical Round -->
+
+        <article class="ph-interview-card ph-interview-technical">
+
+            <div class="ph-interview-card-top">
+
+                <div class="ph-interview-card-icon">
+                    <iconify-icon icon="lucide:laptop"></iconify-icon>
+                </div>
+
+                <span class="ph-interview-module-badge">
+                    Module 02
+                </span>
+
+            </div>
+
+            <h2>Technical Round</h2>
+
+            <p class="ph-interview-description">
+                Practice technical interview questions based on
+                your preferred programming language and core
+                computer science fundamentals.
+            </p>
+
+            <div class="ph-interview-features">
+
+                <h3>What you'll practice</h3>
+
+                <div class="ph-interview-feature">
+                    <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    <span>10 Technical Interview Questions</span>
+                </div>
+
+                <div class="ph-interview-feature">
+                    <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    <span>Language-Specific Concepts</span>
+                </div>
+
+                <div class="ph-interview-feature">
+                    <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    <span>Core CS &amp; Problem-Solving Skills</span>
+                </div>
+
+            </div>
+
+            <!-- Language Selection -->
+
+            <form method="get"
+                  action="{% url 'mock_interview_session' 'Technical' %}"
+                  class="ph-interview-config">
+
+                <div class="ph-interview-language-field">
+
+                    <label for="interviewLanguage">
+                        <iconify-icon icon="lucide:code-2"></iconify-icon>
+                        Select Programming Language
+                    </label>
+
+                    <select name="language"
+                            id="interviewLanguage"
+                            class="ph-interview-language-select"
+                            required>
+
+                        <option value="" disabled selected>
+                            Choose your language or skill
+                        </option>
+
+                        <option value="General">
+                            General Technical
+                        </option>
+
+                        <optgroup label="Core Programming">
+                            <option value="Python">Python</option>
+                            <option value="Java">Java</option>
+                            <option value="C">C</option>
+                            <option value="C++">C++</option>
+                            <option value="C#">C#</option>
+                        </optgroup>
+
+                        <optgroup label="Web Development">
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="TypeScript">TypeScript</option>
+                            <option value="PHP">PHP</option>
+                            <option value="HTML">HTML</option>
+                            <option value="CSS">CSS</option>
+                        </optgroup>
+
+                        <optgroup label="Modern &amp; Mobile Development">
+                            <option value="Go">Go</option>
+                            <option value="Rust">Rust</option>
+                            <option value="Kotlin">Kotlin</option>
+                            <option value="Swift">Swift</option>
+                            <option value="Dart">Dart</option>
+                        </optgroup>
+
+                        <optgroup label="Data Science &amp; Analytics">
+                            <option value="R">R</option>
+                            <option value="Julia">Julia</option>
+                            <option value="MATLAB">MATLAB</option>
+                        </optgroup>
+
+                        <optgroup label="Database Languages">
+                            <option value="SQL">SQL</option>
+                            <option value="PL/SQL">PL/SQL</option>
+                            <option value="T-SQL">T-SQL</option>
+                        </optgroup>
+
+                        <optgroup label="Scripting &amp; Automation">
+                            <option value="Bash">Bash</option>
+                            <option value="PowerShell">PowerShell</option>
+                            <option value="Perl">Perl</option>
+                            <option value="Ruby">Ruby</option>
+                            <option value="Lua">Lua</option>
+                        </optgroup>
+
+                        <optgroup label="Other Programming Languages">
+                            <option value="Scala">Scala</option>
+                            <option value="Groovy">Groovy</option>
+                            <option value="Objective-C">Objective-C</option>
+                            <option value="Visual Basic">Visual Basic</option>
+                            <option value="COBOL">COBOL</option>
+                            <option value="Assembly">Assembly</option>
+                        </optgroup>
+
+                    </select>
+
+                    <p class="ph-interview-language-help">
+                        Choose the language or skill you want to
+                        practice during your interview.
+                    </p>
+
+                </div>
+
+                <div class="ph-interview-bank-info">
+
+                    <iconify-icon icon="lucide:database"></iconify-icon>
+
+                    <span>32 language and web skill banks</span>
+
+                </div>
+
+                <button type="submit"
+                        class="ph-interview-start-button">
+
+                    <iconify-icon icon="lucide:terminal"></iconify-icon>
+
+                    <span>Start Technical Session</span>
+
+                    <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+
+                </button>
+
+            </form>
+
+        </article>
+
+    </div>
+
+    <!-- Preparation Notice -->
+
+    <div class="ph-interview-notice">
+
+        <div class="ph-interview-notice-icon">
+            <iconify-icon icon="lucide:info"></iconify-icon>
+        </div>
+
+        <div class="ph-interview-notice-content">
+
+            <h3>Before You Start</h3>
+
+            <p>
+                Make sure your camera and microphone are working,
+                your internet connection is stable, and you are
+                seated in a quiet, well-lit environment.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}

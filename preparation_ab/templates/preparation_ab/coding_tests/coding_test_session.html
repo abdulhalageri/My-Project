@@ -1,0 +1,1637 @@
+
+{% extends "layout/base.html" %}
+{% load markdown_filters %}
+{% load static %}
+
+{% block title %}{{ problem.title }} | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block extra_head %}
+
+<!-- CodeMirror CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/ruby/ruby.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+
+<link rel="stylesheet" href="{% static 'css/coding-test-session.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="ph-session-page">
+
+    <!-- Workspace Header -->
+    <div class="ph-session-heading">
+
+        <div class="ph-session-heading-content">
+
+            <div class="ph-session-badge">
+                <iconify-icon icon="lucide:code"></iconify-icon>
+                Coding Arena
+            </div>
+
+            <h1>Coding Workspace</h1>
+
+            <p>
+                Read the problem, write your solution,
+                and submit it for AI-powered practice evaluation.
+            </p>
+
+        </div>
+
+        <div class="ph-session-active">
+            <span class="ph-session-active-dot"></span>
+            <span id="sessionStatus">Active Session</span>
+        </div>
+
+    </div>
+
+    <!-- Coding Workspace -->
+    <div class="ph-session-grid">
+
+        <!-- Left Panel -->
+        <div class="ph-session-problem-panel">
+
+            <!-- Problem Header -->
+            <section class="ph-session-card ph-session-problem-header">
+
+                <div class="ph-session-tags">
+
+                    <span class="ph-session-company">
+                        <iconify-icon icon="lucide:building-2"></iconify-icon>
+                        {{ problem.company_tag }}
+                    </span>
+
+                    <span class="ph-session-difficulty {% if problem.difficulty == 'Basic' %}ph-session-basic{% else %}ph-session-intermediate{% endif %}">
+                        {{ problem.difficulty }}
+                    </span>
+
+                </div>
+
+                <h2 class="ph-session-problem-title">
+                    {{ problem.title }}
+                </h2>
+
+                <!-- Server-Controlled Timer -->
+                <div class="ph-session-timer-section">
+
+                    <div class="ph-session-timer-label">
+                        Time Remaining
+                    </div>
+
+                    <div class="ph-session-timer-row">
+
+                        <div class="ph-session-timer" id="timerBox">
+
+                            <iconify-icon icon="lucide:clock"></iconify-icon>
+
+                            <span id="timer">--:--</span>
+
+                        </div>
+
+                        <div class="ph-session-progress">
+
+                            <div class="ph-session-progress-bar"
+                                 id="progressBar"
+                                 style="width:0%">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Problem Description -->
+            <section class="ph-session-card ph-session-problem-body">
+
+                <div class="ph-session-content-section">
+
+                    <h3 class="ph-session-section-title">
+
+                        <span class="ph-session-section-icon ph-session-icon-green">
+                            <iconify-icon icon="lucide:file-text"></iconify-icon>
+                        </span>
+
+                        Problem Statement
+
+                    </h3>
+
+                    <div class="ph-session-description"
+                         style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ problem.description|force_escape }}</div>
+
+                </div>
+
+                <!-- Sample Input -->
+                {% if problem.sample_input %}
+
+                <div class="ph-session-content-section">
+
+                    <h3 class="ph-session-section-title">
+
+                        <span class="ph-session-section-icon ph-session-icon-purple">
+                            <iconify-icon icon="lucide:log-in"></iconify-icon>
+                        </span>
+
+                        Sample Input
+
+                    </h3>
+
+                    <pre class="ph-session-sample ph-session-sample-input">{{ problem.sample_input }}</pre>
+
+                </div>
+
+                {% endif %}
+
+                <!-- Expected Output -->
+                {% if problem.sample_output %}
+
+                <div class="ph-session-content-section">
+
+                    <h3 class="ph-session-section-title">
+
+                        <span class="ph-session-section-icon ph-session-icon-blue">
+                            <iconify-icon icon="lucide:log-out"></iconify-icon>
+                        </span>
+
+                        Expected Output
+
+                    </h3>
+
+                    <pre class="ph-session-sample ph-session-sample-output">{{ problem.sample_output }}</pre>
+
+                </div>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+        <!-- Right Panel -->
+        <div class="ph-session-editor-panel">
+
+            <!-- Editor Card -->
+            <section class="ph-session-card ph-session-editor-card">
+
+                <!-- Editor Header -->
+                <div class="ph-session-editor-header">
+
+                    <div class="ph-session-editor-info">
+
+                        <div class="ph-session-editor-icon">
+                            <iconify-icon icon="lucide:terminal"></iconify-icon>
+                        </div>
+
+                        <div>
+                            <h2>Code Editor</h2>
+                            <p>{{ lang_info.name }} Editor</p>
+                        </div>
+
+                    </div>
+
+                    <!-- Language Switcher -->
+                    <div id="langDropdownBtn"
+                         class="lang-dropdown-btn ph-session-language-switcher"
+                         role="button"
+                         tabindex="0"
+                         aria-expanded="false">
+
+                        <iconify-icon icon="lucide:code"
+                                      class="ph-session-language-icon">
+                        </iconify-icon>
+
+                        <span id="langDropdownLabel">{{ lang_info.name }}</span>
+
+                        <iconify-icon icon="lucide:chevron-down"
+                                      class="chevron">
+                        </iconify-icon>
+
+                    </div>
+
+                </div>
+
+                <!-- Code Editor Area -->
+                <div class="ph-session-editor-area">
+
+                    <textarea id="codeEditor"
+                              spellcheck="false"
+                              autocomplete="off"
+                              aria-label="Code editor">{{ boilerplate }}</textarea>
+
+                </div>
+
+                <!-- Editor Footer -->
+                <div class="ph-session-editor-footer">
+
+                    <span>
+                        <iconify-icon icon="lucide:code"></iconify-icon>
+                        {{ lang_info.name }}
+                    </span>
+
+                    <span>
+                        <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                        <span id="editorStatus">Syntax Highlighting</span>
+                    </span>
+
+                </div>
+
+            </section>
+
+            <!-- Action Buttons -->
+            <div class="ph-session-actions">
+
+                <button type="button"
+                        id="submitBtn"
+                        class="ph-session-submit"
+                        disabled>
+
+                    <iconify-icon icon="lucide:send"></iconify-icon>
+                    Submit Solution
+
+                </button>
+
+                <button type="button"
+                        id="skipBtn"
+                        class="ph-session-skip"
+                        disabled>
+
+                    <iconify-icon icon="lucide:skip-forward"></iconify-icon>
+                    Skip &amp; View Solution
+
+                </button>
+
+                <button type="button"
+                        id="exitBtn"
+                        class="ph-session-exit">
+
+                    <iconify-icon icon="lucide:log-out"></iconify-icon>
+                    Exit
+
+                </button>
+
+            </div>
+
+            <!-- Submission Status -->
+            <div id="submissionNotice"
+                 class="ph-session-info hidden"
+                 role="status"
+                 aria-live="polite">
+
+                <div class="ph-session-info-icon">
+                    <iconify-icon icon="lucide:info"></iconify-icon>
+                </div>
+
+                <div>
+                    <strong id="submissionNoticeTitle">
+                        Submission Status
+                    </strong>
+
+                    <p id="submissionNoticeText"></p>
+
+                    <a href="{% url 'coding_test_history' %}"
+                       id="historyLink"
+                       class="hidden"
+                       style="text-decoration: underline;">
+                        View Coding History
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Information Panel -->
+            <div class="ph-session-info">
+
+                <div class="ph-session-info-icon">
+                    <iconify-icon icon="lucide:info"></iconify-icon>
+                </div>
+
+                <div>
+
+                    <strong>Before submitting</strong>
+
+                    <p>
+                        Review your solution and check the expected
+                        input and output. Your code will receive
+                        AI-estimated feedback and test case analysis.
+                        Code is not actually compiled or executed.
+                    </p>
+
+                    <p>
+                        The timer is controlled by the server.
+                        Refreshing the page, changing languages,
+                        or leaving the workspace does not pause
+                        or reset an active attempt.
+                    </p>
+
+                    <p>
+                        Maximum submission size: 20 KB.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay"
+     class="ph-session-loading hidden"
+     role="status"
+     aria-live="polite">
+
+    <div class="ph-session-loading-panel">
+
+        <div class="ph-session-spinner"></div>
+
+        <div class="ph-session-loading-icon">
+            <iconify-icon icon="lucide:cpu"></iconify-icon>
+        </div>
+
+        <h3>Evaluating Code</h3>
+
+        <p>
+            AI is estimating correctness, efficiency,
+            and code quality...
+        </p>
+
+        <span class="ph-session-loading-note">
+            Please wait while your solution is being evaluated.
+        </span>
+
+    </div>
+
+</div>
+
+<noscript>
+    <p>
+        JavaScript is required to use the coding workspace.
+        Please enable JavaScript and reload this page.
+    </p>
+</noscript>
+
+<!-- Safely Serialized Server Data -->
+{{ attempt_token|json_script:"coding-attempt-token" }}
+{{ total_time_seconds|json_script:"coding-total-time" }}
+{{ remaining_time_seconds|json_script:"coding-remaining-time" }}
+{{ attempt_expires_at|json_script:"coding-expires-at" }}
+{{ problem.id|json_script:"coding-problem-id" }}
+{{ language|json_script:"coding-language" }}
+{{ languages|json_script:"coding-languages" }}
+
+<script>
+(function () {
+
+    'use strict';
+
+    // ==========================================
+    // SERVER CONFIGURATION
+    // ==========================================
+
+    function readServerData(id) {
+        return JSON.parse(
+            document.getElementById(id).textContent
+        );
+    }
+
+    const ATTEMPT_TOKEN = readServerData(
+        'coding-attempt-token'
+    );
+
+    const TOTAL = Number(
+        readServerData('coding-total-time')
+    );
+
+    const INITIAL_REMAINING = Number(
+        readServerData('coding-remaining-time')
+    );
+
+    const EXPIRES_AT = Date.parse(
+        readServerData('coding-expires-at')
+    );
+
+    const PROBLEM_ID = readServerData(
+        'coding-problem-id'
+    );
+
+    const CURRENT_LANG = readServerData(
+        'coding-language'
+    );
+
+    const LANGUAGES = readServerData(
+        'coding-languages'
+    );
+
+    const SUBMIT_URL =
+        '{% url "submit_coding_test" %}';
+
+    const SESSION_URL =
+        '{% url "coding_test_session" problem.id %}';
+
+    const LIST_URL =
+        '{% url "coding_test_list" %}';
+
+    const CSRF_TOKEN =
+        '{{ csrf_token|escapejs }}';
+
+    const MAX_CODE_BYTES = 20 * 1024;
+
+    const REQUEST_TIMEOUT_MS = 180000;
+
+
+    // ==========================================
+    // DOM ELEMENTS
+    // ==========================================
+
+    const textarea = document.getElementById(
+        'codeEditor'
+    );
+
+    const timerEl = document.getElementById(
+        'timer'
+    );
+
+    const timerBox = document.getElementById(
+        'timerBox'
+    );
+
+    const progressBar = document.getElementById(
+        'progressBar'
+    );
+
+    const submitBtn = document.getElementById(
+        'submitBtn'
+    );
+
+    const skipBtn = document.getElementById(
+        'skipBtn'
+    );
+
+    const exitBtn = document.getElementById(
+        'exitBtn'
+    );
+
+    const loadingOverlay = document.getElementById(
+        'loadingOverlay'
+    );
+
+    const sessionStatus = document.getElementById(
+        'sessionStatus'
+    );
+
+    const editorStatus = document.getElementById(
+        'editorStatus'
+    );
+
+    const notice = document.getElementById(
+        'submissionNotice'
+    );
+
+    const noticeTitle = document.getElementById(
+        'submissionNoticeTitle'
+    );
+
+    const noticeText = document.getElementById(
+        'submissionNoticeText'
+    );
+
+    const historyLink = document.getElementById(
+        'historyLink'
+    );
+
+    const langBtn = document.getElementById(
+        'langDropdownBtn'
+    );
+
+
+    // ==========================================
+    // SESSION STATE
+    // ==========================================
+
+    let submitting = false;
+
+    let sessionFinished = false;
+
+    let autoSubmitTriggered = false;
+
+    let retryOnly = false;
+
+    let lastPayload = null;
+
+    let timerInterval = null;
+
+    let editor = null;
+
+
+    // ==========================================
+    // STATUS HELPERS
+    // ==========================================
+
+    function showNotice(
+        title,
+        message,
+        showHistory = false
+    ) {
+
+        noticeTitle.textContent = title;
+
+        noticeText.textContent = message;
+
+        notice.classList.remove('hidden');
+
+        historyLink.classList.toggle(
+            'hidden',
+            !showHistory
+        );
+
+    }
+
+    function hideNotice() {
+
+        notice.classList.add('hidden');
+
+        historyLink.classList.add('hidden');
+
+    }
+
+    function setLoading(active) {
+
+        loadingOverlay.classList.toggle(
+            'hidden',
+            !active
+        );
+
+        loadingOverlay.classList.toggle(
+            'flex',
+            active
+        );
+
+    }
+
+    function setEditorReadOnly(active) {
+
+        textarea.readOnly = active;
+
+        if (editor) {
+
+            editor.setOption(
+                'readOnly',
+                active
+            );
+
+        }
+
+    }
+
+
+    // ==========================================
+    // INITIAL CONFIGURATION VALIDATION
+    // ==========================================
+
+    if (
+        typeof ATTEMPT_TOKEN !== 'string'
+        || !/^[0-9a-f]{64}$/.test(ATTEMPT_TOKEN)
+        || !Number.isFinite(TOTAL)
+        || TOTAL <= 0
+        || !Number.isFinite(INITIAL_REMAINING)
+        || INITIAL_REMAINING < 0
+        || INITIAL_REMAINING > TOTAL
+        || !Number.isFinite(EXPIRES_AT)
+        || !Number.isSafeInteger(PROBLEM_ID)
+        || PROBLEM_ID <= 0
+        || !Array.isArray(LANGUAGES)
+        || !LANGUAGES.some(
+            lang => lang.id === CURRENT_LANG
+        )
+    ) {
+
+        sessionStatus.textContent =
+            'Session Unavailable';
+
+        textarea.readOnly = true;
+
+        showNotice(
+            'Unable to start session',
+            'Please return to the coding list and open the problem again.'
+        );
+
+        exitBtn.addEventListener(
+            'click',
+            function () {
+                window.location.assign(LIST_URL);
+            }
+        );
+
+        return;
+
+    }
+
+
+    // ==========================================
+    // CODEMIRROR INITIALIZATION
+    // ==========================================
+
+    const modeMap = {
+
+        python: 'python',
+
+        java: 'text/x-java',
+
+        c: 'text/x-csrc',
+
+        cpp: 'text/x-c++src',
+
+        javascript: 'javascript',
+
+        php: 'application/x-httpd-php',
+
+        ruby: 'ruby',
+
+        go: 'text/x-go'
+
+    };
+
+    try {
+
+        if (typeof CodeMirror !== 'undefined') {
+
+            editor = CodeMirror.fromTextArea(
+                textarea,
+                {
+                    mode: modeMap[CURRENT_LANG]
+                        || 'python',
+
+                    theme: 'dracula',
+
+                    lineNumbers: true,
+
+                    indentUnit: 4,
+
+                    tabSize: 4,
+
+                    indentWithTabs: false,
+
+                    lineWrapping: true,
+
+                    matchBrackets: true,
+
+                    autoCloseBrackets: true
+                }
+            );
+
+        } else {
+
+            editorStatus.textContent =
+                'Basic Text Editor';
+
+        }
+
+    } catch (error) {
+
+        editorStatus.textContent =
+            'Basic Text Editor';
+
+    }
+
+    function getCode() {
+
+        return editor
+            ? editor.getValue()
+            : textarea.value;
+
+    }
+
+
+    // ==========================================
+    // LANGUAGE DROPDOWN
+    // ==========================================
+
+    const portal = document.createElement('div');
+
+    portal.id = 'langPortalMenu';
+
+    let menuOpen = false;
+
+    LANGUAGES.forEach(function (lang) {
+
+        const item = document.createElement('div');
+
+        item.className =
+            'lang-portal-item'
+            + (
+                lang.id === CURRENT_LANG
+                    ? ' active'
+                    : ''
+            );
+
+        const dot = document.createElement('span');
+
+        dot.className = 'ldot';
+
+        item.appendChild(dot);
+
+        item.appendChild(
+            document.createTextNode(lang.name)
+        );
+
+        item.setAttribute('role', 'button');
+
+        item.tabIndex = 0;
+
+        function switchLanguage(event) {
+
+            event.stopPropagation();
+
+            if (
+                submitting
+                || sessionFinished
+                || retryOnly
+            ) {
+                return;
+            }
+
+            if (lang.id === CURRENT_LANG) {
+
+                closeMenu();
+
+                return;
+
+            }
+
+            const originalCode =
+                textarea.defaultValue.trim();
+
+            const currentCode =
+                getCode().trim();
+
+            if (
+                currentCode !== originalCode
+                && !confirm(
+                    'Changing language will replace your current code. '
+                    + 'Your remaining time will not reset. Continue?'
+                )
+            ) {
+
+                closeMenu();
+
+                return;
+
+            }
+
+            const url = new URL(
+                SESSION_URL,
+                window.location.origin
+            );
+
+            url.searchParams.set(
+                'lang',
+                lang.id
+            );
+
+            window.location.assign(url.href);
+
+        }
+
+        item.addEventListener(
+            'click',
+            switchLanguage
+        );
+
+        item.addEventListener(
+            'keydown',
+            function (event) {
+
+                if (
+                    event.key === 'Enter'
+                    || event.key === ' '
+                ) {
+
+                    event.preventDefault();
+
+                    switchLanguage(event);
+
+                }
+
+            }
+        );
+
+        portal.appendChild(item);
+
+    });
+
+    document.body.appendChild(portal);
+
+    function openMenu() {
+
+        if (
+            submitting
+            || sessionFinished
+            || retryOnly
+        ) {
+            return;
+        }
+
+        const rect =
+            langBtn.getBoundingClientRect();
+
+        portal.style.top =
+            (rect.bottom + 8) + 'px';
+
+        portal.style.right =
+            (window.innerWidth - rect.right) + 'px';
+
+        portal.style.left = 'auto';
+
+        portal.classList.add('open');
+
+        langBtn.classList.add('open');
+
+        langBtn.setAttribute(
+            'aria-expanded',
+            'true'
+        );
+
+        menuOpen = true;
+
+    }
+
+    function closeMenu() {
+
+        portal.classList.remove('open');
+
+        langBtn.classList.remove('open');
+
+        langBtn.setAttribute(
+            'aria-expanded',
+            'false'
+        );
+
+        menuOpen = false;
+
+    }
+
+    function toggleMenu(event) {
+
+        event.stopPropagation();
+
+        if (menuOpen) {
+
+            closeMenu();
+
+        } else {
+
+            openMenu();
+
+        }
+
+    }
+
+    langBtn.addEventListener(
+        'click',
+        toggleMenu
+    );
+
+    langBtn.addEventListener(
+        'keydown',
+        function (event) {
+
+            if (
+                event.key === 'Enter'
+                || event.key === ' '
+            ) {
+
+                event.preventDefault();
+
+                toggleMenu(event);
+
+            }
+
+        }
+    );
+
+    document.addEventListener(
+        'click',
+        closeMenu
+    );
+
+    document.addEventListener(
+        'keydown',
+        function (event) {
+
+            if (event.key === 'Escape') {
+
+                closeMenu();
+
+            }
+
+        }
+    );
+
+    window.addEventListener(
+        'scroll',
+        closeMenu,
+        true
+    );
+
+    window.addEventListener(
+        'resize',
+        closeMenu
+    );
+
+
+    // ==========================================
+    // BUTTON AND SESSION CONTROL
+    // ==========================================
+
+    function updateControls() {
+
+        submitBtn.disabled =
+            submitting || sessionFinished;
+
+        skipBtn.disabled =
+            submitting
+            || sessionFinished
+            || retryOnly;
+
+        exitBtn.disabled = submitting;
+
+        const languageDisabled =
+            submitting
+            || sessionFinished
+            || retryOnly;
+
+        langBtn.setAttribute(
+            'aria-disabled',
+            String(languageDisabled)
+        );
+
+        langBtn.tabIndex =
+            languageDisabled ? -1 : 0;
+
+        setEditorReadOnly(
+            submitting
+            || sessionFinished
+            || retryOnly
+        );
+
+    }
+
+    function stopTimer() {
+
+        if (timerInterval !== null) {
+
+            clearInterval(timerInterval);
+
+            timerInterval = null;
+
+        }
+
+    }
+
+    function finishSession(status) {
+
+        sessionFinished = true;
+
+        retryOnly = false;
+
+        sessionStatus.textContent = status;
+
+        stopTimer();
+
+        closeMenu();
+
+        updateControls();
+
+    }
+
+
+    // ==========================================
+    // SERVER-BASED COUNTDOWN
+    // ==========================================
+
+    const initialClock = performance.now();
+
+    const initialWallClock = Date.now();
+
+    function getRemainingMilliseconds() {
+
+        const monotonicElapsed = Math.max(
+            0,
+            performance.now() - initialClock
+        );
+
+        const wallElapsed = Math.max(
+            0,
+            Date.now() - initialWallClock
+        );
+
+        const elapsed = Math.max(
+            monotonicElapsed,
+            wallElapsed
+        );
+
+        return Math.max(
+            0,
+            INITIAL_REMAINING * 1000 - elapsed
+        );
+
+    }
+
+    function getRemainingSeconds() {
+
+        return Math.max(
+            0,
+            Math.ceil(
+                getRemainingMilliseconds() / 1000
+            )
+        );
+
+    }
+
+    function formatTime(seconds) {
+
+        const minutes = Math.floor(
+            seconds / 60
+        );
+
+        const remainder = seconds % 60;
+
+        return String(minutes).padStart(2, '0')
+            + ':'
+            + String(remainder).padStart(2, '0');
+
+    }
+
+    function updateTimerDisplay() {
+
+        const remaining = getRemainingSeconds();
+
+        timerEl.textContent =
+            formatTime(remaining);
+
+        const progress = Math.max(
+            0,
+            Math.min(
+                100,
+                remaining / TOTAL * 100
+            )
+        );
+
+        progressBar.style.width =
+            progress + '%';
+
+        timerBox.classList.toggle(
+            'border-red-500',
+            remaining <= 60
+        );
+
+        timerBox.classList.toggle(
+            'bg-red-500/20',
+            remaining <= 60
+        );
+
+        timerEl.classList.toggle(
+            'text-red-500',
+            remaining <= 60
+        );
+
+        timerEl.classList.toggle(
+            'text-yellow-400',
+            remaining > 60
+            && remaining <= 300
+        );
+
+        if (
+            remaining === 0
+            && !sessionFinished
+        ) {
+
+            setEditorReadOnly(true);
+
+            closeMenu();
+
+            if (
+                !autoSubmitTriggered
+                && !submitting
+                && !retryOnly
+            ) {
+
+                autoSubmitTriggered = true;
+
+                sessionStatus.textContent =
+                    'Time Completed';
+
+                submitCode(false, true);
+
+            }
+
+        }
+
+    }
+
+    function startTimer() {
+
+        stopTimer();
+
+        timerInterval = setInterval(
+            updateTimerDisplay,
+            250
+        );
+
+        updateTimerDisplay();
+
+    }
+
+    document.addEventListener(
+        'visibilitychange',
+        function () {
+
+            if (
+                !document.hidden
+                && !sessionFinished
+            ) {
+
+                updateTimerDisplay();
+
+            }
+
+        }
+    );
+
+    window.addEventListener(
+        'pageshow',
+        function (event) {
+
+            if (event.persisted) {
+
+                window.location.reload();
+
+            }
+
+        }
+    );
+
+
+    // ==========================================
+    // SECURE CODE SUBMISSION
+    // ==========================================
+
+    async function submitCode(
+        skip = false,
+        automatic = false
+    ) {
+
+        if (
+            submitting
+            || sessionFinished
+        ) {
+            return;
+        }
+
+        let payload;
+
+        if (
+            retryOnly
+            && lastPayload
+        ) {
+
+            payload = lastPayload;
+
+        } else {
+
+            const code = getCode();
+
+            const codeSize =
+                new TextEncoder().encode(code).length;
+
+            if (codeSize > MAX_CODE_BYTES) {
+
+                showNotice(
+                    'Code is too large',
+                    'Your solution exceeds the 20 KB submission limit.'
+                );
+
+                if (
+                    automatic
+                    || getRemainingSeconds() === 0
+                ) {
+
+                    finishSession(
+                        'Time Completed'
+                    );
+
+                }
+
+                return;
+
+            }
+
+            payload = {
+
+                problem_id: PROBLEM_ID,
+
+                language: CURRENT_LANG,
+
+                code: code,
+
+                skip: Boolean(skip),
+
+                attempt_token: ATTEMPT_TOKEN
+
+            };
+
+            lastPayload = payload;
+
+        }
+
+        submitting = true;
+
+        closeMenu();
+
+        hideNotice();
+
+        updateControls();
+
+        setLoading(true);
+
+        sessionStatus.textContent =
+            'Evaluating Submission';
+
+        const controller = new AbortController();
+
+        const timeout = setTimeout(
+            function () {
+
+                controller.abort();
+
+            },
+            REQUEST_TIMEOUT_MS
+        );
+
+        try {
+
+            const response = await fetch(
+                SUBMIT_URL,
+                {
+                    method: 'POST',
+
+                    credentials: 'same-origin',
+
+                    cache: 'no-store',
+
+                    headers: {
+
+                        'Content-Type':
+                            'application/json',
+
+                        'Accept':
+                            'application/json',
+
+                        'X-CSRFToken':
+                            CSRF_TOKEN
+
+                    },
+
+                    body: JSON.stringify(payload),
+
+                    signal: controller.signal
+                }
+            );
+
+            const contentType =
+                response.headers.get(
+                    'content-type'
+                ) || '';
+
+            if (
+                !contentType.includes(
+                    'application/json'
+                )
+            ) {
+
+                if (
+                    response.redirected
+                    || response.status === 401
+                    || response.status === 403
+                ) {
+
+                    finishSession(
+                        'Session Unavailable'
+                    );
+
+                    showNotice(
+                        'Authentication required',
+                        'Please sign in again or verify your account before continuing.',
+                        true
+                    );
+
+                    return;
+
+                }
+
+                throw new Error(
+                    'Unexpected server response'
+                );
+
+            }
+
+            const data = await response.json();
+
+            if (
+                response.ok
+                && data.status === 'success'
+                && Number.isSafeInteger(
+                    data.submission_id
+                )
+                && data.submission_id > 0
+                && typeof data.result_url === 'string'
+            ) {
+
+                const resultUrl = new URL(
+                    data.result_url,
+                    window.location.origin
+                );
+
+                if (
+                    resultUrl.origin
+                    !== window.location.origin
+                ) {
+
+                    throw new Error(
+                        'Invalid result URL'
+                    );
+
+                }
+
+                finishSession(
+                    'Submission Completed'
+                );
+
+                window.location.assign(
+                    resultUrl.href
+                );
+
+                return;
+
+            }
+
+            const errorCode =
+                typeof data.code === 'string'
+                    ? data.code
+                    : '';
+
+            const message =
+                typeof data.message === 'string'
+                    ? data.message
+                    : (
+                        typeof data.error === 'string'
+                            ? data.error
+                            : 'Unable to submit your solution.'
+                    );
+
+            // Terminal attempt errors.
+            if (
+                [
+                    'attempt_expired',
+                    'invalid_attempt',
+                    'already_submitted',
+                    'attempt_unavailable',
+                    'invalid_attempt_state',
+                    'submission_mismatch',
+                    'problem_not_found',
+                    'email_verification_required'
+                ].includes(errorCode)
+            ) {
+
+                finishSession(
+                    'Session Ended'
+                );
+
+                showNotice(
+                    'Attempt unavailable',
+                    message
+                    + ' Return to the coding list to start another practice attempt.',
+                    true
+                );
+
+                return;
+
+            }
+
+            // The original request may still be running.
+            if (
+                errorCode === 'already_processing'
+                || errorCode === 'submission_save_failed'
+                || response.status >= 500
+            ) {
+
+                retryOnly = true;
+
+                autoSubmitTriggered = true;
+
+                sessionStatus.textContent =
+                    'Submission Pending';
+
+                showNotice(
+                    'Submission status uncertain',
+                    message
+                    + ' Check your coding history or retry the same submission.',
+                    true
+                );
+
+                return;
+
+            }
+
+            // Validation failures before the attempt is claimed.
+            if (getRemainingSeconds() > 0) {
+
+                retryOnly = false;
+
+                lastPayload = null;
+
+                sessionStatus.textContent =
+                    'Active Session';
+
+                showNotice(
+                    'Submission failed',
+                    message
+                );
+
+            } else {
+
+                finishSession(
+                    'Time Completed'
+                );
+
+                showNotice(
+                    'Submission failed',
+                    message
+                    + ' Your practice time has ended.',
+                    true
+                );
+
+            }
+
+        } catch (error) {
+
+            // A network failure does not prove that the
+            // server failed to receive the submission.
+            // Keep the same payload and attempt token.
+            retryOnly = true;
+
+            autoSubmitTriggered = true;
+
+            sessionStatus.textContent =
+                'Submission Pending';
+
+            const timedOut =
+                error.name === 'AbortError';
+
+            showNotice(
+                timedOut
+                    ? 'Evaluation is taking longer than expected'
+                    : 'Connection interrupted',
+
+                'The server may still be processing your submission. '
+                + 'Check your coding history or retry the same submission. '
+                + 'Your attempt timer has not been reset.',
+
+                true
+            );
+
+        } finally {
+
+            clearTimeout(timeout);
+
+            submitting = false;
+
+            setLoading(false);
+
+            updateControls();
+
+            if (!sessionFinished) {
+
+                updateTimerDisplay();
+
+            }
+
+        }
+
+    }
+
+
+    // ==========================================
+    // ACTION BUTTON EVENTS
+    // ==========================================
+
+    submitBtn.addEventListener(
+        'click',
+        function () {
+
+            submitCode(false);
+
+        }
+    );
+
+    skipBtn.addEventListener(
+        'click',
+        function () {
+
+            if (
+                submitting
+                || sessionFinished
+                || retryOnly
+            ) {
+                return;
+            }
+
+            if (
+                confirm(
+                    'End this attempt and view the suggested solution?'
+                )
+            ) {
+
+                submitCode(true);
+
+            }
+
+        }
+    );
+
+    exitBtn.addEventListener(
+        'click',
+        function () {
+
+            if (submitting) {
+                return;
+            }
+
+            if (sessionFinished) {
+
+                window.location.assign(
+                    LIST_URL
+                );
+
+                return;
+
+            }
+
+            if (
+                confirm(
+                    'Exit the coding workspace? '
+                    + 'Your attempt timer will continue running '
+                    + 'and unsaved code may be lost.'
+                )
+            ) {
+
+                window.location.assign(
+                    LIST_URL
+                );
+
+            }
+
+        }
+    );
+
+
+    // ==========================================
+    // START SECURE CODING SESSION
+    // ==========================================
+
+    updateControls();
+
+    startTimer();
+
+})();
+</script>
+
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}

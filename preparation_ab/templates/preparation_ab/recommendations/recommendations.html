@@ -1,0 +1,388 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}Personal Career Roadmap | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="ph-career-page">
+
+    <!-- Page Header -->
+    <header class="ph-career-header">
+
+        <div class="ph-career-header-content">
+
+            <div class="ph-career-badge">
+                <iconify-icon icon="lucide:sparkles"></iconify-icon>
+                {% if roadmap_locked %}
+                    Career Roadmap
+                {% elif recommendation_source == "ai" %}
+                    AI Roadmap
+                {% else %}
+                    Rule-Based Roadmap
+                {% endif %}
+            </div>
+
+            <h1>Personal Career Intelligence</h1>
+
+            <p>
+                Explore personalized career paths and preparation
+                recommendations based on your declared skills
+                and available assessment performance.
+            </p>
+
+        </div>
+
+        <div class="ph-career-header-icon">
+            <iconify-icon icon="lucide:compass"></iconify-icon>
+        </div>
+
+    </header>
+
+
+    {% if roadmap_locked %}
+
+    <!-- Locked Career Roadmap -->
+    <div class="ph-career-locked-wrapper">
+
+        <section class="ph-career-locked-card"
+                 aria-labelledby="roadmap-title">
+
+            <!-- Locked Header -->
+            <div class="ph-career-locked-header">
+
+                <div class="ph-career-lock-icon">
+                    <iconify-icon icon="lucide:lock-keyhole"></iconify-icon>
+                </div>
+
+                <span class="ph-career-locked-badge">
+                    Roadmap Locked
+                </span>
+
+                <h2 id="roadmap-title">
+                    Complete Your Placement Journey
+                </h2>
+
+                <p>
+                    Complete all required preparation rounds
+                    to unlock your personalized career
+                    recommendations.
+                </p>
+
+            </div>
+
+
+            <!-- Preparation Progress -->
+            <div class="ph-career-progress-section">
+
+                <div class="ph-career-progress-label">
+
+                    <span>Your Progress</span>
+
+                    <strong>
+                        {{ completed_count }} / 5 Completed
+                    </strong>
+
+                </div>
+
+                <div class="ph-career-progress-track"
+                     role="progressbar"
+                     aria-label="Placement preparation progress"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     aria-valuenow="{{ progress_percent }}">
+
+                    <div class="ph-career-progress-fill"
+                         style="width:{{ progress_percent }}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Preparation Stages -->
+            <div class="ph-career-stages">
+
+                {% for stage in stages %}
+
+                <div class="ph-career-stage {% if stage.completed %}ph-career-stage-completed{% else %}ph-career-stage-pending{% endif %}">
+
+                    <div class="ph-career-stage-info">
+
+                        <div class="ph-career-stage-icon">
+
+                            {% if stage.completed %}
+
+                            <iconify-icon
+                                icon="lucide:check-circle">
+                            </iconify-icon>
+
+                            {% else %}
+
+                            <iconify-icon
+                                icon="lucide:circle">
+                            </iconify-icon>
+
+                            {% endif %}
+
+                        </div>
+
+                        <span>{{ stage.title }}</span>
+
+                    </div>
+
+                    {% if stage.completed %}
+
+                    <span class="ph-career-stage-status ph-career-status-completed">
+                        Completed
+                    </span>
+
+                    {% else %}
+
+                    <span class="ph-career-stage-status ph-career-status-pending">
+                        Pending
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Continue Preparation -->
+            <div class="ph-career-locked-actions">
+
+                <a href="{{ next_stage.url }}"
+                   class="ph-career-primary-button">
+
+                    Continue Preparation
+
+                    <iconify-icon
+                        icon="lucide:arrow-right">
+                    </iconify-icon>
+
+                </a>
+
+                <a href="{% url 'dashboard' %}"
+                   class="ph-career-back-link">
+
+                    <iconify-icon
+                        icon="lucide:arrow-left">
+                    </iconify-icon>
+
+                    Back to Dashboard
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    {% else %}
+
+
+    <!-- Unlocked Career Roadmap -->
+    <section class="ph-career-recommendations">
+
+        <div class="ph-career-section-header">
+
+            <div>
+
+                <h2>Your Personalized Roadmap</h2>
+
+                <p>
+                    Explore career paths recommended for your
+                    skills and preparation progress.
+                </p>
+
+            </div>
+
+            <div class="ph-career-unlocked-badge">
+
+                <iconify-icon
+                    icon="lucide:check-circle">
+                </iconify-icon>
+
+                Roadmap Unlocked
+
+            </div>
+
+        </div>
+
+
+        {% if recommendation_source == "rule_based" %}
+        <p role="status"
+           style="margin: 0 0 20px; line-height: 1.6;">
+            AI recommendations are currently unavailable.
+            Showing rule-based guidance using your declared
+            skills and available assessment results.
+        </p>
+        {% elif recommendation_source == "ai" %}
+        <p style="margin: 0 0 20px; line-height: 1.6;">
+            AI-generated career guidance based on your
+            declared skills and evaluated performance.
+        </p>
+        {% endif %}
+
+        <!-- Recommendations Grid -->
+        <div class="ph-career-grid">
+
+            {% for recom in recoms %}
+
+            <article class="ph-career-card">
+
+                <div class="ph-career-card-top">
+
+                    <div class="ph-career-card-icon">
+
+                        <iconify-icon
+                            icon="lucide:compass">
+                        </iconify-icon>
+
+                    </div>
+
+                    <span class="ph-career-specialization">
+                        {% if recom.type == "job" %}
+                            Job Role
+                        {% elif recom.type == "test" %}
+                            Practice Test
+                        {% elif recom.type == "path" %}
+                            Career Path
+                        {% else %}
+                            Recommendation
+                        {% endif %}
+                    </span>
+
+                </div>
+
+
+                <h3>{{ recom.title }}</h3>
+
+
+                <!-- Recommendation Reasoning -->
+                <div class="ph-career-reasoning">
+
+                    <div class="ph-career-reasoning-title">
+
+                        <iconify-icon
+                            icon="lucide:message-square">
+                        </iconify-icon>
+
+                        <span>
+                            {% if recommendation_source == "ai" %}
+                                AI Reasoning
+                            {% else %}
+                                Rule-Based Reasoning
+                            {% endif %}
+                        </span>
+
+                    </div>
+
+                    <p>{{ recom.reason }}</p>
+
+                </div>
+
+
+                <!-- Recommendation Action -->
+                <a href="{% if recom.type == 'test' %}{% url 'assessment_list' %}{% else %}{% url 'dashboard' %}{% endif %}"
+                   class="ph-career-primary-button">
+
+                    <iconify-icon
+                        icon="lucide:rocket">
+                    </iconify-icon>
+
+                    {% if recom.type == "test" %}
+                        Explore Assessments
+                    {% else %}
+                        Explore Preparation
+                    {% endif %}
+
+                    <iconify-icon
+                        icon="lucide:arrow-right">
+                    </iconify-icon>
+
+                </a>
+
+            </article>
+
+
+            {% empty %}
+
+
+            <!-- Empty Roadmap State -->
+            <div class="ph-career-empty">
+
+                <div class="ph-career-empty-icon">
+
+                    <iconify-icon
+                        icon="lucide:folder-open">
+                    </iconify-icon>
+
+                </div>
+
+                <h3>Roadmap Initializing...</h3>
+
+                <p>
+                    More preparation data may help build your
+                    career roadmap. Try completing more
+                    assessments or updating your profile.
+                </p>
+
+                <div class="ph-career-empty-actions">
+
+                    <a href="{% url 'profile_edit' %}"
+                       class="ph-career-secondary-button">
+
+                        <iconify-icon
+                            icon="lucide:user-round">
+                        </iconify-icon>
+
+                        Update Skills
+
+                    </a>
+
+                    <a href="{% url 'assessment_list' %}"
+                       class="ph-career-primary-button">
+
+                        <iconify-icon
+                            icon="lucide:clipboard-list">
+                        </iconify-icon>
+
+                        Attend Tests
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}

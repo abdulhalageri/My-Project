@@ -1,0 +1,362 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}Assessment: {{ category.name }} | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="ph-test-page">
+
+    <!-- Assessment Header -->
+    <div class="ph-test-header">
+
+        <div class="ph-test-heading">
+
+            <span class="ph-test-badge">
+                <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+                Active Module · {{ questions|length }} Questions
+            </span>
+
+            <h1>{{ category.name }}</h1>
+
+            <p>Read each question carefully and select the correct answer.</p>
+
+        </div>
+
+        <!-- Countdown Timer -->
+        <div class="ph-test-timer" id="timerCard">
+
+            <div class="ph-test-timer-bg" id="timerBg"></div>
+
+            <iconify-icon
+                icon="lucide:clock"
+                class="ph-test-timer-icon"
+                id="timerIcon">
+            </iconify-icon>
+
+            <div class="ph-test-timer-content">
+
+                <span class="ph-test-timer-label">
+                    Time Remaining
+                </span>
+
+                <span class="ph-test-timer-value" id="timer">
+                    --:--
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="ph-test-progress">
+
+        <div class="ph-test-progress-track">
+
+            <div class="ph-test-progress-bar"
+                 id="progressBar"
+                 style="width: 100%">
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Questions Form -->
+    <form method="POST"
+          id="assessmentForm"
+          class="ph-test-form">
+
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="question_ids"
+               value="{{ question_ids }}">
+
+        <input type="hidden"
+               name="time_taken"
+               id="timeTaken"
+               value="0">
+
+        {% for q in questions %}
+
+        <div class="ph-test-question-card">
+
+            <!-- Question Number -->
+            <div class="ph-test-question-header">
+
+                <span class="ph-test-question-number">
+                    Question {{ forloop.counter }} of {{ questions|length }}
+                </span>
+
+                <div class="ph-test-question-dots" aria-hidden="true">
+
+                    {% for i in questions %}
+
+                    <span class="ph-test-dot {% if forloop.parentloop.counter == forloop.counter %}ph-test-dot-active{% endif %}">
+                    </span>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- Question -->
+            <h3 class="ph-test-question-text"
+                id="question-title-{{ q.id }}">
+                {{ q.text }}
+            </h3>
+
+            <!-- Answer Options -->
+            <div class="ph-test-options"
+                 role="group"
+                 aria-labelledby="question-title-{{ q.id }}">
+
+                <!-- Option A -->
+                <label class="ph-test-option">
+
+                    <input type="radio"
+                           name="question_{{ q.id }}"
+                           value="A"
+                           class="ph-test-radio">
+
+                    <div class="ph-test-option-content">
+
+                        <span class="ph-test-option-letter">A</span>
+
+                        <span class="ph-test-option-text">
+                            {{ q.option_a }}
+                        </span>
+
+                    </div>
+
+                </label>
+
+                <!-- Option B -->
+                <label class="ph-test-option">
+
+                    <input type="radio"
+                           name="question_{{ q.id }}"
+                           value="B"
+                           class="ph-test-radio">
+
+                    <div class="ph-test-option-content">
+
+                        <span class="ph-test-option-letter">B</span>
+
+                        <span class="ph-test-option-text">
+                            {{ q.option_b }}
+                        </span>
+
+                    </div>
+
+                </label>
+
+                <!-- Option C -->
+                <label class="ph-test-option">
+
+                    <input type="radio"
+                           name="question_{{ q.id }}"
+                           value="C"
+                           class="ph-test-radio">
+
+                    <div class="ph-test-option-content">
+
+                        <span class="ph-test-option-letter">C</span>
+
+                        <span class="ph-test-option-text">
+                            {{ q.option_c }}
+                        </span>
+
+                    </div>
+
+                </label>
+
+                <!-- Option D -->
+                <label class="ph-test-option">
+
+                    <input type="radio"
+                           name="question_{{ q.id }}"
+                           value="D"
+                           class="ph-test-radio">
+
+                    <div class="ph-test-option-content">
+
+                        <span class="ph-test-option-letter">D</span>
+
+                        <span class="ph-test-option-text">
+                            {{ q.option_d }}
+                        </span>
+
+                    </div>
+
+                </label>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        <!-- Form Footer -->
+        <div class="ph-test-form-footer">
+
+            <div class="ph-test-submit-info">
+
+                <iconify-icon icon="lucide:info"></iconify-icon>
+
+                <p>Auto-submits when timer reaches zero.</p>
+
+            </div>
+
+            <button id="finishModuleButton"
+                    type="submit"
+                    class="ph-btn-primary ph-test-submit">
+
+                Finish Module
+
+                <iconify-icon icon="lucide:check-circle"></iconify-icon>
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Time Warning Overlay -->
+<div id="timeWarning"
+     class="ph-test-warning">
+
+    <div class="ph-test-warning-message">
+        ⏰ Time is running out!
+    </div>
+
+</div>
+
+<!-- Submission Loading Overlay -->
+<link rel="stylesheet" href="{% static 'css/take-assessment.css' %}">
+
+<div id="assessmentLoading"
+     hidden
+     role="status"
+     aria-live="polite">
+
+    <div class="assessment-loading-panel">
+
+        <div class="assessment-spinner"
+             aria-hidden="true">
+        </div>
+
+        <h2 class="ph-test-loading-title">
+            Analyzing Your Performance
+        </h2>
+
+        <p class="ph-test-loading-description">
+            Preparing your assessment report and personalized feedback...
+        </p>
+
+        <p class="ph-test-loading-note">
+            Please wait. Do not refresh or close this page.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+    const TOTAL_SECONDS = {{ total_time_seconds }};
+    let remaining = TOTAL_SECONDS;
+    let elapsed = 0;
+    const timerEl = document.getElementById('timer');
+    const timerCard = document.getElementById('timerCard');
+    const timerBg = document.getElementById('timerBg');
+    const progressBar = document.getElementById('progressBar');
+    const form = document.getElementById('assessmentForm');
+    const timeTakenInput = document.getElementById('timeTaken');
+    const warningOverlay = document.getElementById('timeWarning');
+    let warned5 = false, warned1 = false;
+    let submitting = false;
+    const loadingOverlay = document.getElementById('assessmentLoading');
+    const finishButton = document.getElementById('finishModuleButton');
+
+    form.addEventListener('submit', (event) => {
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+        submitting = true;
+        clearInterval(interval);
+        warningOverlay.style.opacity = '0';
+        finishButton.disabled = true;
+        form.setAttribute('aria-busy', 'true');
+        loadingOverlay.hidden = false;
+        document.body.style.overflow = 'hidden';
+    });
+
+    // A restored assessment may have stale question IDs; request a fresh set.
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted && submitting) window.location.reload();
+    });
+
+    function formatTime(secs) {
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    timerEl.textContent = formatTime(remaining);
+
+    const interval = setInterval(() => {
+        remaining--;
+        elapsed++;
+        timeTakenInput.value = elapsed;
+
+        timerEl.textContent = formatTime(remaining);
+        progressBar.style.width = `${(remaining / TOTAL_SECONDS) * 100}%`;
+
+        // Color warnings
+        if (remaining <= 60) {
+            timerEl.classList.add('text-red-500');
+            timerCard.classList.add('border-red-500/50');
+            timerBg.style.background = 'rgba(239,35,60,0.15)';
+            if (!warned1) {
+                warned1 = true;
+                warningOverlay.style.opacity = '1';
+                setTimeout(() => warningOverlay.style.opacity = '0', 2000);
+            }
+        } else if (remaining <= 300) {
+            timerEl.classList.add('text-yellow-400');
+            if (!warned5) {
+                warned5 = true;
+                warningOverlay.querySelector('div').textContent = '⚡ 5 minutes remaining!';
+                warningOverlay.style.opacity = '1';
+                setTimeout(() => warningOverlay.style.opacity = '0', 2000);
+            }
+        }
+
+        if (remaining <= 0) {
+            clearInterval(interval);
+            timerEl.textContent = "00:00";
+            form.requestSubmit();
+        }
+    }, 1000);
+</script>
+
+{% endblock %}

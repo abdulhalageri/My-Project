@@ -1,0 +1,374 @@
+
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}Interview Archive | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="ph-archive-page">
+
+    <!-- Page Header -->
+    <div class="ph-archive-header">
+
+        <div>
+            <span class="ph-archive-badge">
+                <iconify-icon icon="lucide:archive"></iconify-icon>
+                Session History
+            </span>
+
+            <h1>Interview Archive</h1>
+
+            <p>
+                Review your performance, watch recordings, and check AI
+                feedback from your previous sessions.
+            </p>
+        </div>
+
+        <a href="{% url 'mock_interview_list' %}"
+           class="ph-archive-primary">
+            <iconify-icon icon="lucide:plus-circle"></iconify-icon>
+            New Interview
+        </a>
+
+    </div>
+
+    <!-- Interview History -->
+    <div class="ph-archive-card">
+
+        {% if sessions %}
+
+        <div class="ph-archive-table-wrapper">
+
+            <table class="ph-archive-table">
+
+                <thead>
+                    <tr>
+                        <th>Session Details</th>
+                        <th>Status</th>
+                        <th>Score</th>
+                        <th>Metrics</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for session in sessions %}
+
+                    <tr>
+
+                        <!-- Session Details -->
+                        <td data-label="Session Details">
+
+                            <div class="ph-archive-session">
+
+                                <div class="ph-archive-icon {% if session.round_type == 'HR' %}ph-archive-hr{% else %}ph-archive-technical{% endif %}">
+
+                                    {% if session.round_type == 'HR' %}
+                                    <iconify-icon icon="lucide:handshake"></iconify-icon>
+                                    {% else %}
+                                    <iconify-icon icon="lucide:laptop"></iconify-icon>
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="ph-archive-session-info">
+
+                                    <h3>
+                                        {% if not session.title or session.title == 'Untitled Session' %}
+                                            {% if session.round_type == 'Technical' %}
+                                                {% if session.language != 'General' %}
+                                                    {{ session.language }} Technical Interview
+                                                {% else %}
+                                                    Technical Interview
+                                                {% endif %}
+                                            {% else %}
+                                                HR Interview
+                                            {% endif %}
+                                        {% else %}
+                                            {{ session.title }}
+                                        {% endif %}
+                                    </h3>
+
+                                    <p>
+                                        {{ session.round_type }} Round
+
+                                        {% if session.round_type == 'Technical' and session.evaluation_status != 'legacy' %}
+                                            &bull; {{ session.language }}
+                                        {% endif %}
+
+                                        &bull;
+                                        {{ session.created_at|date:"M d, Y" }}
+                                    </p>
+
+                                    {% if session.recording %}
+
+                                    <span class="ph-archive-recording">
+                                        <iconify-icon icon="lucide:video"></iconify-icon>
+                                        Recording
+                                    </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <!-- Session Status -->
+                        <td data-label="Status">
+
+                            {% if session.status == 'Failed' or session.evaluation_status == 'terminated' %}
+
+                            <span class="ph-archive-status ph-archive-interrupted">
+                                <span class="ph-archive-dot"></span>
+                                Terminated
+                            </span>
+
+                            {% elif session.evaluation_status == 'unavailable' %}
+
+                            <span class="ph-archive-status ph-archive-interrupted">
+                                <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                                Evaluation Unavailable
+                            </span>
+
+                            {% elif session.evaluation_status == 'pending' %}
+
+                            <span class="ph-archive-status ph-archive-interrupted">
+                                <iconify-icon icon="lucide:clock"></iconify-icon>
+                                Evaluation Pending
+                            </span>
+
+                            {% elif session.status == 'Completed' %}
+
+                            <span class="ph-archive-status ph-archive-completed">
+                                <span class="ph-archive-dot"></span>
+                                Completed
+                            </span>
+
+                            {% else %}
+
+                            <span class="ph-archive-status ph-archive-interrupted">
+                                <span class="ph-archive-dot"></span>
+                                Interrupted
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Score -->
+                        <td data-label="Score">
+
+                            {% if session.status == 'Failed' or session.evaluation_status == 'terminated' %}
+
+                            <div class="ph-archive-score">
+                                <strong class="ph-archive-score-low">0</strong>
+                                <span>/100</span>
+                            </div>
+
+                            {% elif session.evaluation_status == 'unavailable' or session.evaluation_status == 'pending' %}
+
+                            <div class="ph-archive-score">
+                                <span title="No evaluation score assigned">
+                                    Not evaluated
+                                </span>
+                            </div>
+
+                            {% elif session.evaluation_status == 'completed' %}
+
+                            <div class="ph-archive-score">
+
+                                <strong class="{% if session.score >= 70 %}ph-archive-score-good{% elif session.score >= 40 %}ph-archive-score-average{% else %}ph-archive-score-low{% endif %}">
+                                    {{ session.score }}
+                                </strong>
+
+                                <span>/100</span>
+
+                            </div>
+
+                            {% elif session.evaluation_status == 'legacy' %}
+
+                            <div class="ph-archive-score">
+
+                                <strong>
+                                    {{ session.score }}
+                                </strong>
+
+                                <span>/100</span>
+
+                            </div>
+
+                            <small>Previous Score</small>
+
+                            {% else %}
+
+                            <div class="ph-archive-score">
+                                <span>Not evaluated</span>
+                            </div>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Metrics -->
+                        <td data-label="Metrics">
+
+                            <div class="ph-archive-metrics">
+
+                                {% if session.total_questions > 0 %}
+
+                                <span>
+                                    <iconify-icon icon="lucide:list-checks"></iconify-icon>
+
+                                    {{ session.attempted_questions }}/{{ session.total_questions }} Attempted
+                                </span>
+
+                                {% endif %}
+
+                                {% if session.evaluation_status == 'completed' %}
+
+                                <span>
+                                    <iconify-icon icon="lucide:check-circle"></iconify-icon>
+
+                                    {{ session.correct_answers }} Correct
+                                </span>
+
+                                <span>
+                                    <iconify-icon icon="lucide:circle-minus"></iconify-icon>
+
+                                    {{ session.partially_correct_answers }} Partial
+                                </span>
+
+                                <span>
+                                    <iconify-icon icon="lucide:x-circle"></iconify-icon>
+
+                                    {{ session.incorrect_answers }} Incorrect
+                                </span>
+
+                                <span>
+                                    <iconify-icon icon="lucide:circle-help"></iconify-icon>
+
+                                    {{ session.unanswered_questions }} Unanswered
+                                </span>
+
+                                {% endif %}
+
+                                <span>
+                                    <iconify-icon icon="lucide:zap"
+                                        class="ph-archive-pace-icon">
+                                    </iconify-icon>
+
+                                    {{ session.wpm }} WPM
+                                </span>
+
+                                <span>
+                                    <iconify-icon icon="lucide:message-square"
+                                        class="ph-archive-filler-icon">
+                                    </iconify-icon>
+
+                                    {{ session.filler_count }} Fillers
+                                </span>
+
+                            </div>
+
+                        </td>
+
+                        <!-- Actions -->
+                        <td data-label="Actions">
+
+                            <div class="ph-archive-actions">
+
+                                <!-- View Result -->
+                                <a href="{% url 'mock_interview_result' session.id %}"
+                                   class="ph-archive-action ph-archive-view"
+                                   title="View Results"
+                                   aria-label="View Results">
+
+                                    <iconify-icon icon="lucide:eye"></iconify-icon>
+
+                                </a>
+
+                                <!-- Delete Session -->
+                                <form action="{% url 'delete_mock_interview' session.id %}"
+                                      method="POST"
+                                      class="delete-form">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="ph-archive-action ph-archive-delete"
+                                            title="Delete Session"
+                                            aria-label="Delete Session">
+
+                                        <iconify-icon icon="lucide:trash-2"></iconify-icon>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="ph-archive-empty">
+
+            <div class="ph-archive-empty-icon">
+                <iconify-icon icon="lucide:video"></iconify-icon>
+            </div>
+
+            <h2>No interviews found</h2>
+
+            <p>
+                Start your first mock interview to review your
+                performance and communication skills.
+            </p>
+
+            <a href="{% url 'mock_interview_list' %}"
+               class="ph-archive-primary">
+
+                <iconify-icon icon="lucide:play"></iconify-icon>
+                Start Interview
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/mock-interview-history.js' %}"></script>
+{% endblock %}

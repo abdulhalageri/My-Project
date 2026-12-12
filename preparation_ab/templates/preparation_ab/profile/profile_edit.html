@@ -1,0 +1,412 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}Edit Profile | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="ph-edit-profile-page">
+
+    <!-- Page Header -->
+    <section class="ph-edit-profile-header">
+
+        <div class="ph-edit-profile-badge">
+            <iconify-icon icon="lucide:settings"></iconify-icon>
+            Profile Settings
+        </div>
+
+        <h1>Edit Your Profile</h1>
+
+        <p>
+            Keep your personal, academic and professional
+            information up to date.
+        </p>
+
+        <a href="{% url 'profile' %}"
+           class="ph-edit-back-link">
+            <iconify-icon icon="lucide:arrow-left"></iconify-icon>
+            Back to Profile
+        </a>
+
+    </section>
+
+    <!-- Profile Form -->
+    <form method="POST"
+          enctype="multipart/form-data"
+          class="ph-edit-profile-form">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="ph-edit-form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Basic Information -->
+        <section class="ph-edit-profile-card">
+
+            <div class="ph-edit-section-heading">
+
+                <div class="ph-edit-section-icon ph-edit-icon-green">
+                    <iconify-icon icon="lucide:user-round"></iconify-icon>
+                </div>
+
+                <div>
+                    <h2>Basic Information</h2>
+                    <p>Manage your personal and contact details</p>
+                </div>
+
+                <span class="ph-edit-section-number">01</span>
+
+            </div>
+
+            <div class="ph-edit-fields-grid">
+
+                <div class="ph-edit-field">
+                    <label for="{{ form.first_name.id_for_label }}">
+                        First Name
+                    </label>
+
+                    {{ form.first_name }}
+
+                    {% for error in form.first_name.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="ph-edit-field">
+                    <label for="{{ form.last_name.id_for_label }}">
+                        Last Name
+                    </label>
+
+                    {{ form.last_name }}
+
+                    {% for error in form.last_name.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="ph-edit-field">
+                    <label for="{{ form.email.id_for_label }}">
+                        Email Address
+                    </label>
+
+                    {{ form.email }}
+
+                    {% for error in form.email.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="ph-edit-field">
+                    <label for="{{ form.phone.id_for_label }}">
+                        Phone Number
+                    </label>
+
+                    {{ form.phone }}
+
+                    {% for error in form.phone.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Academic Details -->
+        <section class="ph-edit-profile-card">
+
+            <div class="ph-edit-section-heading">
+
+                <div class="ph-edit-section-icon ph-edit-icon-blue">
+                    <iconify-icon icon="lucide:graduation-cap"></iconify-icon>
+                </div>
+
+                <div>
+                    <h2>Academic Details</h2>
+                    <p>Update your educational qualifications</p>
+                </div>
+
+                <span class="ph-edit-section-number">02</span>
+
+            </div>
+
+            <div class="ph-edit-fields-grid">
+
+                <div class="ph-edit-field">
+                    <label for="{{ form.department.id_for_label }}">
+                        Department
+                    </label>
+
+                    {{ form.department }}
+
+                    {% for error in form.department.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="ph-edit-field">
+                    <label for="{{ form.year_of_passing.id_for_label }}">
+                        Year of Passing
+                    </label>
+
+                    {{ form.year_of_passing }}
+
+                    {% for error in form.year_of_passing.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="ph-edit-field">
+                    <label for="{{ form.cgpa.id_for_label }}">
+                        Current CGPA
+                    </label>
+
+                    {{ form.cgpa }}
+
+                    {% for error in form.cgpa.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Professional Information -->
+        <section class="ph-edit-profile-card">
+
+            <div class="ph-edit-section-heading">
+
+                <div class="ph-edit-section-icon ph-edit-icon-purple">
+                    <iconify-icon icon="lucide:briefcase-business"></iconify-icon>
+                </div>
+
+                <div>
+                    <h2>Professional Information</h2>
+                    <p>Showcase your skills and professional presence</p>
+                </div>
+
+                <span class="ph-edit-section-number">03</span>
+
+            </div>
+
+            <div class="ph-edit-fields-grid">
+
+                <div class="ph-edit-field ph-edit-field-full">
+
+                    <label for="{{ form.bio.id_for_label }}">
+                        About You / Professional Bio
+                    </label>
+
+                    {{ form.bio }}
+
+                    <span class="ph-edit-field-help">
+                        Write a short introduction about yourself
+                        and your career interests.
+                    </span>
+
+                    {% for error in form.bio.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <div class="ph-edit-field ph-edit-field-full">
+
+                    <label for="{{ form.skills.id_for_label }}">
+                        Skills & Expertise
+                    </label>
+
+                    <div class="ph-skills-autocomplete" id="skillsAutocomplete">
+
+                        <!-- Original Django Field -->
+                        <div id="originalSkillsField">
+                            {{ form.skills }}
+                        </div>
+
+                        <!-- Selected Skills -->
+                        <div id="selectedSkills"
+                            class="ph-selected-skills"
+                            hidden>
+                        </div>
+
+                        <!-- Skill Search -->
+                        <div class="ph-skills-search" id="skillsSearch" hidden>
+
+                            <input type="text"
+                                id="skillSearchInput"
+                                placeholder="Search or add a skill..."
+                                autocomplete="off"
+                                aria-label="Search skills"
+                                aria-controls="skillSuggestions"
+                                aria-expanded="false">
+
+                            <div id="skillSuggestions"
+                                class="ph-skill-suggestions"
+                                hidden>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <span class="ph-edit-field-help">
+                        Separate your skills using commas.
+                        Example: Python, Django, SQL, Java
+                    </span>
+
+                    {% for error in form.skills.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <div class="ph-edit-field">
+
+                    <label for="{{ form.linkedin_url.id_for_label }}">
+                        <iconify-icon icon="logos:linkedin-icon"></iconify-icon>
+                        LinkedIn URL
+                    </label>
+
+                    {{ form.linkedin_url }}
+
+                    {% for error in form.linkedin_url.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <div class="ph-edit-field">
+
+                    <label for="{{ form.github_url.id_for_label }}">
+                        <iconify-icon icon="logos:github-icon"></iconify-icon>
+                        GitHub URL
+                    </label>
+
+                    {{ form.github_url }}
+
+                    {% for error in form.github_url.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Profile Picture -->
+        <section class="ph-edit-profile-card">
+
+            <div class="ph-edit-section-heading">
+
+                <div class="ph-edit-section-icon ph-edit-icon-orange">
+                    <iconify-icon icon="lucide:image"></iconify-icon>
+                </div>
+
+                <div>
+                    <h2>Profile Picture</h2>
+                    <p>Personalize your student profile</p>
+                </div>
+
+                <span class="ph-edit-section-number">04</span>
+
+            </div>
+
+            <div class="ph-edit-photo-upload">
+
+                <div class="ph-edit-current-avatar">
+
+                    {% if user.profile_picture %}
+
+                        <img src="{{ user.profile_picture.url }}"
+                             alt="Current profile picture">
+
+                    {% else %}
+
+                        <iconify-icon icon="lucide:user-round"></iconify-icon>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="ph-edit-photo-content">
+
+                    <label for="{{ form.profile_picture.id_for_label }}">
+                        Upload Profile Picture
+                    </label>
+
+                    {{ form.profile_picture }}
+
+                    <p class="ph-edit-field-help">
+                        Square JPG or PNG image, maximum 1 MB recommended.
+                    </p>
+
+                    {% for error in form.profile_picture.errors %}
+                        <p class="ph-edit-field-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Form Actions -->
+        <div class="ph-edit-profile-actions">
+
+            <div class="ph-edit-save-info">
+
+                <iconify-icon icon="lucide:info"></iconify-icon>
+
+                <span>
+                    Save your changes to update your student profile.
+                </span>
+
+            </div>
+
+            <div class="ph-edit-action-buttons">
+
+                <a href="{% url 'profile' %}"
+                   class="ph-edit-cancel-btn">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="ph-edit-save-btn">
+
+                    <iconify-icon icon="lucide:save"></iconify-icon>
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/profile-skills.js' %}" defer></script>
+{% endblock %}

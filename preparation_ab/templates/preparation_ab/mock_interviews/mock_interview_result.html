@@ -1,0 +1,413 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}Interview Result | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+.emerald-theme .ph-ir-answer-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:16px 0;}
+.emerald-theme .ph-ir-answer-grid > div {border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:6px;}
+.emerald-theme .ph-ir-answer-grid strong {font-size:24px;color:#065f46;}
+.emerald-theme .ph-ir-answer-item {border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-top:16px;overflow-wrap:anywhere;}
+.emerald-theme .ph-ir-answer-heading {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:12px;color:#065f46;}
+.emerald-theme .ph-ir-answer-item h4 {font-weight:700;margin-top:12px;}
+.emerald-theme .ph-ir-answer-item p {white-space:pre-wrap;}
+</style>
+<div class="ph-ir-page">
+
+    <!-- Result Header -->
+    <section class="ph-ir-header">
+
+        <div class="ph-ir-badge">
+            <iconify-icon icon="lucide:chart-no-axes-combined"></iconify-icon>
+            Performance Analysis
+        </div>
+
+        <h1>{{ session.round_type }} Round Summary</h1>
+
+        <p>{% if session.round_type == 'Technical' %}{{ session.language }} · {% endif %}{{ session.get_evaluation_status_display }}</p>
+
+    </section>
+
+    <!-- Main Result Card -->
+    <section class="ph-ir-main-card">
+
+        <div class="ph-ir-overview">
+
+            <!-- Overall Score -->
+            <div class="ph-ir-score-section">
+
+                {% if session.evaluation_status == 'completed' or session.evaluation_status == 'legacy' and session.status != 'Failed' %}
+                <div class="ph-ir-score-ring">
+
+                    <svg viewBox="0 0 256 256"
+                         class="ph-ir-score-svg"
+                         aria-hidden="true">
+
+                        <circle
+                            cx="128"
+                            cy="128"
+                            r="120"
+                            fill="none"
+                            stroke="#e2e8f0"
+                            stroke-width="12">
+                        </circle>
+
+                        <circle
+                            cx="128"
+                            cy="128"
+                            r="120"
+                            fill="none"
+                            stroke="#059669"
+                            stroke-width="12"
+                            stroke-linecap="round"
+                            id="scoreBar"
+                            style="stroke-dasharray: 754; stroke-dashoffset: 754;">
+                        </circle>
+
+                    </svg>
+
+                    <div class="ph-ir-score-content">
+
+                        <div class="ph-ir-score-number">
+
+                            <span id="overallScore"
+                                  data-score="{{ session.score }}">
+                                {{ session.score }}
+                            </span>
+
+                            <small>%</small>
+
+                        </div>
+
+                        <span class="ph-ir-score-label">
+                            {% if session.evaluation_status == "legacy" %}Previous Score{% else %}Answer Score{% endif %}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+                <div class="ph-ir-detailed-feedback" role="status">
+                    <h2>{% if session.status == 'Failed' or session.evaluation_status == 'terminated' %}Interview Terminated{% elif session.evaluation_status == 'pending' %}Evaluation Pending{% else %}Evaluation Unavailable{% endif %}</h2>
+                    <p>No answer score assigned.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Performance Statistics -->
+            <div class="ph-ir-stats">
+
+                <!-- Speech Pace -->
+                <div class="ph-ir-stat ph-ir-stat-blue">
+
+                    <div class="ph-ir-stat-icon">
+                        <iconify-icon icon="lucide:activity"></iconify-icon>
+                    </div>
+
+                    <span class="ph-ir-stat-label">
+                        Speech Pace
+                    </span>
+
+                    <strong>
+                        {{ session.wpm }} WPM
+                    </strong>
+
+                </div>
+
+                <!-- Filler Words -->
+                <div class="ph-ir-stat ph-ir-stat-amber">
+
+                    <div class="ph-ir-stat-icon">
+                        <iconify-icon icon="lucide:message-circle"></iconify-icon>
+                    </div>
+
+                    <span class="ph-ir-stat-label">
+                        Filler Words
+                    </span>
+
+                    <strong>
+                        {{ session.filler_count }}
+                    </strong>
+
+                </div>
+
+                <!-- Answer Coverage -->
+                <div class="ph-ir-stat ph-ir-stat-green">
+
+                    <div class="ph-ir-stat-icon">
+                        <iconify-icon icon="lucide:audio-lines"></iconify-icon>
+                    </div>
+
+                    <span class="ph-ir-stat-label">
+                        Answer Coverage
+                    </span>
+
+                    <strong>
+                        {{ session.attempted_questions }}/{{ session.total_questions }}
+                    </strong>
+
+                </div>
+
+                <!-- Security Violations -->
+                <div class="ph-ir-stat {% if session.warnings > 0 %}ph-ir-stat-red{% else %}ph-ir-stat-green{% endif %}">
+
+                    <div class="ph-ir-stat-icon">
+                        <iconify-icon icon="lucide:shield-check"></iconify-icon>
+                    </div>
+
+                    <span class="ph-ir-stat-label">
+                        Security Violations
+                    </span>
+
+                    <strong>
+                        {{ session.warnings }} / 1
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Security Termination Status -->
+        {% if session.status == 'Failed' and session.warnings > 0 %}
+
+        <div class="ph-ir-termination">
+
+            <iconify-icon icon="lucide:shield-alert"></iconify-icon>
+
+            <div>
+
+                <h3>Interview Terminated</h3>
+
+                <p>
+                    Your interview was terminated due to a detected
+                    security violation. Please follow all security
+                    guidelines during your next attempt.
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        {% if session.evaluation_status == 'legacy' %}
+        <section class="ph-ir-detailed-feedback"><p>Previous evaluation: this score was generated using the earlier scoring system and is not a question-wise answer score.</p></section>
+        {% else %}
+        <section class="ph-ir-detailed-feedback">
+            <h2>Answer Summary</h2>
+            <div class="ph-ir-answer-grid">
+                <div><span>Total Questions</span><strong>{{ session.total_questions }}</strong></div>
+                <div><span>Attempted (captured)</span><strong>{{ session.attempted_questions }}</strong></div>
+                <div><span>Correct</span><strong>{% if session.evaluation_status == "completed" %}{{ session.correct_answers }}{% else %}—{% endif %}</strong></div>
+                <div><span>Partially Correct</span><strong>{% if session.evaluation_status == "completed" %}{{ session.partially_correct_answers }}{% else %}—{% endif %}</strong></div>
+                <div><span>Incorrect</span><strong>{% if session.evaluation_status == "completed" %}{{ session.incorrect_answers }}{% else %}—{% endif %}</strong></div>
+                <div><span>Unanswered (not captured)</span><strong>{{ session.unanswered_questions }}</strong></div>
+            </div>
+            <p>Answer marks are separate from estimated speech metrics. AI feedback is based on the captured transcript.</p>
+        </section>
+        {% if session.answer_details %}
+        <section class="ph-ir-detailed-feedback ph-ir-answer-review">
+            <h2>Question-wise Review</h2>
+            {% for item in session.answer_details %}
+            <article class="ph-ir-answer-item">
+                <div class="ph-ir-answer-heading"><h3>Question {{ forloop.counter }}</h3><strong>{{ item.result }}{% if session.evaluation_status == 'completed' %} · {{ item.marks }}/{{ item.max_marks }}{% endif %}</strong></div>
+                <p><strong>{{ item.question }}</strong></p>
+                <h4>Your captured answer</h4>
+                <p>{{ item.answer|default:"No answer captured." }}</p>
+                {% if item.expected_answer %}<h4>Sample answer</h4><p>{{ item.expected_answer }}</p>{% endif %}
+                {% if item.feedback %}<h4>AI feedback</h4><p>{{ item.feedback }}</p>{% endif %}
+            </article>
+            {% endfor %}
+        </section>
+        {% endif %}
+        {% endif %}
+
+        <!-- Performance Feedback -->
+        <div class="ph-ir-feedback-grid">
+
+            <!-- Strengths -->
+            <div class="ph-ir-feedback-card ph-ir-strengths">
+
+                <div class="ph-ir-section-heading">
+
+                    <div class="ph-ir-feedback-icon">
+                        <iconify-icon icon="lucide:check-circle"></iconify-icon>
+                    </div>
+
+                    <h2>Strengths</h2>
+
+                </div>
+
+                <ul>
+
+                    {% for strength in strengths %}
+
+                    <li>
+                        <span class="ph-ir-bullet"></span>
+                        <span>{{ strength }}</span>
+                    </li>
+
+                    {% empty %}
+
+                    <li class="ph-ir-empty">
+                        No strengths could be assessed.
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+            <!-- Areas for Improvement -->
+            <div class="ph-ir-feedback-card ph-ir-improvements">
+
+                <div class="ph-ir-section-heading">
+
+                    <div class="ph-ir-feedback-icon">
+                        <iconify-icon icon="lucide:trending-up"></iconify-icon>
+                    </div>
+
+                    <h2>Areas for Improvement</h2>
+
+                </div>
+
+                <ul>
+
+                    {% for weakness in weaknesses %}
+
+                    <li>
+                        <span class="ph-ir-bullet"></span>
+                        <span>{{ weakness }}</span>
+                    </li>
+
+                    {% empty %}
+
+                    <li class="ph-ir-empty">
+                        No improvement suggestions are available.
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+        </div>
+
+        <!-- Detailed Feedback -->
+        <section class="ph-ir-detailed-feedback">
+
+            <div class="ph-ir-section-heading">
+
+                <div class="ph-ir-detail-icon">
+                    <iconify-icon icon="lucide:message-square"></iconify-icon>
+                </div>
+
+                <h2>Detailed Performance Feedback</h2>
+
+            </div>
+
+            <p>{{ session.feedback }}</p>
+
+        </section>
+
+        <!-- Session Recording -->
+        {% if session.recording %}
+
+        <section class="ph-ir-recording">
+
+            <div class="ph-ir-section-heading">
+
+                <div class="ph-ir-video-icon">
+                    <iconify-icon icon="lucide:video"></iconify-icon>
+                </div>
+
+                <h2>Session Recording</h2>
+
+            </div>
+
+            <p class="ph-ir-recording-description">
+                Review your recorded interview to identify opportunities
+                for improvement.
+            </p>
+
+            <div class="ph-ir-video-player">
+
+                <video
+                    id="sessionRecording"
+                    controls
+                    preload="metadata"
+                    playsinline>
+
+                    <source
+                        src="{{ session.recording.url }}"
+                        type="video/mp4">
+
+                    Your browser does not support the video tag.
+
+                </video>
+
+            </div>
+
+            <!-- Video Error Message -->
+            <p id="videoError"
+               class="ph-ir-video-error hidden">
+
+                Recording could not be loaded.
+                Please check the video file or browser compatibility.
+
+            </p>
+
+        </section>
+
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="ph-ir-actions">
+
+            <a href="{% url 'mock_interview_list' %}"
+               class="ph-btn-primary">
+
+                <iconify-icon icon="lucide:rotate-ccw"></iconify-icon>
+
+                Try Another Round
+
+            </a>
+
+            <a href="{% url 'dashboard' %}"
+               class="ph-btn-secondary">
+
+                <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
+
+                Back to Dashboard
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- Existing Result Page JavaScript -->
+<script src="{% static 'js/mock-interview-result.js' %}"></script>
+
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}

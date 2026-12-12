@@ -1,0 +1,119 @@
+/* =========================================
+   ASSESSMENT LOADING - EMERALD THEME
+========================================= */
+
+/* Hidden State */
+
+#assessmentLoading[hidden] {
+    display: none !important;
+}
+
+/* Loading Overlay */
+
+#assessmentLoading {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(15, 23, 42, 0.55);
+    overflow-y: auto;
+}
+
+/* Loading Panel */
+
+.assessment-loading-panel {
+    width: 100%;
+    max-width: 440px;
+    padding: 36px;
+    background: #ffffff;
+    border: 1px solid #d1fae5;
+    border-radius: 20px;
+    color: #0f172a;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+/* Lightweight Loading Spinner */
+
+.assessment-spinner {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 24px;
+    border: 4px solid #d1fae5;
+    border-top-color: #059669;
+    border-radius: 50%;
+    animation: assessment-spin 0.8s linear infinite;
+}
+
+@keyframes assessment-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Loading Text */
+
+.ph-test-loading-title {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: #0f172a;
+    margin-bottom: 12px;
+}
+
+.ph-test-loading-description {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #475569;
+    margin-bottom: 16px;
+}
+
+.ph-test-loading-note {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 767px) {
+
+    #assessmentLoading {
+        padding: 16px;
+    }
+
+    .assessment-loading-panel {
+        padding: 28px 20px;
+        border-radius: 16px;
+    }
+
+    .assessment-spinner {
+        width: 42px;
+        height: 42px;
+        margin-bottom: 20px;
+    }
+
+    .ph-test-loading-title {
+        font-size: 21px;
+    }
+
+    .ph-test-loading-description {
+        font-size: 14px;
+    }
+
+    .ph-test-loading-note {
+        font-size: 12px;
+    }
+}
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .assessment-spinner {
+        animation: none;
+    }
+}

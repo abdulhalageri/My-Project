@@ -1,0 +1,309 @@
+
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}Coding Tests | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="ph-coding-page">
+
+    <!-- Page Header -->
+    <div class="ph-coding-header">
+
+        <div class="ph-coding-heading">
+
+            <div class="ph-coding-badge">
+                <iconify-icon icon="lucide:code"></iconify-icon>
+                Coding Arena
+            </div>
+
+            <h1>Coding Tests</h1>
+
+            <p>
+                Company-style coding challenges from Infosys,
+                TCS, Accenture & more. Choose your language,
+                solve under pressure, and get AI-powered
+                performance insights.
+            </p>
+
+        </div>
+
+        <!-- Statistics -->
+        <div class="ph-coding-stats">
+
+            <div class="ph-coding-stat">
+                <div class="ph-coding-stat-icon ph-coding-green">
+                    <iconify-icon icon="lucide:circle-check"></iconify-icon>
+                </div>
+
+                <div>
+                    <strong>{{ total_solved }}</strong>
+                    <span>Solved</span>
+                </div>
+            </div>
+
+            <div class="ph-coding-stat">
+                <div class="ph-coding-stat-icon ph-coding-blue">
+                    <iconify-icon icon="lucide:layers"></iconify-icon>
+                </div>
+
+                <div>
+                    <strong>{{ total_problems }}</strong>
+                    <span>Total Problems</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Filters -->
+    <section class="ph-coding-filters">
+
+        <div class="ph-coding-filter-heading">
+            <iconify-icon icon="lucide:sliders-horizontal"></iconify-icon>
+            <h2>Filter Challenges</h2>
+        </div>
+
+        <!-- Company Filters -->
+        <div class="ph-coding-filter-group">
+
+            <p class="ph-coding-filter-label">
+                Company
+            </p>
+
+            <div class="ph-coding-filter-options">
+
+                <a href="{% url 'coding_test_list' %}"
+                   class="ph-coding-filter {% if selected_company == 'All' %}ph-coding-filter-active{% endif %}">
+                    All Companies
+                </a>
+
+                {% for company in companies %}
+
+                <a href="{% url 'coding_test_list' %}?company={{ company }}&difficulty={{ selected_difficulty }}"
+                   class="ph-coding-filter {% if selected_company == company %}ph-coding-filter-active{% endif %}">
+                    {{ company }}
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- Difficulty Filters -->
+        <div class="ph-coding-filter-group">
+
+            <p class="ph-coding-filter-label">
+                Difficulty Level
+            </p>
+
+            <div class="ph-coding-filter-options">
+
+                <a href="{% url 'coding_test_list' %}?company={{ selected_company }}&difficulty=All"
+                   class="ph-coding-filter {% if request.GET.difficulty == 'All' %}ph-coding-filter-active{% endif %}">
+                    All Levels
+                </a>
+
+                <a href="{% url 'coding_test_list' %}?company={{ selected_company }}&difficulty=Basic"
+                   class="ph-coding-filter {% if not request.GET.difficulty or request.GET.difficulty == 'Basic' %}ph-coding-filter-active{% endif %}">
+                    Basic
+                </a>
+
+                <a href="{% url 'coding_test_list' %}?company={{ selected_company }}&difficulty=Intermediate"
+                   class="ph-coding-filter {% if request.GET.difficulty == 'Intermediate' %}ph-coding-filter-active{% endif %}">
+                    Intermediate
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Generate AI Problem -->
+        {% if selected_company != 'All' %}
+
+        <div class="ph-coding-generate-wrapper">
+
+            <a href="{% url 'generate_coding_problem' %}?company={{ selected_company }}&difficulty={{ selected_difficulty|default:'Basic' }}"
+               class="ph-coding-generate">
+
+                <iconify-icon icon="lucide:sparkles"></iconify-icon>
+                Generate New AI Problem
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Challenges Heading -->
+    <div class="ph-coding-section-heading">
+
+        <div>
+            <h2>Available Challenges</h2>
+            <p>Choose a problem and your preferred programming language.</p>
+        </div>
+
+        <a href="{% url 'coding_test_history' %}"
+           class="ph-btn-secondary ph-coding-history-link">
+
+            <iconify-icon icon="lucide:history"></iconify-icon>
+            Submission History
+
+        </a>
+
+    </div>
+
+    <!-- Problems Grid -->
+    <div class="ph-coding-grid">
+
+        {% for problem in problems %}
+
+        <article class="ph-coding-card">
+
+            <!-- Card Icon -->
+            <div class="ph-coding-card-top">
+
+                <div class="ph-coding-problem-icon">
+                    <iconify-icon icon="lucide:code"></iconify-icon>
+                </div>
+
+                {% if problem.id in solved_ids %}
+
+                <span class="ph-coding-solved-tag">
+                    <iconify-icon icon="lucide:circle-check"></iconify-icon>
+                    Solved
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Company and Difficulty -->
+            <div class="ph-coding-tags">
+
+                <span class="ph-coding-company-tag">
+                    <iconify-icon icon="lucide:building-2"></iconify-icon>
+                    {{ problem.company_tag }}
+                </span>
+
+                <span class="ph-coding-difficulty-tag {% if problem.difficulty == 'Basic' %}ph-coding-basic{% else %}ph-coding-intermediate{% endif %}">
+
+                    {{ problem.difficulty }}
+
+                </span>
+
+            </div>
+
+            <!-- Problem Details -->
+            <h3 class="ph-coding-problem-title">
+                {{ problem.title }}
+            </h3>
+
+            <p class="ph-coding-description">
+                {{ problem.description|truncatechars:120 }}
+            </p>
+
+            <!-- Time Limit -->
+            <div class="ph-coding-meta">
+
+                <span class="ph-coding-time">
+                    <iconify-icon icon="lucide:clock"></iconify-icon>
+                    {{ problem.time_limit_minutes }} min
+                </span>
+
+            </div>
+
+            <!-- Language Selection -->
+            <div class="ph-coding-languages">
+
+                <p class="ph-coding-language-label">
+                    <iconify-icon icon="lucide:terminal"></iconify-icon>
+                    Choose Language
+                </p>
+
+                <div class="ph-coding-language-options">
+
+                    {% for lang in languages %}
+
+                    <a href="{% url 'coding_test_session' problem.id %}?lang={{ lang.id }}"
+                       class="ph-coding-language"
+                       title="{{ lang.name }}">
+
+                        <iconify-icon icon="{{ lang.icon }}"></iconify-icon>
+
+                        <span>{{ lang.name }}</span>
+
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <!-- Empty State -->
+        <div class="ph-coding-empty">
+
+            <div class="ph-coding-empty-icon">
+                <iconify-icon icon="lucide:brain-circuit"></iconify-icon>
+            </div>
+
+            <h3>No Problems Found</h3>
+
+            <p>
+                All problems solved or none match your filter.
+                Want to generate a fresh AI-powered challenge?
+            </p>
+
+            <a href="{% url 'generate_coding_problem' %}?company={{ selected_company }}&difficulty={{ selected_difficulty|default:'Basic' }}"
+               class="ph-btn-primary ph-coding-empty-button">
+
+                <iconify-icon icon="lucide:zap"></iconify-icon>
+                Create New AI Challenge
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- History Link -->
+    <div class="ph-coding-bottom">
+
+        <a href="{% url 'coding_test_history' %}"
+           class="ph-btn-secondary ph-coding-history-link">
+
+            <iconify-icon icon="lucide:history"></iconify-icon>
+            View Submission History
+            <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}

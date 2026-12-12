@@ -1,0 +1,115 @@
+
+    /* Styling for Django auto-generated inputs */
+    .form-input {
+        width: 100%;
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 0.75rem !important;
+        padding: 0.75rem 1rem !important;
+        color: white !important;
+        transition: all 0.2s ease;
+    }
+    input[type="password"] {
+        padding-right: 3rem;
+    }
+    .form-input:focus {
+        outline: none !important;
+        border-color: #ef233c !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 0 0 2px rgba(239, 35, 60, 0.2) !important;
+    }
+    select option {
+        background: #09090b;
+        color: rgb(255, 255, 255);
+    }
+
+
+    /* Professional password requirements */
+
+.ph-password-guide {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.ph-password-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: #0f172a;
+}
+
+#password-strength-text {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ph-password-strength {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0 16px;
+}
+
+#password-strength-bar {
+    width: 0;
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.ph-password-rules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.ph-password-rules li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ph-password-rules li::before {
+    content: "○";
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.ph-password-rules li.is-valid::before {
+    content: "✓";
+    color: #059669;
+    font-weight: 700;
+}
+
+#password-match-text {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+#password-match-text:empty {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .ph-password-rules {
+        grid-template-columns: 1fr;
+    }
+
+    .ph-password-guide {
+        padding: 14px;
+    }
+}

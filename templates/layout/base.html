@@ -1,0 +1,211 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PlacementHub | Launch Your Career{% endblock %}</title>
+    
+    <!-- Scripts & Fonts -->
+    <!-- Scripts & Fonts -->
+    <link rel="stylesheet" href="{% static 'css/tailwind.min.css' %}">
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/emerald-theme.min.css' %}">
+    {% block extra_head %}{% endblock %}
+    <style>
+        body, .font-inter, .font-manrope { font-family: 'DM Sans', sans-serif !important; }
+        button, input, select, textarea { font-family: 'DM Sans', sans-serif; }
+    </style>
+</head>
+<body class="{% block body_class %}selection-red bg-black text-white font-inter{% endblock %}">
+    
+    {% block decorative_background %}
+    <!-- Global Background -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-[#1a0505] to-black"></div>
+        <div class="absolute top-0 left-0 w-[1px] h-[1px] bg-transparent stars-1 animate-[animStar_50s_linear_infinite]"></div>
+        <div class="absolute top-0 left-0 w-[2px] h-[2px] bg-transparent stars-2 animate-[animStar_80s_linear_infinite]"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-red-600/5 rounded-full blur-[120px]"></div>
+        <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(circle_at_center,black_40%,transparent_80%)]"></div>
+    </div>
+
+    <!-- Top Blur Header -->
+    <div class="gradient-blur"></div>
+
+    {% endblock %}
+
+    <!-- Navbar -->
+    {% block navbar %}
+    <header class="fixed top-0 left-0 w-full z-50 pt-6 px-4">
+        <nav class="max-w-5xl mx-auto flex items-center justify-between bg-black/60 backdrop-blur-xl border border-white/10 rounded-full px-6 py-3 shadow-2xl">
+            <div class="flex items-center gap-2">
+                <a href="{% url 'home' %}" class="flex items-center gap-2">
+                    <div class="w-5 h-5 bg-[#ef233c] rounded-sm rotate-45"></div>
+                    <span class="text-lg font-bold font-manrope tracking-tight">PlacementHub</span>
+                </a>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-6">
+                {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors">Dashboard</a>
+                <a href="{% url 'assessment_list' %}" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors">Assessments</a>
+                <a href="{% url 'coding_test_list' %}" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors">Coding Tests</a>
+                <a href="{% url 'resume_upload' %}" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors">Resume AI</a>
+                <a href="{% url 'recommendations' %}" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors">Career AI</a>
+                {% else %}
+                <a href="{% url 'home' %}" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors">Home</a>
+                <a href="#features" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors">Features</a>
+                <a href="#about" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors">About</a>
+                {% endif %}
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button type="button"
+                        id="mobileMenuButton"
+                        class="md:hidden text-white p-2"
+                        aria-label="Open navigation menu"
+                        aria-expanded="false"
+                        aria-controls="mobileMenu">
+                    <iconify-icon icon="lucide:menu" class="text-2xl"></iconify-icon>
+                </button>
+                {% if user.is_authenticated %}
+                <div class="hidden md:flex items-center gap-3 pr-4 border-r border-white/10">
+                    <div class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-xs font-bold text-red-500 border border-red-500/30">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                    <span class="text-xs font-medium text-zinc-300">{{ user.first_name|default:user.username }}</span>
+                </div>
+                <form method="POST" action="{% url 'logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="text-sm font-medium text-zinc-400 hover:text-white transition-colors">Log Out</button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}" class="hidden md:block text-sm font-medium text-zinc-300 hover:text-white">Log In</a>
+                <a href="{% url 'register' %}" class="group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-white/5 px-6 py-2 transition-transform active:scale-95">
+                    <span class="absolute inset-0 border border-white/10 rounded-full"></span>
+                    <span class="absolute inset-[-100%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,transparent_0%,transparent_75%,#ef233c_100%)] opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    <span class="absolute inset-[1px] rounded-full bg-black"></span>
+                    <span class="relative z-10 flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                        Get Started <iconify-icon icon="lucide:arrow-right" class="w-3 h-3 group-hover:translate-x-0.5 transition-transform"></iconify-icon>
+                    </span>
+                </a>
+                {% endif %}
+            </div>
+        </nav>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu"
+            class="hidden md:hidden max-w-5xl mx-auto mt-2 bg-zinc-900 border border-white/10 rounded-2xl p-5 shadow-2xl">
+
+            <div class="flex flex-col gap-4">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}">Dashboard</a>
+                    <a href="{% url 'assessment_list' %}">Assessments</a>
+                    <a href="{% url 'coding_test_list' %}">Coding Tests</a>
+                    <a href="{% url 'resume_upload' %}">Resume AI</a>
+                    <a href="{% url 'recommendations' %}">Career AI</a>
+                    <a href="{% url 'mock_interview_list' %}">Mock Interviews</a>
+                {% else %}
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'login' %}">Log In</a>
+                    <a href="{% url 'register' %}">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    {% endblock %}
+    <main class="relative z-10 pt-24 min-h-screen">
+        {% if messages %}
+        <div class="fixed top-24 right-6 z-[60] flex flex-col gap-3 pointer-events-none">
+            {% for message in messages %}
+            <div class="animate-fade-up pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-zinc-900/80 backdrop-blur-lg border {% if message.tags == 'success' %}border-green-500/50 text-green-200{% elif message.tags == 'error' %}border-red-500/50 text-red-200{% else %}border-blue-500/50 text-blue-200{% endif %} shadow-2xl"
+                {% if message.tags == 'success' %}data-auto-dismiss="true"{% endif %}>
+
+                <iconify-icon icon="{% if message.tags == 'success' %}lucide:check-circle{% elif message.tags == 'error' %}lucide:alert-circle{% else %}lucide:info{% endif %}" class="text-xl"></iconify-icon>
+
+                <span class="text-sm font-medium">{{ message }}</span>
+
+            </div>
+            {% endfor %}
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('[data-auto-dismiss="true"]').forEach(function (message) {
+                    setTimeout(function () {
+                        message.remove();
+                    }, 5000);
+                });
+            });
+        </script>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    {% block footer %}
+    <footer class="bg-black border-t border-zinc-900 pt-10 pb-6 relative overflow-hidden z-10">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-8 relative z-10">
+            <div class="col-span-2">
+                <div class="flex items-center gap-2 mb-6">
+                    <div class="w-5 h-5 bg-[#ef233c] rounded-sm rotate-45"></div>
+                    <span class="text-2xl font-bold font-manrope tracking-tight">PlacementHub</span>
+                </div>
+                <p class="text-zinc-400 max-w-xs leading-relaxed">Empowering students and aspiring professionals with AI-driven tools for smarter career preparation and placement success.</p>
+                <!-- Developer Profile -->
+                <div class="flex items-center gap-4 mt-6">
+                    <div class="w-14 h-14 shrink-0 rounded-full bg-zinc-900 border border-red-500/40 flex items-center justify-center">
+                        <iconify-icon icon="lucide:user-round" class="text-2xl text-white" aria-hidden="true"></iconify-icon>
+                    </div>
+                    <div>
+                        <p class="text-lg font-semibold font-manrope text-white">Abdul H</p>
+                        <p class="text-sm text-zinc-400 mt-1">Software Engineer</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="text-xs font-bold text-[#ef233c] uppercase tracking-widest mb-6">Platform</h4>
+                <ul class="space-y-4 text-zinc-400 text-sm">
+                    <li><a href="{% url 'assessment_list' %}" class="hover:text-white transition-colors">Assessments</a></li>
+                    <li><a href="{% url 'resume_upload' %}" class="hover:text-white transition-colors">Resume Analyzer</a></li>
+                    <li><a href="{% url 'recommendations' %}" class="hover:text-white transition-colors">Career AI</a></li>
+                    <li><a href="{% url 'mock_interview_list' %}" class="hover:text-white transition-colors">Mock Interviews</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="text-xs font-bold text-[#ef233c] uppercase tracking-widest mb-6">Company</h4>
+                <ul class="space-y-4 text-zinc-400 text-sm">
+                    <li><a href="#" class="hover:text-white transition-colors">About Us</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Careers</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Huge Footer Text -->
+        <div class="flex justify-center items-center py-3 opacity-40 pointer-events-none">
+            <h1 class="text-[7vw] leading-none font-bold font-manrope tracking-tighter text-stroke select-none">PLACEMENTHUB</h1>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 border-t border-zinc-900 pt-5 flex flex-col md:flex-row items-center justify-between text-zinc-400 text-[10px] uppercase tracking-widest">
+            <p>&copy; 2026 PlacementHub All rights reserved.</p>
+            <div class="flex gap-6 mt-4 md:mt-0">
+                <a href="#" class="hover:text-zinc-400">Twitter</a>
+                <a href="#" class="hover:text-zinc-400">LinkedIn</a>
+                <a href="#" class="hover:text-zinc-400">GitHub</a>
+            </div>
+        </div>
+    </footer>
+    {% endblock %}
+    <script src="{% static 'js/navigation.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,336 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}Register | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+{% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block footer %}
+{% include "includes/emerald_footer.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12 gap-12 items-start"
+    style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);" id="register-layout">
+    <!-- Left: Form Panel -->
+    <div class="w-full ph-register-form">
+        <div class="mb-12">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-bold uppercase tracking-wider mb-6">
+                Student Registration
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold font-manrope tracking-tight mb-4">Create your account</h1>
+            <p class="text-zinc-500">Create your account to practice skills and prepare for your career.</p>
+        </div>
+
+        <form method="POST" action="{% url 'register' %}" class="space-y-10">
+            {% csrf_token %}
+            <p class="text-sm text-zinc-500">Fields marked with * are required.</p>
+            {% for error in form.non_field_errors %}
+            <p class="text-sm text-red-500" role="alert">{{ error }}</p>
+            {% endfor %}
+
+            <!-- Section 1: Personal -->
+            <div class="space-y-6">
+                <div class="flex items-center gap-4">
+                    <div
+                        class="w-8 h-8 rounded-full bg-red-500/10 flex items-center justify-center text-[#ef233c] text-xs font-bold">
+                        1</div>
+                    <h3 class="text-xl font-bold font-manrope">Personal Information</h3>
+                    <div class="h-px flex-1 bg-zinc-800"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="{{ form.first_name.id_for_label }}"
+                            class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">First Name
+                            *</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                        {% for error in form.first_name.errors %}<p class="text-xs text-red-500 mt-1 font-medium">{{
+                            error }}</p>{% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="space-y-2">
+                        <label for="{{ form.last_name.id_for_label }}"
+                            class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Last Name
+                            *</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                        {% for error in form.last_name.errors %}<p class="text-xs text-red-500 mt-1 font-medium">{{
+                            error }}</p>{% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="{{ form.email.id_for_label }}"
+                            class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Email Address
+                            *</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        {% for error in form.email.errors %}<p class="text-xs text-red-500 mt-1 font-medium">{{ error }}
+                        </p>{% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="space-y-2">
+                        <label for="{{ form.phone.id_for_label }}"
+                            class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Phone Number
+                            *</label>
+                        <div style="position: relative;">
+                            <span style="position: absolute; left: 14px; top: 50%;
+        transform: translateY(-50%); font-weight: 600;
+        color: #065F46; border-right: 1px solid #CBD5E1;
+        padding-right: 12px; pointer-events: none; z-index: 1;">
+                                +91
+                            </span>
+
+                            {{ form.phone }}
+                        </div>
+
+                        <style>
+                            #id_phone {
+                                padding-left: 65px !important;
+                            }
+                        </style>
+
+                        <p class="text-xs text-zinc-500">
+                            Enter your 10-digit Valid mobile number.
+                        </p>
+                        {% if form.phone.errors %}
+                        {% for error in form.phone.errors %}<p class="text-xs text-red-500 mt-1 font-medium">{{ error }}
+                        </p>{% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Academic -->
+            <div class="space-y-6">
+                <div class="flex items-center gap-4">
+                    <div
+                        class="w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-400 text-xs font-bold">
+                        2</div>
+                    <h3 class="text-xl font-bold font-manrope">Academic Details</h3>
+                    <div class="h-px flex-1 bg-zinc-800"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="{{ form.department.id_for_label }}"
+                            class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Department
+                            *</label>
+                        {{ form.department }}
+                        {% if form.department.errors %}
+                        {% for error in form.department.errors %}<p class="text-xs text-red-500 mt-1 font-medium">{{
+                            error }}</p>{% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="space-y-2">
+                        <label for="{{ form.year_of_passing.id_for_label }}"
+                            class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Year of Passing
+                            *</label>
+                        {{ form.year_of_passing }}
+                        {% if form.year_of_passing.errors %}
+                        {% for error in form.year_of_passing.errors %}<p class="text-xs text-red-500 mt-1 font-medium">
+                            {{ error }}</p>{% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Account -->
+            <div class="space-y-6">
+                <div class="flex items-center gap-4">
+                    <div
+                        class="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-400 text-xs font-bold">
+                        3</div>
+                    <h3 class="text-xl font-bold font-manrope">Account Credentials</h3>
+                    <div class="h-px flex-1 bg-zinc-800"></div>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="{{ form.username.id_for_label }}"
+                        class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Username *</label>
+                    {{ form.username }}
+                    <p class="text-xs text-zinc-500">At least 6 characters. Letters, numbers and underscores only.</p>
+                    {% if form.username.errors %}
+                    {% for error in form.username.errors %}<p class="text-xs text-red-500 mt-1 font-medium">{{ error }}
+                    </p>{% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="{{ form.password1.id_for_label }}"
+                            class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Password
+                            *</label>
+                        <div class="relative">
+                            {{ form.password1 }}
+                            <button type="button" aria-label="Toggle password visibility"
+                                onclick="togglePassword('{{ form.password1.id_for_label }}', this)"
+                                class="absolute inset-y-0 right-0 pr-4 flex items-center text-zinc-500 hover:text-white transition-colors">
+                                <iconify-icon icon="lucide:eye" class="text-xl"></iconify-icon>
+                            </button>
+                        </div>
+                        {% if form.password1.errors %}
+                        {% for error in form.password1.errors %}<p class="text-xs text-red-500 mt-1 font-medium">{{
+                            error }}</p>{% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="space-y-2">
+                        <label for="{{ form.password2.id_for_label }}"
+                            class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Confirm Password
+                            *</label>
+                        <div class="relative">
+                            {{ form.password2 }}
+                            <button type="button" aria-label="Toggle password visibility"
+                                onclick="togglePassword('{{ form.password2.id_for_label }}', this)"
+                                class="absolute inset-y-0 right-0 pr-4 flex items-center text-zinc-500 hover:text-white transition-colors">
+                                <iconify-icon icon="lucide:eye" class="text-xl"></iconify-icon>
+                            </button>
+                        </div>
+                        {% if form.password2.errors %}
+                        {% for error in form.password2.errors %}<p class="text-xs text-red-500 mt-1 font-medium">{{
+                            error }}</p>{% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="ph-password-guide">
+                    <div class="ph-password-heading">
+                        <strong>Password requirements</strong>
+                        <span id="password-strength-text" aria-live="polite"></span>
+                    </div>
+
+                    <div class="ph-password-strength">
+                        <div id="password-strength-bar"></div>
+                    </div>
+
+                    <ul class="ph-password-rules">
+                        <li id="rule-length">At least 8 characters</li>
+                        <li id="rule-uppercase">One uppercase letter (A-Z)</li>
+                        <li id="rule-lowercase">One lowercase letter (a-z)</li>
+                        <li id="rule-number">One number (0-9)</li>
+                        <li id="rule-special">One special character (!@#$%)</li>
+                    </ul>
+
+                    <p id="password-match-text" aria-live="polite"></p>
+                </div>
+
+                <script src="{% static 'js/register.js' %}"></script>
+
+
+            </div>
+
+            <!-- Captcha & Submit -->
+            <div class="space-y-8 pt-6">
+                {% if form.captcha %}
+                <div class="flex flex-col items-center">
+                    <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                        {{ form.captcha }}
+                    </div>
+                    {% if form.captcha.errors %}
+                    {% for error in form.captcha.errors %}<p class="text-xs text-red-500 mt-2 font-medium">{{ error }}
+                    </p>{% endfor %}
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="flex flex-col items-center gap-6">
+                    <button type="submit" class="ph-auth-submit">
+                        <span
+                            class="relative z-10 flex items-center justify-center gap-3 text-white font-bold text-sm tracking-wider uppercase">
+                            Create Account <iconify-icon icon="lucide:sparkles"></iconify-icon>
+                        </span>
+                    </button>
+                    <p class="text-zinc-500 text-sm">
+                        Already have an account?
+                        <a href="{% url 'login' %}"
+                            class="text-white font-bold hover:text-[#ef233c] transition-colors ml-1">Log In</a>
+                    </p>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Right: Perks Panel -->
+    <div class="w-full ph-register-perks">
+        <div class="ph-register-perks-card">
+            <div class="relative z-10">
+                <h2 class="text-3xl font-bold font-manrope mb-8">Start Your Journey</h2>
+
+                <div class="space-y-8">
+                    <div class="flex gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center text-[#ef233c] shrink-0">
+                            <iconify-icon icon="lucide:briefcase" class="text-2xl"></iconify-icon>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white mb-1">AI Resume Analysis</h4>
+                            <p class="text-zinc-500 text-sm">Get feedback on your resume and identify areas for
+                                improvement.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 shrink-0">
+                            <iconify-icon icon="lucide:bar-chart-3" class="text-2xl"></iconify-icon>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white mb-1">Aptitude &amp; Coding Practice</h4>
+                            <p class="text-zinc-500 text-sm">Build problem-solving skills with practice assessments and
+                                coding challenges.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 shrink-0">
+                            <iconify-icon icon="lucide:target" class="text-2xl"></iconify-icon>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white mb-1">Mock Interviews</h4>
+                            <p class="text-zinc-500 text-sm">Practice technical and HR questions with AI feedback.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-yellow-500/10 flex items-center justify-center text-yellow-400 shrink-0">
+                            <iconify-icon icon="lucide:trophy" class="text-2xl"></iconify-icon>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white mb-1">Career Guidance</h4>
+                            <p class="text-zinc-500 text-sm">Track your preparation progress and explore career
+                                recommendations.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{% static 'css/register.css' %}">
+
+<style>
+    @media (max-width: 1023px) {
+        #register-layout {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+    }
+</style>
+{% endblock %}

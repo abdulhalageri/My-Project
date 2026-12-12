@@ -1,0 +1,141 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}Assessments | PlacementHub{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+    {% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block footer %}
+    {% include "includes/emerald_footer.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="ph-assessment-page">
+
+    <!-- Header -->
+    <div class="ph-assessment-header">
+
+        <span class="ph-assessment-badge">
+            <iconify-icon icon="lucide:clipboard-check"></iconify-icon>
+            Skill Evaluation
+        </span>
+
+        <h1>Preparation Assessments</h1>
+
+        <p>
+            Timed tests to strengthen your placement preparation.
+            Each question has a 1-minute time limit — AI generates
+            fresh questions on every attempt.
+        </p>
+
+    </div>
+
+    <!-- Category Grid -->
+    <div class="ph-assessment-grid">
+
+        {% for item in category_data %}
+
+        <div class="ph-assessment-card">
+
+            <!-- Category Icon -->
+            <div class="ph-assessment-icon
+                {% if 'Quant' in item.category.name %}ph-icon-blue
+                {% elif 'Logi' in item.category.name %}ph-icon-orange
+                {% elif 'Repo' in item.category.name %}ph-icon-purple
+                {% elif 'Verbal' in item.category.name %}ph-icon-green
+                {% else %}ph-icon-red{% endif %}">
+
+                {% if "Quant" in item.category.name %}
+                    <iconify-icon icon="lucide:calculator"></iconify-icon>
+                {% elif "Logi" in item.category.name %}
+                    <iconify-icon icon="lucide:lightbulb"></iconify-icon>
+                {% elif "Repo" in item.category.name %}
+                    <iconify-icon icon="lucide:chart-no-axes-combined"></iconify-icon>
+                {% elif "Verbal" in item.category.name %}
+                    <iconify-icon icon="lucide:message-circle"></iconify-icon>
+                {% else %}
+                    <iconify-icon icon="lucide:clipboard-list"></iconify-icon>
+                {% endif %}
+
+            </div>
+
+            <!-- Category Name -->
+            <h3>{{ item.category.name }}</h3>
+
+            <!-- Description -->
+            <p class="ph-assessment-description">
+                {{ item.category.description|default:"Focused mock test to evaluate your fundamental speed and accuracy in this segment." }}
+            </p>
+
+            <!-- Time & Question Info -->
+            <div class="ph-assessment-info">
+
+                <div class="ph-assessment-info-item">
+                    <iconify-icon
+                        icon="lucide:help-circle"
+                        style="color: #2563eb;">
+                    </iconify-icon>
+
+                    <span>{{ item.num_questions }} Qs</span>
+                </div>
+
+                <div class="ph-assessment-info-item">
+                    <iconify-icon
+                        icon="lucide:clock"
+                        style="color: #d97706;">
+                    </iconify-icon>
+
+                    <span>{{ item.total_time_minutes }} min</span>
+                </div>
+
+                <div class="ph-assessment-info-item">
+                    <iconify-icon
+                        icon="lucide:sparkles"
+                        style="color: #9333ea;">
+                    </iconify-icon>
+
+                    <span>AI Fresh</span>
+                </div>
+
+            </div>
+
+            <!-- Start Assessment -->
+            <a href="{% url 'take_assessment' item.category.id %}"
+               class="ph-btn-primary ph-assessment-start">
+
+                Start Assessment
+
+                <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+
+            </a>
+
+        </div>
+
+        {% empty %}
+
+        <!-- Empty State -->
+        <div class="ph-assessment-empty">
+
+            <iconify-icon icon="lucide:clipboard-x"></iconify-icon>
+
+            <h3>No assessments available</h3>
+
+            <p>
+                No assessments are available at this time.
+                Please check back later.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+{% endblock %}
