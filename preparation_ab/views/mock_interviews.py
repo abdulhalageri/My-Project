@@ -443,7 +443,7 @@ Questions and answers:
                 for attempt in range(2):
                     try:
                         response = gemini_client.models.generate_content(
-                            model=GEMINI_MODEL_FLASH,
+                            model="gemini-3.1-flash-lite",
                             contents=prompt,
                             config={
                                 'response_mime_type': 'application/json',
