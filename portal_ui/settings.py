@@ -212,3 +212,37 @@ if SUPABASE_STORAGE_ENABLED:
         "BACKEND": "preparation_ab.cloud_storage.PrivateCloudStorage",
         "OPTIONS": storage_options,
     }
+
+
+# Production configuration safeguards
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+X_FRAME_OPTIONS = "DENY"
+
+if not DEBUG:
+    if len(SECRET_KEY) < 50:
+        raise ImproperlyConfigured("Configure a strong DJANGO_SECRET_KEY")
+
+    if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+        raise ImproperlyConfigured("PostgreSQL is required in production")
+
+    if not BREVO_API_KEY or not DEFAULT_FROM_EMAIL:
+        raise ImproperlyConfigured("Brevo email configuration is required")
+
+    if not REDIS_URL:
+        raise ImproperlyConfigured("Redis is required in production")
+
+    if not RECAPTCHA_PUBLIC_KEY or not RECAPTCHA_PRIVATE_KEY:
+        raise ImproperlyConfigured("Configure production reCAPTCHA keys")
+
+    if "*" in ALLOWED_HOSTS:
+        raise ImproperlyConfigured("Configure explicit allowed hosts")
