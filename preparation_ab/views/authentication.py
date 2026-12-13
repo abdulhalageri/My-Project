@@ -142,7 +142,7 @@ def register_view(request):
 
 def verify_registration_otp_view(request):
     from django.contrib.auth import get_user_model
-    from django.db import transaction, IntegrityError
+    from django.db import connection, transaction, IntegrityError
     from django.utils import timezone
     from ..models import AuthEmailChallenge
     from ..email_otp_service import consume_challenge, issue_challenge
@@ -200,6 +200,20 @@ def verify_registration_otp_view(request):
                     User = get_user_model()
 
                     phone = payload["phone"]
+
+                    if connection.vendor == "postgresql":
+                        keys = sorted([
+                            "placementhub:register:phone:" + phone,
+                            "placementhub:register:email:" + payload["email"].lower(),
+                        ])
+
+                        with connection.cursor() as cursor:
+                            for key in keys:
+                                cursor.execute(
+                                    "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                                    [key],
+                                )
+
                     variants = [
                         phone,
                         "+91" + phone,

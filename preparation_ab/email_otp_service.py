@@ -64,13 +64,21 @@ def send_email_otp(email, otp, purpose):
 
 
 from datetime import timedelta
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 from .models import AuthEmailChallenge
 
 
+@transaction.atomic
 def issue_challenge(request, email, purpose, payload):
     email = email.strip().lower()
+
+    if connection.vendor == "postgresql":
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                [f"placementhub:otp:{purpose}:{email}"],
+            )
 
     if not request.session.session_key:
         request.session.create()

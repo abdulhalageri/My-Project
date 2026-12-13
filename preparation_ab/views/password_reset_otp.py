@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -36,6 +36,7 @@ def forgot_password_view(request):
             )
 
         request.session.pop("password_reset_verified", None)
+        request.session.pop("password_reset_display_deadline", None)
         request.session.pop("password_reset_challenge", None)
         request.session.cycle_key()
 
@@ -110,32 +111,36 @@ def verify_password_reset_otp_view(request):
     if request.method == "POST":
 
         if request.POST.get("action") == "resend":
-            if challenge and challenge.payload:
-                User = get_user_model()
+            User = get_user_model()
 
-                user = User.objects.filter(
-                    pk=challenge.payload.get("user_id"),
-                    email__iexact=email,
-                    is_active=True,
-                    is_staff=False,
-                    is_superuser=False,
-                ).first()
+            users = list(
+                User.objects.filter(email__iexact=email)[:2]
+            )
+
+            if len(users) == 1:
+                user = users[0]
 
                 if (
-                    user
+                    user.is_active
                     and user.has_usable_password()
-                    and account_fingerprint(user) == challenge.payload.get("fingerprint")
-                    and challenge.created_at >= timezone.now() - timedelta(minutes=15)
+                    and not user.is_staff
+                    and not user.is_superuser
                 ):
+                    payload = {
+                        "user_id": user.pk,
+                        "fingerprint": account_fingerprint(user),
+                    }
+
                     new_id, message = issue_challenge(
                         request,
                         email,
                         "password_reset",
-                        challenge.payload.copy(),
+                        payload,
                     )
 
                     if new_id:
                         request.session["password_reset_challenge"] = new_id
+                        request.session.pop("password_reset_display_deadline", None)
 
             messages.info(
                 request,
