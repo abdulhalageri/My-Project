@@ -462,6 +462,16 @@ def delete_resume(request, resume_id):
             # Delete file using its configured storage backend.
 
             if resume.file and resume.file.name:
+                shared_reference = ResumeUpload.objects.filter(
+                    file=resume.file.name
+                ).exclude(pk=resume.pk).exists()
+
+                if shared_reference:
+                    return JsonResponse({
+                        'status': 'error',
+                        'message': 'Resume reference conflict. Please contact support.',
+                    }, status=409)
+
                 resume.file.delete(save=False)
 
             # Delete Database Record

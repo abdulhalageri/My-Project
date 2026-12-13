@@ -873,8 +873,13 @@ def delete_mock_interview(request, session_id):
                     recording=session.recording.name
                 ).exclude(pk=session.pk).exists()
 
-                if not shared_reference:
-                    session.recording.delete(save=False)
+                if shared_reference:
+                    return JsonResponse({
+                        'status': 'error',
+                        'message': 'Recording reference conflict. Please contact support.',
+                    }, status=409)
+
+                session.recording.delete(save=False)
 
             session.delete()
 
