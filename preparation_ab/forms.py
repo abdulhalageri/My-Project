@@ -14,35 +14,35 @@ class RegisterForm(UserCreationForm):
         'class': 'form-input',
         'placeholder': 'Email Address'
     }))
-    
+
     first_name = forms.CharField(
-        max_length=100, 
+        max_length=100,
         validators=[RegexValidator(r'^[a-zA-Z\s]+$', 'First name should only contain alphabets.')],
         widget=forms.TextInput(attrs={
             'class': 'form-input',
             'placeholder': 'First Name'
         })
     )
-    
+
     last_name = forms.CharField(
-        max_length=100, 
+        max_length=100,
         validators=[RegexValidator(r'^[a-zA-Z\s]+$', 'Last name should only contain alphabets.')],
         widget=forms.TextInput(attrs={
             'class': 'form-input',
             'placeholder': 'Last Name'
         })
     )
-    
+
     phone = forms.CharField(
-        max_length=15, 
-        required=False, 
-        validators=[RegexValidator(r'^\d+$', 'Phone number should only contain numeric digits.')],
+        max_length=10,
+        required=True,
+        validators=[RegexValidator(r'^[6-9][0-9]{9}$', 'Enter a valid 10-digit Indian mobile number.')],
         widget=forms.TextInput(attrs={
             'class': 'form-input',
-            'placeholder': 'Phone Number'
+            'placeholder': '9876543210', 'inputmode': 'numeric', 'maxlength': '10'
         })
     )
-    
+
     department = forms.ChoiceField(
         choices=[('', 'Select Department')] + list(CustomUser.DEPARTMENT_CHOICES),
         required=False,
@@ -50,7 +50,7 @@ class RegisterForm(UserCreationForm):
             'class': 'form-input',
         })
     )
-    
+
     year_of_passing = forms.TypedChoiceField(
         choices=[('', 'Year of Passing')] + [
             (year, str(year)) for year in range(2020, 2036)
@@ -75,9 +75,9 @@ class RegisterForm(UserCreationForm):
         super().__init__(*args, **kwargs)
         self.fields['username'].widget.attrs.pop('autofocus', None)
         self.fields['username'].widget.attrs.update({'class': 'form-input', 'placeholder': 'Username'})
-        self.fields['username'].validators.append(RegexValidator(r'^[a-zA-Z0-9]+$', 'Username should be alphanumeric.'))
+        self.fields['username'].validators.append(RegexValidator(r'^[a-zA-Z0-9_]+$', 'Use letters, numbers and underscores only.'))
         self.fields['username'].validators.append(MinLengthValidator(6, 'Username must be at least 6 characters long.'))
-        
+
         # UserCreationForm (v6.0+) uses password1 and password2
         # We need to style them too
         if 'password1' in self.fields:
@@ -99,6 +99,28 @@ class RegisterForm(UserCreationForm):
             if not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
                 raise ValidationError("Password must contain at least one special character.")
         return password
+
+
+    def clean_phone(self):
+        from django.contrib.auth import get_user_model
+        from django.core.exceptions import ValidationError
+
+        phone = self.cleaned_data.get("phone", "").strip()
+
+        variants = [
+            phone,
+            "+91" + phone,
+            "91" + phone,
+            "0" + phone,
+        ]
+
+        if get_user_model().objects.filter(phone__in=variants).exists():
+            raise ValidationError(
+                "This mobile number is already registered."
+            )
+
+        return phone
+
 
 
 class LoginForm(AuthenticationForm):

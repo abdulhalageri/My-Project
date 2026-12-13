@@ -146,3 +146,15 @@ SECURE_SSL_REDIRECT = not DEBUG
 
 # Enable HSTS only in production
 SECURE_HSTS_SECONDS = 31536000 if not DEBUG else 0
+
+# PlacementHub email OTP configuration
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "")
+
+EMAIL_BACKEND = (
+    "preparation_ab.brevo_email_backend.BrevoEmailBackend"
+    if BREVO_API_KEY and DEFAULT_FROM_EMAIL
+    else "django.core.mail.backends.console.EmailBackend"
+    if DEBUG
+    else "django.core.mail.backends.dummy.EmailBackend"
+)

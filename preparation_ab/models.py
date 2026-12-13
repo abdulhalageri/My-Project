@@ -375,3 +375,22 @@ class InterviewQuestionHistory(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.round_type} - {self.language}"
+
+
+
+class AuthEmailChallenge(models.Model):
+    challenge_id = models.CharField(max_length=64, unique=True)
+    email = models.EmailField(db_index=True)
+    purpose = models.CharField(max_length=20)
+    session_key = models.CharField(max_length=64)
+    otp_hash = models.CharField(max_length=64)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    is_used = models.BooleanField(default=False)
+    payload = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["email", "purpose", "created_at"]),
+        ]

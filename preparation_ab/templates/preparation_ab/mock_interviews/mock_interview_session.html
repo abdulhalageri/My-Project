@@ -1,7 +1,7 @@
 {% extends "layout/base.html" %}
 {% load static %}
 
-{% block title %}{{ round_type }} Session | PlacementHub{% endblock %}
+{% block title %}PlacementHub | AI-Powered Career Preparation{% endblock %}
 
 {% block extra_head %}
 <!-- YOLOv8 SERVER PROCTORING -->
@@ -496,8 +496,8 @@
     async function verifySecurityInference() {
         try {
             const canvas = document.createElement('canvas');
-            canvas.width = 320;
-            canvas.height = 240;
+            canvas.width = 640;
+            canvas.height = 480;
 
             const ctx = canvas.getContext('2d');
 
@@ -505,7 +505,7 @@
                 return false;
             }
 
-            ctx.drawImage(video, 0, 0, 320, 240);
+            ctx.drawImage(video, 0, 0, 640, 480);
 
             const response = await fetch("{% url 'proctor_frame' %}", {
                 method: 'POST',
@@ -513,7 +513,7 @@
                     'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'
                 },
                 body: JSON.stringify({
-                    image: canvas.toDataURL('image/jpeg', 0.5)
+                    image: canvas.toDataURL('image/jpeg', 0.85)
                 }),
                 signal: AbortSignal.timeout(15000)
             });
@@ -680,8 +680,8 @@
 
         let scanInProgress = false;
 
-        canvas.width = 320;
-        canvas.height = 240;
+        canvas.width = 640;
+        canvas.height = 480;
 
         if (securityScanInterval !== null) {
             clearInterval(securityScanInterval);
@@ -700,7 +700,7 @@
             try {
                 ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                const imageData = canvas.toDataURL('image/jpeg', 0.5);
+                const imageData = canvas.toDataURL('image/jpeg', 0.85);
 
                 const response = await fetch("{% url 'proctor_frame' %}", {
                     method: 'POST',

@@ -1,0 +1,343 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}PlacementHub | AI-Powered Career Preparation{% endblock %}
+
+{% block body_class %}emerald-theme font-inter{% endblock %}
+
+{% block decorative_background %}{% endblock %}
+
+{% block navbar %}
+{% include "includes/emerald_navbar.html" %}
+{% endblock %}
+
+{% block footer %}
+{% include "includes/emerald_footer.html" %}
+{% endblock %}
+
+
+{% block content %}
+<style>
+.ph-otp-page {
+    min-height: calc(100vh - 85px);
+    padding: 24px 16px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0f172a;
+}
+.ph-otp-card {
+    width: 100%;
+    max-width: 460px;
+    box-sizing: border-box;
+    padding: 24px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(15,23,42,.06);
+}
+.ph-otp-steps {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.ph-otp-step {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #64748b;
+}
+.ph-otp-step.active {
+    background: #047857;
+    color: white;
+}
+.ph-otp-line {
+    height: 2px;
+    flex: 1;
+    background: #e2e8f0;
+}
+.ph-otp-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #64748b;
+}
+.ph-otp-divider {
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    margin: 16px 0;
+}
+.ph-otp-digits {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    gap: 10px;
+    margin: 10px 0 16px;
+}
+.ph-otp-digit {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    height: 46px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #0f172a;
+    text-align: center;
+    font-size: 25px;
+    font-weight: 600;
+}
+.ph-otp-digit:focus {
+    outline: none;
+    border-color: #059669;
+    box-shadow: 0 0 0 3px #d1fae5;
+    background: white;
+}
+.ph-otp-submit {
+    width: 100%;
+    padding: 15px;
+    background: #047857;
+    color: white;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+}
+.ph-otp-submit:hover {
+    background: #065f46;
+}
+.ph-otp-submit:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+.ph-otp-link {
+    background: none;
+    border: 0;
+    color: #047857;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ph-otp-link:disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+@media(max-width:480px) {
+    .ph-otp-card { padding: 22px; }
+    .ph-otp-digits { gap: 6px; }
+    .ph-otp-digit { height: 48px; font-size: 21px; }
+}
+</style>
+
+<div class="emerald-theme font-inter">
+<main class="ph-otp-page">
+    <div class="ph-otp-card">
+
+        <div class="ph-otp-steps">
+            <div class="ph-otp-step active">
+                <iconify-icon icon="lucide:check"></iconify-icon>
+            </div>
+            <div class="ph-otp-line" style="background:#059669;"></div>
+            <div class="ph-otp-step active">2</div>
+            <div class="ph-otp-line"></div>
+            <div class="ph-otp-step">3</div>
+        </div>
+
+        <div class="ph-otp-labels">
+            <span>Registration</span>
+            <span style="color:#047857;font-weight:600;">Verification</span>
+            <span>Complete</span>
+        </div>
+
+        <hr class="ph-otp-divider">
+
+        <div style="display:flex;align-items:center;gap:16px;">
+            <div style="background:#ecfdf5;color:#047857;border-radius:14px;padding:15px;display:flex;">
+                <iconify-icon icon="lucide:mail-check" style="font-size:30px;"></iconify-icon>
+            </div>
+            <div>
+                <h1 style="font-size:22px;font-weight:700;margin:0;">
+                    Email Verification
+                </h1>
+                <p style="font-size:13px;color:#64748b;margin:5px 0 0;">
+                    Step 2 of 3
+                </p>
+            </div>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:16px 0;">
+            <p style="font-size:12px;color:#64748b;margin:0 0 8px;">
+                Verification code sent to
+            </p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <span style="font-size:14px;font-weight:600;overflow-wrap:anywhere;min-width:0;">
+                    {{ email }}
+                </span>
+                <a href="{% url 'register' %}" title="Change email address" aria-label="Change email address" style="color:#047857;">
+                    <iconify-icon icon="lucide:pencil"></iconify-icon>
+                </a>
+            </div>
+        </div>
+
+        <form method="post" id="otp-form">
+            {% csrf_token %}
+
+            <label for="otp-digit-1" style="font-size:14px;font-weight:600;">
+                Enter 6-digit security code
+            </label>
+
+            <input type="hidden" name="otp" id="combined-otp">
+
+            <div class="ph-otp-digits">
+                {% for digit in "123456" %}
+                <input
+                    type="text"
+                    id="otp-digit-{{ digit }}"
+                    class="ph-otp-digit"
+                    inputmode="numeric"
+                    maxlength="6"
+                    autocomplete="{% if forloop.first %}one-time-code{% else %}off{% endif %}"
+                    aria-label="OTP digit {{ digit }}"
+                    placeholder="-"
+                    required>
+                {% endfor %}
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+                <span style="color:#64748b;">Time remaining</span>
+                <strong id="otp-countdown" style="color:#047857;font-variant-numeric:tabular-nums;">
+                    02:00
+                </strong>
+            </div>
+
+            <div style="height:5px;background:#e2e8f0;border-radius:10px;margin-top:10px;overflow:hidden;">
+                <div id="otp-progress" style="height:100%;width:100%;background:#059669;transition:width .3s linear;"></div>
+            </div>
+
+            <button type="submit" id="verify-otp-button" class="ph-otp-submit">
+                Verify &amp; Create Account
+                <iconify-icon icon="lucide:arrow-right" style="vertical-align:middle;margin-left:8px;"></iconify-icon>
+            </button>
+        </form>
+
+        <form method="post" style="text-align:center;margin-top:16px;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="resend">
+            <span style="font-size:14px;color:#64748b;">
+                Didn't receive OTP?
+            </span>
+            <button type="submit" id="resend-otp-button" class="ph-otp-link">
+                Resend OTP
+            </button>
+        </form>
+
+        <hr class="ph-otp-divider">
+
+        <div style="display:flex;align-items:center;justify-content:center;gap:7px;color:#64748b;font-size:12px;">
+            <iconify-icon icon="lucide:lock"></iconify-icon>
+            Secure account verification
+        </div>
+
+    </div>
+</main>
+</div>
+
+<script>
+(function () {
+    const boxes = Array.from(document.querySelectorAll(".ph-otp-digit"));
+    const combined = document.getElementById("combined-otp");
+    const form = document.getElementById("otp-form");
+
+    function distribute(value, start) {
+        const digits = value.replace(/[^0-9]/g, "");
+        for (let i = 0; i < digits.length && start + i < 6; i++) {
+            boxes[start + i].value = digits[i];
+        }
+        boxes[Math.min(start + digits.length, 5)].focus();
+    }
+
+    boxes.forEach(function (box, index) {
+        box.addEventListener("input", function () {
+            const value = box.value.replace(/[^0-9]/g, "");
+            box.value = "";
+
+            if (value.length > 1) {
+                distribute(value, value.length === 6 ? 0 : index);
+            } else {
+                box.value = value;
+                if (value && index < 5) boxes[index + 1].focus();
+            }
+        });
+
+        box.addEventListener("keydown", function (event) {
+            if (event.key === "Backspace" && !box.value && index > 0) {
+                boxes[index - 1].focus();
+            }
+            if (event.key === "ArrowLeft" && index > 0) {
+                boxes[index - 1].focus();
+            }
+            if (event.key === "ArrowRight" && index < 5) {
+                boxes[index + 1].focus();
+            }
+        });
+
+        box.addEventListener("paste", function (event) {
+            event.preventDefault();
+            const value = event.clipboardData.getData("text");
+            distribute(value, value.replace(/[^0-9]/g, "").length === 6 ? 0 : index);
+        });
+    });
+
+    const deadline = {{ otp_expires_ms }};
+    const timer = document.getElementById("otp-countdown");
+    const progress = document.getElementById("otp-progress");
+    const verify = document.getElementById("verify-otp-button");
+    const resend = document.getElementById("resend-otp-button");
+
+    function updateCountdown() {
+        const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+
+        timer.textContent =
+            String(Math.floor(remaining / 60)).padStart(2, "0") + ":" +
+            String(remaining % 60).padStart(2, "0");
+
+        progress.style.width = Math.min(100, remaining / 120 * 100) + "%";
+
+        const urgent = remaining <= 30;
+        timer.style.color = urgent ? "#dc2626" : "#047857";
+        progress.style.background = urgent ? "#dc2626" : "#059669";
+
+        verify.disabled = remaining === 0;
+
+        if (remaining === 0) {
+            timer.textContent = "00:00 - Expired";
+        }
+
+        const cooldown = Math.max(0, remaining - 60);
+        resend.disabled = cooldown > 0;
+        resend.textContent = cooldown > 0
+            ? "Resend in " + cooldown + "s"
+            : "Resend OTP";
+    }
+
+    form.addEventListener("submit", function (event) {
+        combined.value = boxes.map(box => box.value).join("");
+
+        if (!/^[0-9]{6}$/.test(combined.value) || Date.now() >= deadline) {
+            event.preventDefault();
+        }
+    });
+
+    updateCountdown();
+    setInterval(updateCountdown, 250);
+    boxes[0].focus();
+})();
+</script>
+{% endblock %}

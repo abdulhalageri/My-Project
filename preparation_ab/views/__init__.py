@@ -33,3 +33,5 @@ from .coding_tests import coding_test_history
 from .coding_tests import generate_ai_coding_problem
 from .coding_tests import delete_coding_submission
 from .proctoring import proctor_frame
+
+from .authentication import verify_registration_otp_view

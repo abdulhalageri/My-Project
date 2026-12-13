@@ -1,7 +1,15 @@
+from .views import password_reset_otp
 from django.urls import path
 from . import views
 
 urlpatterns = [
+
+    path('forgot-password/', password_reset_otp.forgot_password_view, name='forgot_password'),
+    path('forgot-password/verify-email/', password_reset_otp.verify_password_reset_otp_view, name='verify_password_reset_otp'),
+    path('forgot-password/reset/', password_reset_otp.reset_password_view, name='reset_password'),
+
+    path("register/verify-email/", views.verify_registration_otp_view, name="verify_registration_otp"),
+
     path('', views.home, name='home'),
     path('login/', views.login_view, name='login'),
     path('register/', views.register_view, name='register'),
