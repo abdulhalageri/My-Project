@@ -183,7 +183,7 @@ def recommendation_view(request):
         f"{skills}|{department}|{performance_summary}".encode()
     ).hexdigest()
 
-    cache_key = f"career_recoms_v3_{request.user.pk}_{fingerprint}"
+    cache_key = f"career_recoms_v5_{request.user.pk}_{fingerprint}"
 
     cached_recoms = cache.get(cache_key)
 
@@ -391,6 +391,30 @@ def recommendation_view(request):
                 "reason": "Practice technical concepts and communication skills.",
                 "type": "test"
             })
+
+    # Connect recommendations to existing preparation modules.
+    for recom in recoms:
+        title = recom.get("title", "").lower()
+
+        if recom.get("type") == "job":
+            from urllib.parse import urlencode
+
+            job_title = recom["title"].removeprefix("Job: ").strip()
+            job_title = job_title.rsplit(" (", 1)[0]
+
+            recom["url"] = (
+                "https://in.indeed.com/jobs?"
+                + urlencode({"q": job_title})
+            )
+
+        elif "interview" in title:
+            recom["url"] = reverse("mock_interview_list")
+        elif "coding" in title or "programming" in title:
+            recom["url"] = reverse("coding_test_list")
+        elif recom.get("type") == "test":
+            recom["url"] = reverse("assessment_list")
+        else:
+            recom["url"] = reverse("coding_test_list")
 
     # Cache AI results for 30 minutes.
     # Cache offline results for 5 minutes.

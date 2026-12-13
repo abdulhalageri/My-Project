@@ -22,10 +22,17 @@ from ._shared import (
 @login_required(login_url='login')
 def assessment_list_view(request):
     """List categorized assessments with time info."""
-    categories = Category.objects.all()
+    from django.db.models import Count, Q
+
+    categories = Category.objects.annotate(
+        static_question_count=Count(
+            "questions",
+            filter=Q(questions__is_ai_generated=False),
+        )
+    )
     category_data = []
     for cat in categories:
-        question_count = cat.questions.filter(is_ai_generated=False).count()
+        question_count = cat.static_question_count
         # Default to 20 questions if we have enough, otherwise use what's available
         num_questions = min(question_count, 20) if question_count > 0 else 20
         total_time = num_questions * cat.time_per_question

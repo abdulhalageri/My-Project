@@ -31,6 +31,7 @@ class HybridPrivateStorage(Storage):
 
     def save(self, name, content, max_length=None):
         name = name or content.name
+        name = str(name).replace("\\", "/")
         validate_file_name(name, allow_relative_path=True)
 
         if not settings.SUPABASE_STORAGE_ENABLED:

@@ -208,6 +208,25 @@
         {% else %}
         <section class="ph-ir-detailed-feedback">
             <h2>Answer Summary</h2>
+            <style>
+            .ph-ir-answer-grid > div {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 8px;
+            }
+
+            .ph-ir-answer-grid > div > span {
+                display: block;
+                line-height: 1.4;
+                min-height: 2.8em;
+            }
+
+            .ph-ir-answer-grid > div > strong {
+                display: block;
+                margin-top: auto;
+            }
+            </style>
             <div class="ph-ir-answer-grid">
                 <div><span>Total Questions</span><strong>{{ session.total_questions }}</strong></div>
                 <div><span>Attempted (captured)</span><strong>{{ session.attempted_questions }}</strong></div>

@@ -53,7 +53,16 @@ BEGINNER_BANK = [
 
 
 def _ensure_beginner_bank():
+    existing_titles = set(
+        CodingProblem.objects.filter(
+            difficulty="Basic",
+            title__in=[item[0] for item in BEGINNER_BANK],
+        ).values_list("title", flat=True)
+    )
+
     for index, (title, task, inp, out, constraints, explanation, cases) in enumerate(BEGINNER_BANK):
+        if title in existing_titles:
+            continue
         CodingProblem.objects.get_or_create(title=title, difficulty='Basic', defaults={
             'company_tag': COMPANY_LIST[index % len(COMPANY_LIST)],
             'description': f'Problem Statement\n{task}\n\nInput Format\n{inp}\n\nOutput Format\n{out}\n\nConstraints\n{constraints}\n\nExample Explanation\n{explanation}',
