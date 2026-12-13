@@ -390,7 +390,7 @@
     background:#78350f; color:#fff; padding:10px 18px;
     border-radius:10px; text-align:center; font-size:12px;
     max-width:90%; pointer-events:none;">
-    Practice Interview - AI Proctoring Inactive
+    Basic Security Active - Full AI Proctoring Unavailable
 </div>
 
 <!-- Start Confirmation Overlay -->
@@ -1328,8 +1328,8 @@
             !isFaceModelReady || !faceLandmarker;
 
         if (practiceMode && !window.confirm(
-            "AI proctoring is unavailable. Continue with an " +
-            "unproctored practice interview?"
+            "Full AI proctoring is unavailable. Basic security " +
+            "monitoring remains active. Continue?"
         )) {
             return;
         }
@@ -1363,7 +1363,7 @@
             .style.display = practiceMode ? 'block' : 'none';
 
         if (practiceMode && warnDisplay) {
-            warnDisplay.innerText = "Inactive";
+            warnDisplay.innerText = warnings;
         }
 
         console.log("Camera:", cameraStarted);
@@ -1387,21 +1387,22 @@
         initRecognition();
 
         // Enable security before first question
-        proctoringEnabled = !practiceMode;
+        proctoringEnabled = true;
 
         multiplePeopleSince = null;
         noPersonSince = null;
         lookingAwaySince = null;
 
-        if (proctoringEnabled) {
+        if (!practiceMode) {
             startSecurityScanning();
-            startFaceMonitoring();
-            startCameraBlockMonitoring();
         }
+
+        startFaceMonitoring();
+        startCameraBlockMonitoring();
 
         console.log(
             practiceMode
-                ? "Unproctored Practice Interview"
+                ? "Practice Interview with Basic Security"
                 : "Proctoring Enabled"
         );
 

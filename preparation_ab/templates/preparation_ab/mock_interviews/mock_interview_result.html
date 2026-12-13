@@ -171,7 +171,7 @@
 
                     <strong>
                         {% if session.monitoring_mode == 'practice' %}
-                            Inactive
+                            Full AI inactive
                         {% elif session.monitoring_mode == 'browser_reported' %}
                             Browser-reported
                         {% else %}
@@ -179,13 +179,13 @@
                         {% endif %}
                     </strong>
 
-                    {% if session.monitoring_mode != 'practice' %}
+                    {% if session.monitoring_mode != 'practice' or session.warnings > 0 %}
                     <span class="ph-ir-stat-label">
                         Reported warnings: {{ session.warnings }}
                     </span>
                     {% else %}
                     <span class="ph-ir-stat-label">
-                        Unproctored practice interview
+                        Practice mode - full AI monitoring unavailable
                     </span>
                     {% endif %}
                 </div>
