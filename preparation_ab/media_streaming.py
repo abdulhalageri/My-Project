@@ -244,3 +244,153 @@ def private_video_response(
     except Exception:
         file_handle.close()
         raise
+
+
+
+class CloudBodyIterator:
+    """Stream bounded chunks from an S3 response body."""
+
+    def __init__(self, body, length):
+        self.body = body
+        self.remaining = length
+        self.closed = False
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.closed or self.remaining <= 0:
+            self.close()
+            raise StopIteration
+
+        try:
+            data = self.body.read(
+                min(CHUNK_SIZE, self.remaining)
+            )
+
+            if not data:
+                raise OSError("Incomplete cloud media response.")
+
+            self.remaining -= len(data)
+
+            if self.remaining == 0:
+                self.close()
+
+            return data
+
+        except Exception:
+            self.close()
+            raise
+
+    def close(self):
+        if not self.closed:
+            self.closed = True
+            self.body.close()
+
+
+def private_cloud_video_response(request, storage, name):
+    """Stream an already-authorized private S3 recording."""
+
+    from botocore.exceptions import BotoCoreError, ClientError
+    from django.http import Http404
+
+    if request.method not in ("GET", "HEAD"):
+        response = HttpResponse(status=405)
+        response["Allow"] = "GET, HEAD"
+        return apply_private_media_headers(response)
+
+    body = None
+
+    try:
+        client = storage.connection.meta.client
+
+        params = {
+            "Bucket": storage.bucket_name,
+            "Key": name,
+        }
+
+        metadata = client.head_object(**params)
+        file_size = metadata["ContentLength"]
+
+        if request.method == "HEAD":
+            response = HttpResponse(
+                content_type="video/mp4",
+                status=200,
+            )
+            response["Content-Length"] = str(file_size)
+            return apply_private_media_headers(response)
+
+        range_header = request.headers.get("Range")
+        status = 200
+        content_length = file_size
+        content_range = None
+
+        if range_header:
+            try:
+                start, end = parse_byte_range(
+                    range_header, file_size
+                )
+            except InvalidByteRange:
+                response = HttpResponse(status=416)
+                response["Content-Range"] = f"bytes */{file_size}"
+                response["Content-Length"] = "0"
+                return apply_private_media_headers(response)
+
+            params["Range"] = f"bytes={start}-{end}"
+            content_length = end - start + 1
+            content_range = f"bytes {start}-{end}/{file_size}"
+            status = 206
+
+        if metadata.get("ETag"):
+            params["IfMatch"] = metadata["ETag"]
+
+        result = client.get_object(**params)
+        body = result["Body"]
+
+        if (
+            result["ContentLength"] != content_length
+            or (
+                content_range is not None
+                and result.get("ContentRange") != content_range
+            )
+        ):
+            raise OSError("Unexpected cloud media response.")
+
+        response = StreamingHttpResponse(
+            CloudBodyIterator(body, content_length),
+            status=status,
+            content_type="video/mp4",
+        )
+
+        response["Content-Length"] = str(content_length)
+
+        if content_range:
+            response["Content-Range"] = content_range
+
+        return apply_private_media_headers(response)
+
+    except ClientError as exc:
+        if body is not None:
+            body.close()
+
+        code = str(exc.response.get("Error", {}).get("Code", ""))
+
+        if code in ("404", "NoSuchKey", "NotFound"):
+            raise Http404("Recording not found")
+
+        return apply_private_media_headers(
+            HttpResponse(status=503)
+        )
+
+    except (BotoCoreError, OSError):
+        if body is not None:
+            body.close()
+
+        return apply_private_media_headers(
+            HttpResponse(status=503)
+        )
+
+    except Exception:
+        if body is not None:
+            body.close()
+        raise

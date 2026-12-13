@@ -5,7 +5,14 @@ from django.db import transaction, IntegrityError
 from django.views.decorators.cache import never_cache
 from preparation_ab.ai_rate_limiter import check_ai_rate_limit
 from preparation_ab.models import InterviewQuestionHistory
-from preparation_ab.media_streaming import private_video_response
+from preparation_ab.media_streaming import (
+    private_video_response,
+    private_cloud_video_response,
+    apply_private_media_headers,
+)
+from preparation_ab.hybrid_storage import HybridPrivateStorage
+from django.http import HttpResponse
+from django.core.files.storage import storages
 
 from ._shared import (
     BytesIO,
@@ -862,7 +869,12 @@ def delete_mock_interview(request, session_id):
             )
 
             if session.recording and session.recording.name:
-                session.recording.delete()
+                shared_reference = MockInterviewSession.objects.filter(
+                    recording=session.recording.name
+                ).exclude(pk=session.pk).exists()
+
+                if not shared_reference:
+                    session.recording.delete(save=False)
 
             session.delete()
 
@@ -988,12 +1000,30 @@ def serve_interview_recording(request, filename):
     ):
         raise Http404("Recording not found")
 
-    # Verify recording ownership before accessing the file.
-    get_object_or_404(
-        MockInterviewSession,
-        user=request.user,
-        recording=f"interview_recordings/{filename}",
+    # Reject ambiguous recording references across all users.
+    recording_name = f"interview_recordings/{filename}"
+
+    matches = list(
+        MockInterviewSession.objects.filter(
+            recording=recording_name
+        ).values_list("user_id", flat=True)[:2]
     )
+
+    if len(matches) != 1 or matches[0] != request.user.pk:
+        raise Http404("Recording not found")
+
+    # Cloud recordings must never fall back to local files.
+    if HybridPrivateStorage.is_cloud_name(recording_name):
+        if not settings.SUPABASE_STORAGE_ENABLED:
+            return apply_private_media_headers(
+                HttpResponse(status=503)
+            )
+
+        return private_cloud_video_response(
+            request,
+            storages["supabase"],
+            recording_name,
+        )
 
     file_path = recordings_dir / filename
 

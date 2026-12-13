@@ -459,17 +459,10 @@ def delete_resume(request, resume_id):
 
             filename = resume.original_filename
 
-            # Delete Actual File From Storage
+            # Delete file using its configured storage backend.
 
-            if resume.file and os.path.isfile(resume.file.path):
-
-                try:
-
-                    os.remove(resume.file.path)
-
-                except Exception as e:
-
-                    print(f"FILE DELETE ERROR: {str(e)}")
+            if resume.file and resume.file.name:
+                resume.file.delete(save=False)
 
             # Delete Database Record
 

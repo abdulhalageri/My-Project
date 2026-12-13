@@ -10,6 +10,8 @@ os.environ["DATABASE_URL"] = ""
 os.environ["REDIS_URL"] = ""
 os.environ["DJANGO_SECRET_KEY"] = "django-insecure-placementhub-testing-only"
 
+os.environ["SUPABASE_STORAGE_ENABLED"] = "False"
+
 from .settings import *
 
 # Test environment

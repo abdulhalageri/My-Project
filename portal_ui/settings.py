@@ -323,6 +323,42 @@ STORAGES = {
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# Private cloud storage for resumes and interview recordings.
+SUPABASE_STORAGE_ENABLED = env_bool(
+    "SUPABASE_STORAGE_ENABLED", False
+)
+
+STORAGES["private_media"] = {
+    "BACKEND": "preparation_ab.hybrid_storage.HybridPrivateStorage",
+}
+
+if SUPABASE_STORAGE_ENABLED:
+    storage_variables = {
+        "endpoint_url": "SUPABASE_S3_ENDPOINT",
+        "region_name": "SUPABASE_S3_REGION",
+        "bucket_name": "SUPABASE_S3_BUCKET",
+        "access_key": "SUPABASE_S3_ACCESS_KEY",
+        "secret_key": "SUPABASE_S3_SECRET_KEY",
+    }
+
+    storage_options = {}
+
+    for option, variable in storage_variables.items():
+        value = os.getenv(variable)
+
+        if not value:
+            raise ImproperlyConfigured(
+                f"Missing required storage setting: {variable}"
+            )
+
+        storage_options[option] = value
+
+    STORAGES["supabase"] = {
+        "BACKEND": "preparation_ab.cloud_storage.PrivateCloudStorage",
+        "OPTIONS": storage_options,
+    }
+
+
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

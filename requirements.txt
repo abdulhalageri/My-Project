@@ -17,3 +17,12 @@ dj-database-url==3.1.2
 Markdown==3.11.3
 redis==8.2.0
 nh3==0.3.8
+
+# Supabase S3 cloud storage
+django-storages[s3]==1.14.6
+boto3==1.44.23
+botocore==1.44.23
+s3transfer==0.19.3
+jmespath==1.1.0
+python-dateutil==2.9.0.post0
+six==1.17.0

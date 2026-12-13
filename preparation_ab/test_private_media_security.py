@@ -232,9 +232,10 @@ class PrivateMediaSecurityTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     @patch(
-        'preparation_ab.views.mock_interviews.get_object_or_404'
+        'preparation_ab.views.mock_interviews.MockInterviewSession.objects.filter'
     )
     def test_authorized_recording_streaming(self, mock_lookup):
+        mock_lookup.return_value.values_list.return_value = [self.owner.pk]
         self.client.force_login(self.owner)
 
         response = self.client.get(
@@ -257,11 +258,6 @@ class PrivateMediaSecurityTests(TestCase):
             mock_lookup.assert_called_once()
 
             self.assertEqual(
-                mock_lookup.call_args.kwargs['user'],
-                self.owner,
-            )
-
-            self.assertEqual(
                 mock_lookup.call_args.kwargs['recording'],
                 'interview_recordings/owner.mp4',
             )
@@ -269,9 +265,10 @@ class PrivateMediaSecurityTests(TestCase):
             close_test_response(response)
 
     @patch(
-        'preparation_ab.views.mock_interviews.get_object_or_404'
+        'preparation_ab.views.mock_interviews.MockInterviewSession.objects.filter'
     )
     def test_recording_range_request(self, mock_lookup):
+        mock_lookup.return_value.values_list.return_value = [self.owner.pk]
         self.client.force_login(self.owner)
 
         response = self.client.get(
@@ -297,9 +294,10 @@ class PrivateMediaSecurityTests(TestCase):
             close_test_response(response)
 
     @patch(
-        'preparation_ab.views.mock_interviews.get_object_or_404'
+        'preparation_ab.views.mock_interviews.MockInterviewSession.objects.filter'
     )
     def test_missing_recording_returns_404(self, mock_lookup):
+        mock_lookup.return_value.values_list.return_value = [self.owner.pk]
         self.client.force_login(self.owner)
 
         (self.recording_dir / 'owner.mp4').unlink()
@@ -311,6 +309,20 @@ class PrivateMediaSecurityTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
         mock_lookup.assert_called_once()
+
+    @patch(
+        'preparation_ab.views.mock_interviews.MockInterviewSession.objects.filter'
+    )
+    def test_duplicate_recording_ownership_blocked(self, mock_lookup):
+        mock_lookup.return_value.values_list.return_value = [
+            self.owner.pk,
+            self.other_user.pk,
+        ]
+
+        for user in (self.owner, self.other_user):
+            self.client.force_login(user)
+            response = self.client.get(self.recording_url())
+            self.assertEqual(response.status_code, 404)
 
     def test_recording_path_traversal_blocked(self):
         self.client.force_login(self.owner)
