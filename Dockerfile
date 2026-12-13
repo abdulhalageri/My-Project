@@ -32,6 +32,10 @@ RUN groupadd --system appuser \
 # Copy application source
 COPY --chown=appuser:appuser . .
 
+# Verify the original AI proctoring model
+RUN python -c "import cv2; net = cv2.dnn.readNetFromONNX('/app/ai_models/yolov8n.onnx'); assert not net.empty(); print('PASS: Production ONNX model loaded')"
+
+
 # Prepare writable application directories
 RUN mkdir -p /app/media /app/staticfiles \
     && chown -R appuser:appuser /app/media /app/staticfiles

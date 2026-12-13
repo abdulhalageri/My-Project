@@ -159,3 +159,18 @@ Generated CSS files are included in the project.
 Abdul H
 
 PlacementHub - Prepare. Practice. Get Placed.
+## License
+
+PlacementHub is licensed under the GNU Affero General Public
+License v3.0 (AGPL-3.0). See the LICENSE file for details.
+
+The interview proctoring module uses the Ultralytics YOLOv8n
+ONNX model, licensed under AGPL-3.0.
+
+- Model developer: Ultralytics
+- Model source: https://github.com/ultralytics/ultralytics
+- License: https://www.ultralytics.com/license
+- Project source: https://github.com/abdulhalageri/My-Project
+
+Private credentials, student records and uploaded media
+are not part of the public source code.

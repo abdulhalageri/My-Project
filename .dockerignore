@@ -59,3 +59,6 @@ htmlcov/
 **/*.pt
 **/*.pth
 **/*.onnx
+
+# Include the original proctoring model
+!ai_models/yolov8n.onnx
