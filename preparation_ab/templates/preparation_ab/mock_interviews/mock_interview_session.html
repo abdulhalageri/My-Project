@@ -383,16 +383,6 @@
 <!-- Hidden Canvas for Proctoring -->
 <canvas id="captureCanvas" class="hidden"></canvas>{{ questions_json|json_script:"questions-data" }}
 
-<div id="practiceModeBanner"
-    role="status"
-    style="display:none; position:fixed; top:12px; left:50%;
-    transform:translateX(-50%); z-index:2500;
-    background:#78350f; color:#fff; padding:10px 18px;
-    border-radius:10px; text-align:center; font-size:12px;
-    max-width:90%; pointer-events:none;">
-    Basic Security Active - Full AI Proctoring Unavailable
-</div>
-
 <!-- Start Confirmation Overlay -->
 <div class="fixed inset-0 z-[3000] bg-black/95  flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto"
     id="startOverlay">
@@ -611,8 +601,8 @@
                         }
                         isCameraReady = true;
 
-                        let mime = 'video/webm;codecs=vp9,opus';
-                        if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8,opus';
+                        let mime = 'video/webm;codecs=vp8,opus';
+                        if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp9,opus';
                         if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
 
                         console.log("MIC AUDIO TRACKS:", stream.getAudioTracks().map(t => ({ label: t.label, enabled: t.enabled, state: t.readyState })));
@@ -1359,8 +1349,7 @@
         interviewStarting = false;
         interviewActive = true;
 
-        document.getElementById('practiceModeBanner')
-            .style.display = practiceMode ? 'block' : 'none';
+
 
         if (practiceMode && warnDisplay) {
             warnDisplay.innerText = warnings;

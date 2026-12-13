@@ -700,53 +700,62 @@ def upload_interview_video(request):
                 user=request.user,
             )
 
+            if not 0 < video_file.size <= 50_000_000:
+                return JsonResponse({
+                    'status': 'error',
+                    'message': 'Recording must be between 1 byte and 50 MB.',
+                }, status=413)
+
+            if video_file.read(4) != bytes.fromhex("1a45dfa3"):
+                return JsonResponse({
+                    'status': 'error',
+                    'message': 'Invalid WebM recording.',
+                }, status=400)
+
+            video_file.seek(0)
+
             import tempfile
+            from django.core.files import File
 
             with tempfile.TemporaryDirectory() as temp_dir:
-                input_path = os.path.join(
-                    temp_dir,
-                    "original.webm",
-                )
-
-                output_path = os.path.join(
-                    temp_dir,
-                    "fixed.mp4",
-                )
+                input_path = os.path.join(temp_dir, "original.webm")
+                output_path = os.path.join(temp_dir, "fixed.webm")
 
                 with open(input_path, "wb") as f:
                     for chunk in video_file.chunks():
                         f.write(chunk)
 
+                # Remux without CPU-heavy video/audio re-encoding.
                 subprocess.run(
                     [
                         "ffmpeg",
+                        "-nostdin",
+                        "-v", "error",
                         "-y",
-                        "-i",
-                        input_path,
-                        "-c:v",
-                        "libx264",
-                        "-preset",
-                        "ultrafast",
-                        "-crf",
-                        "25",
-                        "-threads",
-                        "1",
-                        "-c:a",
-                        "aac",
-                        "-movflags",
-                        "+faststart",
+                        "-f", "webm",
+                        "-i", input_path,
+                        "-map", "0:v:0",
+                        "-map", "0:a:0?",
+                        "-map_metadata", "-1",
+                        "-map_chapters", "-1",
+                        "-c", "copy",
+                        "-f", "webm",
                         output_path,
                     ],
                     check=True,
                     capture_output=True,
-                    timeout=180,
+                    timeout=45,
                 )
 
-                from django.core.files import File
+                if not 0 < os.path.getsize(output_path) <= 50_000_000:
+                    return JsonResponse({
+                        'status': 'error',
+                        'message': 'Processed recording exceeds storage limits.',
+                    }, status=413)
 
                 with open(output_path, "rb") as f:
                     session.recording.save(
-                        f"interview_{session.pk}_{__import__('uuid').uuid4().hex}.mp4",
+                        f"interview_{session.pk}_{__import__('uuid').uuid4().hex}.webm",
                         File(f),
                         save=True,
                     )
@@ -774,12 +783,12 @@ def upload_interview_video(request):
             )
 
         except Exception as e:
-            print(f"UPLOAD ERROR: {str(e)}")
+            print(f"UPLOAD ERROR: {type(e).__name__}")
 
             return JsonResponse(
                 {
                     'status': 'error',
-                    'message': str(e),
+                    'message': 'Recording could not be saved. Please try again.',
                 },
                 status=500,
             )
@@ -1052,7 +1061,7 @@ def serve_interview_recording(request, filename):
         return private_video_response(
             request,
             resolved_path,
-            content_type="video/mp4",
+            content_type=("video/webm" if filename.lower().endswith(".webm") else "video/mp4"),
         )
 
     except (OSError, RuntimeError):

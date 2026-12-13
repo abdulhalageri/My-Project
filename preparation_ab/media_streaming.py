@@ -314,7 +314,7 @@ def private_cloud_video_response(request, storage, name):
 
         if request.method == "HEAD":
             response = HttpResponse(
-                content_type="video/mp4",
+                content_type=("video/webm" if name.lower().endswith(".webm") else "video/mp4"),
                 status=200,
             )
             response["Content-Length"] = str(file_size)
@@ -359,7 +359,7 @@ def private_cloud_video_response(request, storage, name):
         response = StreamingHttpResponse(
             CloudBodyIterator(body, content_length),
             status=status,
-            content_type="video/mp4",
+            content_type=("video/webm" if name.lower().endswith(".webm") else "video/mp4"),
         )
 
         response["Content-Length"] = str(content_length)
