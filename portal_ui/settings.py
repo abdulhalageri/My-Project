@@ -158,3 +158,57 @@ EMAIL_BACKEND = (
     if DEBUG
     else "django.core.mail.backends.dummy.EmailBackend"
 )
+
+
+# PlacementHub Redis cache configuration
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "KEY_PREFIX": "placementhub-final",
+            "TIMEOUT": 300,
+            "OPTIONS": {
+                "socket_connect_timeout": 5,
+                "socket_timeout": 5,
+            },
+        }
+    }
+
+
+# PlacementHub private cloud storage
+SUPABASE_STORAGE_ENABLED = os.getenv(
+    "SUPABASE_STORAGE_ENABLED", "False"
+).strip().lower() == "true"
+
+STORAGES["private_media"] = {
+    "BACKEND": "preparation_ab.hybrid_storage.HybridPrivateStorage",
+}
+
+if SUPABASE_STORAGE_ENABLED:
+    storage_variables = {
+        "endpoint_url": "SUPABASE_S3_ENDPOINT",
+        "region_name": "SUPABASE_S3_REGION",
+        "bucket_name": "SUPABASE_S3_BUCKET",
+        "access_key": "SUPABASE_S3_ACCESS_KEY",
+        "secret_key": "SUPABASE_S3_SECRET_KEY",
+    }
+
+    storage_options = {}
+
+    for option, variable in storage_variables.items():
+        value = os.getenv(variable)
+
+        if not value:
+            raise ImproperlyConfigured(
+                f"Missing storage setting: {variable}"
+            )
+
+        storage_options[option] = value
+
+    STORAGES["supabase"] = {
+        "BACKEND": "preparation_ab.cloud_storage.PrivateCloudStorage",
+        "OPTIONS": storage_options,
+    }

@@ -1,3 +1,9 @@
+from django.core.files.storage import storages
+
+def get_private_media_storage():
+    return storages["private_media"]
+
+
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 
@@ -131,7 +137,7 @@ class ResumeUpload(models.Model):
                             on_delete=models.CASCADE,
                             related_name='resumes'
                         )
-    file              = models.FileField(upload_to=resume_upload_path)
+    file              = models.FileField(upload_to=resume_upload_path, storage=get_private_media_storage)
     original_filename = models.CharField(max_length=255)
     uploaded_at       = models.DateTimeField(auto_now_add=True)
 
@@ -262,7 +268,7 @@ class MockInterviewSession(models.Model):
     filler_count = models.IntegerField(default=0)
     confidence_score = models.IntegerField(default=0)
     transcript = models.TextField(blank=True, null=True)
-    recording = models.FileField(upload_to='interview_recordings/', null=True, blank=True)
+    recording = models.FileField(upload_to='interview_recordings/', null=True, blank=True, storage=get_private_media_storage)
     strengths = models.TextField(blank=True, null=True)
     weaknesses = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)

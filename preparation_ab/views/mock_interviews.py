@@ -373,25 +373,88 @@ def interview_history(request):
 @login_required(login_url='login')
 def delete_mock_interview(request, session_id):
     """Delete a mock interview session and its recording."""
-    print(f"DEBUG: Delete mock interview called for {session_id}, method: {request.method}")
+
+    print(
+        f"DEBUG: Delete mock interview called for "
+        f"{session_id}, method: {request.method}"
+    )
+
     if request.method == 'POST':
         try:
-            session = MockInterviewSession.objects.get(id=session_id, user=request.user)
+            session = MockInterviewSession.objects.get(
+                id=session_id,
+                user=request.user,
+            )
+
             if session.recording and session.recording.name:
-                session.recording.delete()
+                shared_reference = MockInterviewSession.objects.filter(
+                    recording=session.recording.name
+                ).exclude(pk=session.pk).exists()
+
+                if shared_reference:
+                    return JsonResponse({
+                        'status': 'error',
+                        'message': 'Recording reference conflict. Please contact support.',
+                    }, status=409)
+
+                session.recording.delete(save=False)
+
             session.delete()
-            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-                return JsonResponse({'status': 'success', 'message': 'Interview session deleted.'})
-            messages.success(request, 'Interview session deleted.')
+
+            if request.headers.get(
+                'X-Requested-With'
+            ) == 'XMLHttpRequest':
+
+                return JsonResponse({
+                    'status': 'success',
+                    'message': 'Interview session deleted.',
+                })
+
+            messages.success(
+                request,
+                'Interview session deleted.',
+            )
+
         except MockInterviewSession.DoesNotExist:
-            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-                return JsonResponse({'status': 'error', 'message': 'Session not found.'}, status=404)
-            messages.error(request, 'Session not found.')
+            if request.headers.get(
+                'X-Requested-With'
+            ) == 'XMLHttpRequest':
+
+                return JsonResponse(
+                    {
+                        'status': 'error',
+                        'message': 'Session not found.',
+                    },
+                    status=404,
+                )
+
+            messages.error(
+                request,
+                'Session not found.',
+            )
+
         except Exception as e:
-            print(f"DELETE INTERVIEW ERROR: {str(e)}")
-            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-                return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
-            messages.error(request, f'Error deleting interview: {str(e)}')
+            print(
+                f"DELETE INTERVIEW ERROR: {str(e)}"
+            )
+
+            if request.headers.get(
+                'X-Requested-With'
+            ) == 'XMLHttpRequest':
+
+                return JsonResponse(
+                    {
+                        'status': 'error',
+                        'message': str(e),
+                    },
+                    status=400,
+                )
+
+            messages.error(
+                request,
+                f'Error deleting interview: {str(e)}',
+            )
+
     return redirect('interview_history')
 
 
@@ -421,21 +484,86 @@ def text_to_speech_api(request):
 
 @login_required(login_url='login')
 def serve_interview_recording(request, filename):
-    recordings_dir = Path(settings.MEDIA_ROOT) / "interview_recordings"
-    if Path(filename).name != filename or filename in (".", ".."):
-        raise Http404("Recording not found")
-    get_object_or_404(
-        MockInterviewSession, user=request.user,
-        recording=f"interview_recordings/{filename}",
+    """
+    Serve an interview recording only to its authenticated owner.
+
+    Supports memory-efficient full-file and HTTP Range streaming
+    with proper file handle cleanup.
+    """
+
+    recordings_dir = (
+        Path(settings.MEDIA_ROOT)
+        / "interview_recordings"
     )
+
+    # Reject invalid filenames and path traversal attempts.
+    if (
+        Path(filename).name != filename
+        or filename in (".", "..")
+        or "\\" in filename
+    ):
+        raise Http404("Recording not found")
+
+    # Reject ambiguous recording references across all users.
+    recording_name = f"interview_recordings/{filename}"
+
+    matches = list(
+        MockInterviewSession.objects.filter(
+            recording=recording_name
+        ).values_list("user_id", flat=True)[:2]
+    )
+
+    if len(matches) != 1 or matches[0] != request.user.pk:
+        raise Http404("Recording not found")
+
+    # Cloud recordings must never fall back to local files.
+    if HybridPrivateStorage.is_cloud_name(recording_name):
+        if not settings.SUPABASE_STORAGE_ENABLED:
+            return apply_private_media_headers(
+                HttpResponse(status=503)
+            )
+
+        return private_cloud_video_response(
+            request,
+            storages["supabase"],
+            recording_name,
+        )
+
     file_path = recordings_dir / filename
 
-    if not file_path.is_file():
+    try:
+        resolved_root = recordings_dir.resolve()
+
+        resolved_path = file_path.resolve(
+            strict=True
+        )
+
+        # Prevent access outside the recordings directory.
+        if not resolved_path.is_relative_to(
+            resolved_root
+        ):
+            raise Http404("Recording not found")
+
+        if not resolved_path.is_file():
+            raise Http404("Recording not found")
+
+        # Stream without loading the entire video into memory.
+        return private_video_response(
+            request,
+            resolved_path,
+            content_type=("video/webm" if filename.lower().endswith(".webm") else "video/mp4"),
+        )
+
+    except (OSError, RuntimeError):
         raise Http404("Recording not found")
 
-    return RangedFileResponse(
-        request,
-        open(file_path, "rb"),
-        content_type="video/mp4",
-    )
 
+
+from django.core.files.storage import storages
+from django.http import HttpResponse
+from preparation_ab.hybrid_storage import HybridPrivateStorage
+from preparation_ab.media_streaming import (
+    private_video_response,
+    private_cloud_video_response,
+    apply_private_media_headers,
+)
