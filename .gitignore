@@ -46,3 +46,7 @@ Thumbs.db
 *.sqlite3-journal
 *.sqlite3-wal
 *.sqlite3-shm
+# Local backup files
+*.bak
+*.backup
+database_backups/
